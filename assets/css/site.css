@@ -854,3 +854,8 @@ body.estilo-palco :is(.som, .menu-btn) { color: #F2ECE2; border-color: rgba(242,
 
 /* 03/12: blog todo claro: topo escuro sempre (logo e menu claros) */
 body.blog-claro .nav { background: rgba(14, 12, 10, .94); border-bottom-color: rgba(242, 236, 226, .12); }
+
+/* 03/12: foto do Tonante no Sobre */
+.foto-tonante { margin: 28px auto; max-width: 340px; }
+.foto-tonante img { width: 100%; height: auto; border-radius: 6px; display: block; }
+.foto-tonante figcaption { font-size: 14px; margin-top: 8px; text-align: center; opacity: .75; }
