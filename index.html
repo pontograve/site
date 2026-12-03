@@ -1052,7 +1052,7 @@ const ESTILOS = [
   { nome: 'Blues', foto: 'flatwound', timbre: 'flat', bpm: 104, txt: 'O boogie de 12 compassos: tônica, terça, quinta e sexta.', link: '/blog/blues-de-12-compassos-no-baixo/',
     seq: [33,-1,37,-1,40,-1,42,-1, 43,-1,42,-1,40,-1,37,-1], bat: 'shuffle' },
   { nome: 'Jazz', foto: 'jazz', timbre: 'jazz', bpm: 116, txt: 'Walking bass: uma nota por tempo, sempre caminhando.', link: '/blog/walking-bass-para-iniciantes/',
-    seq: [38,-1,41,-1,45,-1,48,-1, 43,-1,47,-1,50,-1,49,-1], bat: 'jazz' },
+    seq: [38,-1,40,-1,41,-1,44,'g', 43,-1,41,-1,40,-1,37,'g'], bat: 'jazz' },   /* 03/12: walking que anda por grau e chega por meio-tom: Ré Mi Fá Láb → Sol Fá Mi Dó# → (Ré); ghost no 'e' do 4 */
 ];
 const lista = document.getElementById('lista-estilos');
 lista.innerHTML = ESTILOS.map((e, i) => `<li class="estilo" data-i="${i}">
