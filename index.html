@@ -596,6 +596,8 @@ a{color:inherit} img{max-width:100%;display:block} button{font:inherit;color:inh
 .rodape{border-top:1px solid var(--linha);padding:40px 0 50px;color:var(--cinza);font-size:13px}
 .rodape .wrap{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap}
 .rodape p{margin:0;max-width:760px;line-height:1.6}
+.rodape .wrap{align-items:center}.rod-links{display:flex;flex-wrap:wrap;gap:8px 22px}.rod-links a{color:var(--cinza);text-decoration:none}@media (hover:hover){.rod-links a:hover{color:var(--ouro)}}
+.rod-cred{flex-basis:100%;font-size:12px}.rod-cred summary{cursor:pointer;color:#8C8378;width:max-content}.rod-cred p{margin-top:8px!important;color:#8C8378}
 .rodape a{color:var(--cinza)}
 
 /* entradas: uma por bloco */
@@ -917,8 +919,9 @@ gtag('js',new Date());gtag('config','G-DQKNDTQTC2');</script>
 </section>
 
 <footer class="rodape"><div class="wrap">
-  <p><b style="color:var(--marfim)">Ponto Grave</b> · Educação para baixistas · <a href="/sobre/">Sobre</a> · <a href="/contato/">Contato</a> · <a href="/privacidade/">Privacidade</a></p>
-  <p>Fotos (Wikimedia Commons): Precision Bass, Nimbus227 (domínio público) · StingRay, Roadside Guitars (CC BY-SA 2.0) · palheta, Geezer Butler (CC BY-SA 3.0) · baixista, Mostafameraji (CC BY-SA 4.0) · Lakland 5 cordas, Dale Cruse (CC BY 4.0) · flatwound, jd (CC BY-SA 3.0) · Jazz Bass, Sebastiaan ter Burg (CC BY 2.0). Prévia 6 · não publicada.</p>
+  <a href="/" class="rod-logo"><img src="/assets/icones/logo-fundo-escuro.svg?v=4" alt="Ponto Grave" width="150" height="32"></a>
+  <nav class="rod-links"><a href="/comece/">Comece aqui</a><a href="/blog/">Blog</a><a href="/livros/cinco-notas/">Livro</a><a href="/sobre/">Sobre</a><a href="/contato/">Contato</a><a href="/privacidade/">Privacidade</a></nav>
+  <details class="rod-cred"><summary>Créditos das fotos</summary><p>Wikimedia Commons: Precision Bass, Nimbus227 (domínio público) · StingRay, Roadside Guitars (CC BY-SA 2.0) · palheta, Geezer Butler (CC BY-SA 3.0) · baixista, Mostafameraji (CC BY-SA 4.0) · Lakland 5 cordas, Dale Cruse (CC BY 4.0) · flatwound, jd (CC BY-SA 3.0) · Jazz Bass, Sebastiaan ter Burg (CC BY 2.0).</p></details>
 </div></footer>
 
 <script>
