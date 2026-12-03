@@ -991,9 +991,9 @@ const Som = (() => {
   // 02/12: sons REAIS do jazz (CC0: Virtuosity Drums e VCSL, em /assets/audio/jazz/); se não carregarem, cai no sintetizado
   const kit = {};
   async function carregarJazz() { await abrir(); await Promise.all(['ride1', 'ride2', 'ride3', 'ride4', 'pe1', 'pe2', 'piano_F3', 'piano_A3', 'piano_B3', 'piano_F4', 'bumbo1', 'bumbo2', 'caixa1', 'caixa2', 'caixa3', 'chimbal1', 'chimbal2', 'prato1'].map(async n => { if (n in kit) return; kit[n] = await fetch(`/assets/audio/jazz/${n}.mp3`).then(r => r.arrayBuffer()).then(b => ctx.decodeAudioData(b)).catch(() => null); })); }
-  function toca(n, q, v, rate = 1, dur = 0, lp = 0) { const b = kit[n]; if (!b) return false; const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; s.playbackRate.value = rate; g.gain.setValueAtTime(v, q); if (dur) { g.gain.setValueAtTime(v, q + dur); g.gain.linearRampToValueAtTime(0, q + dur + .2); } if (lp) { const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = lp; f.Q.value = .5; const h = ctx.createBiquadFilter(); h.type = 'highshelf'; h.frequency.value = 3000; h.gain.value = -8; s.connect(f); f.connect(h); h.connect(g); } else s.connect(g); g.connect(base); s.start(q); s.stop(q + (dur ? dur + .25 : b.duration)); return true; }
-  const rideReal = (q, v) => toca('ride' + (1 + Math.floor(Math.random() * 4)), q, v * .45, 1, 0, 5200)   /* 03/12: ride mais baixo e com agudo cortado (estava estridente) */ || rideJazz(q, v * .1);
-  const peReal = (q, v) => toca('pe' + (1 + Math.floor(Math.random() * 2)), q, v * .6, 1, 0, 6000) || vassoura(q, v * .06);
+  function toca(n, q, v, rate = 1, dur = 0, lp = 0) { const b = kit[n]; if (!b) return false; const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; s.playbackRate.value = rate; g.gain.setValueAtTime(v, q); if (dur) { g.gain.setValueAtTime(v, q + dur); g.gain.linearRampToValueAtTime(0, q + dur + .2); } if (lp) { const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = lp; f.Q.value = .5; const h = ctx.createBiquadFilter(); h.type = 'highshelf'; h.frequency.value = 3000; h.gain.value = -12; s.connect(f); f.connect(h); h.connect(g); } else s.connect(g); g.connect(base); s.start(q); s.stop(q + (dur ? dur + .25 : b.duration)); return true; }
+  const rideReal = (q, v) => toca('ride' + (1 + Math.floor(Math.random() * 4)), q, v * .28, 1, 0, 3200)   /* 03/12: ride mais baixo e com agudo cortado (estava estridente) */ || rideJazz(q, v * .1);
+  const peReal = (q, v) => toca('pe' + (1 + Math.floor(Math.random() * 2)), q, v * .5, 1, 0, 4000) || vassoura(q, v * .06);
   // 02/12: bateria de rock GRAVADA (Virtuosity Drums, CC0); sem o arquivo, volta à sintetizada
   const sorteia = (n, k) => n + (1 + Math.floor(Math.random() * k));
   const bumboReal = (q, v) => toca(sorteia('bumbo', 2), q, v) || bumbo(q, v);
@@ -1051,7 +1051,7 @@ const ESTILOS = [
     seq: [28,'g',-1,28,'g',40,-1,38, 28,'g',-1,28,31,-1,33,35], bat: 'funk' },
   { nome: 'Blues', foto: 'flatwound', timbre: 'flat', bpm: 104, txt: 'O boogie de 12 compassos: tônica, terça, quinta e sexta.', link: '/blog/blues-de-12-compassos-no-baixo/',
     seq: [33,-1,37,-1,40,-1,42,-1, 43,-1,42,-1,40,-1,37,-1], bat: 'shuffle' },
-  { nome: 'Jazz', foto: 'jazz', timbre: 'jazz', bpm: 132, txt: 'Walking bass: uma nota por tempo, sempre caminhando.', link: '/blog/walking-bass-para-iniciantes/',
+  { nome: 'Jazz', foto: 'jazz', timbre: 'jazz', bpm: 116, txt: 'Walking bass: uma nota por tempo, sempre caminhando.', link: '/blog/walking-bass-para-iniciantes/',
     seq: [38,-1,41,-1,45,-1,48,-1, 43,-1,47,-1,50,-1,49,-1], bat: 'jazz' },
 ];
 const lista = document.getElementById('lista-estilos');
@@ -1067,9 +1067,10 @@ function bateria(tipo, p, q, d) {
     if (b % 2 === 0) Som.rideReal(q + hm(), vv(b === 2 || b === 6 ? .5 : .4));
     if (b === 3 || b === 7) Som.rideReal(q + d * .34 + hm(), vv(.22));
     if (b === 2 || b === 6) Som.peReal(q + hm(), vv(.45));
-    const voz = p < 8 ? [53, 60, 65] : [53, 59, 65];   // Dm7 (Fá, Dó, Fá) · G7 (Fá, Si, Fá)
-    if (b === 0 && p % 8 === 0) Som.pianoReal(voz, q + hm(), d * 1.1);
-    if (b === 3) Som.pianoReal(voz, q + d * .34 + hm(), d * .9, .24);
+    const voz = p < 8 ? [53, 57, 60, 64] : [53, 57, 59, 64];   // 03/12: voicings de jazz sem a tônica: Dm7 (Fá, Lá, Dó, Mi) · G7 (Fá, Lá, Si, Mi)
+    if (b % 2 === 0) Som.bumboReal(q + hm(), vv(.1));   // bumbo 'pena' bem baixinho em cada tempo: dá corpo sem aparecer
+    if (b === 0 && p % 8 === 0) Som.pianoReal(voz, q + hm(), d * 1.1, .22);
+    if (b === 3) Som.pianoReal(voz, q + d * .34 + hm(), d * .9, .17);
     return; }
   if (tipo === 'balada') { if (b === 0) Som.bumbo(q); if (b === 4) Som.caixa(q); if (b % 2 === 0) Som.chimbal(q, .06); return; }
   if (tipo === 'shuffle') { if (b === 0 || b === 4) Som.bumbo(q); if (b === 2 || b === 6) Som.caixa(q); Som.chimbal(q, b % 2 ? .04 : .08); return; }
