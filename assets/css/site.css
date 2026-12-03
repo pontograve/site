@@ -851,3 +851,6 @@ body.estilo-palco .nav ul a:hover, body.estilo-palco .nav ul a.ativo { color: #F
 body.estilo-palco .nav.solida { background: rgba(14, 12, 10, .9); border-bottom-color: rgba(242, 236, 226, .12); }
 body.estilo-palco :is(.som, .menu-btn) { color: #F2ECE2; border-color: rgba(242, 236, 226, .2); }
 @media (max-width: 960px) { body.estilo-palco .nav ul { background: rgba(14, 12, 10, .98); } }
+
+/* 03/12: blog todo claro: topo escuro sempre (logo e menu claros) */
+body.blog-claro .nav { background: rgba(14, 12, 10, .94); border-bottom-color: rgba(242, 236, 226, .12); }
