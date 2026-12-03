@@ -87,6 +87,7 @@ a{color:inherit} img{max-width:100%;display:block} button{font:inherit;color:inh
 .numeros small{display:block;font:600 11px var(--ui);letter-spacing:.2em;text-transform:uppercase;color:var(--cinza);margin-bottom:10px}
 .numeros b{font:400 clamp(44px,5.4vw,76px)/.9 var(--cond)}
 @media (max-width:760px){.numeros .wrap{grid-template-columns:1fr 1fr}.numeros div{padding:26px 0 24px 18px}.numeros div:nth-child(2n+1){padding-left:0}.numeros div:nth-child(2){border-right:0}.numeros div:nth-child(-n+2){border-bottom:1px solid var(--linha)}}
+@media (max-width:760px){.numeros .wrap{padding-left:16px!important;padding-right:16px!important}} /* 03/12: números encostavam na borda do celular */
 
 /* ---------- seções ---------- */
 .sec{padding:clamp(80px,10vw,140px) 0}
