@@ -859,3 +859,12 @@ body.blog-claro .nav { background: rgba(14, 12, 10, .94); border-bottom-color: r
 .foto-tonante { margin: 28px auto; max-width: 340px; }
 .foto-tonante img { width: 100%; height: auto; border-radius: 6px; display: block; }
 .foto-tonante figcaption { font-size: 14px; margin-top: 8px; text-align: center; opacity: .75; }
+
+/* 03/12: Sobre · Quem ensina em 2 colunas (texto + foto do Tonante) */
+.quem-ensina { display: grid; grid-template-columns: 1.25fr .75fr; gap: 48px; align-items: center; margin: 56px 0; padding: 40px 0; border-top: 1px solid rgba(128,118,104,.3); border-bottom: 1px solid rgba(128,118,104,.3); }
+.quem-ensina h2 { margin-top: 6px; }
+.quem-ensina blockquote { margin: 24px 0 0; padding: 4px 0 4px 18px; border-left: 3px solid var(--ouro, #C9A24B); font-style: italic; font-size: 1.12em; }
+.qe-foto { margin: 0; }
+.qe-foto img { width: 100%; height: auto; border-radius: 6px; display: block; box-shadow: 0 18px 40px rgba(0,0,0,.25); }
+.qe-foto figcaption { font-size: 13px; margin-top: 10px; text-align: center; opacity: .7; }
+@media (max-width: 760px) { .quem-ensina { grid-template-columns: 1fr; gap: 28px; } .qe-foto { max-width: 300px; margin: 0 auto; } }
