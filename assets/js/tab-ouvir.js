@@ -7,7 +7,10 @@
   const SONS = { eletrico: 'Elétrico (dedo)', jazz: 'Jazz Bass', flat: 'Flatwound', palheta: 'Palheta', palm: 'Palheta + palm mute' };
   const ABERTA = { B: 23, E: 28, A: 33, D: 38, G: 43 };
   const BASE = '/assets/audio/tab/';
-  let ctx, MAPA = null, ativo = null; const bufs = {};
+  let ctx, MAPA = null, ativo = null, bus = null;
+  // 03/12: todo som passa por um 'bus'; ao parar, o bus é cortado e as notas já agendadas somem na hora
+  const saidaBus = () => { if (!bus) { bus = ctx.createGain(); bus.connect(ctx.destination); } return bus; };
+  const cortar = () => { if (!bus) return; const b = bus; bus = null; b.gain.setValueAtTime(b.gain.value, ctx.currentTime); b.gain.linearRampToValueAtTime(0, ctx.currentTime + .03); setTimeout(() => b.disconnect(), 80); }; const bufs = {};
   const mapa = () => MAPA ? Promise.resolve(MAPA) : fetch(BASE + 'mapa.json').then(r => r.json()).then(m => (MAPA = m));
   const perto = (l, m) => l.reduce((a, b) => Math.abs(b - m) < Math.abs(a - m) ? b : a);
   const carregar = url => bufs[url] ? Promise.resolve(bufs[url]) : fetch(url).then(r => r.arrayBuffer()).then(b => ctx.decodeAudioData(b)).then(b => (bufs[url] = b));
@@ -22,18 +25,18 @@
     const leve = e.ghost || e.x, d = e.slap ? Math.min(dur, e.x ? .12 : .9) : leve ? (som === 'eletrico' ? .25 : .07) : som === 'palm' ? .22 : Math.min(dur, 1.6);
     const v = e.slap ? (e.x ? .5 : 1) : leve ? (som === 'eletrico' ? .8 : .22) : 1;
     g.gain.setValueAtTime(v, t); g.gain.setValueAtTime(v, t + d); g.gain.linearRampToValueAtTime(.0001, t + d + .06);
-    s.connect(g).connect(ctx.destination); s.start(t); s.stop(t + d + .1);
+    s.connect(g).connect(saidaBus()); s.start(t); s.stop(t + d + .1);
   }
   // 03/12: bateria simples para tocar junto (trilha Comece no baixo): bumbo no 1 e 3, caixa no 2 e 4, chimbal nas colcheias
   let ruido = null;
   function bateria(t, k, b) {
     if (!ruido) { ruido = ctx.createBuffer(1, ctx.sampleRate * .3, ctx.sampleRate); const d = ruido.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
-    const rf = (q, tipo, f, v, dur) => { const s = ctx.createBufferSource(), fi = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = ruido; fi.type = tipo; fi.frequency.value = f; g.gain.setValueAtTime(v, q); g.gain.exponentialRampToValueAtTime(.001, q + dur); s.connect(fi).connect(g).connect(ctx.destination); s.start(q); s.stop(q + dur + .02); };
-    if (k % 2 === 0) { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(45, t + .12); g.gain.setValueAtTime(.6, t); g.gain.exponentialRampToValueAtTime(.001, t + .28); o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + .3); }
+    const rf = (q, tipo, f, v, dur) => { const s = ctx.createBufferSource(), fi = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = ruido; fi.type = tipo; fi.frequency.value = f; g.gain.setValueAtTime(v, q); g.gain.exponentialRampToValueAtTime(.001, q + dur); s.connect(fi).connect(g).connect(saidaBus()); s.start(q); s.stop(q + dur + .02); };
+    if (k % 2 === 0) { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(45, t + .12); g.gain.setValueAtTime(.6, t); g.gain.exponentialRampToValueAtTime(.001, t + .28); o.connect(g).connect(saidaBus()); o.start(t); o.stop(t + .3); }
     else rf(t, 'bandpass', 1800, .28, .15);
     rf(t, 'highpass', 7000, .07, .04); rf(t + b / 2, 'highpass', 7000, .045, .04);
   }
-  function clique(t, forte) { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = forte ? 1500 : 1000; g.gain.setValueAtTime(.12, t); g.gain.exponentialRampToValueAtTime(.001, t + .04); o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + .05); }
+  function clique(t, forte) { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = forte ? 1500 : 1000; g.gain.setValueAtTime(.12, t); g.gain.exponentialRampToValueAtTime(.001, t + .04); o.connect(g).connect(saidaBus()); o.start(t); o.stop(t + .05); }
 
   // Lê a tablatura: linhas de corda (G|, D|, A|, E|, B|), contagem opcional (1 e 2 e…) e linha de slap (T/P)
   function ler(texto) {
@@ -143,7 +146,7 @@
       if (papel) { papel.querySelectorAll('.sn.on').forEach(x => x.classList.remove('on')); if (col == null) cursor.style.opacity = 0;
         else { dados.notas.forEach((n, i) => { if (n.col === col) { papel.querySelector(`[data-i="${i}"]`).classList.add('on'); cursor.style.left = xT(n.tempo) + '%'; cursor.style.opacity = 1; } }); } }
       pre.querySelectorAll('.on').forEach(x => x.classList.remove('on')); if (col == null) return; pre.querySelectorAll(`[data-c="${col}"]`).forEach(x => { if (/[\dxgTP]/.test(x.textContent)) x.classList.add('on'); }); };
-    const parar = () => { timers.forEach(clearTimeout); timers = []; acende(null); st.textContent = ''; if (palco) btn.classList.remove('on'); else btn.textContent = '▶ Ouvir'; if (ativo === parar) ativo = null; };
+    const parar = () => { timers.forEach(clearTimeout); timers = []; cortar(); acende(null); st.textContent = ''; if (palco) btn.classList.remove('on'); else btn.textContent = '▶ Ouvir'; if (ativo === parar) ativo = null; };
     const tocar = contar => {
       const b = 60 / (lento ? Math.round(bpm * .7) : bpm), t0 = ctx.currentTime + .15; let ini = t0;
       if (contar) { for (let k = 0; k < 4; k++) { clique(t0 + k * b, !k); timers.push(setTimeout(() => st.textContent = 'Contagem: ' + (k + 1), k * b * 1000)); } ini += 4 * b; }
