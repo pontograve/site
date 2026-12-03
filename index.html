@@ -966,10 +966,11 @@ const Som = (() => {
     }));
   }
   function nota(t, m, q, dur, vol = 1) {
-    const a = perto(t, m), b = buf[t + '_' + a], g = ctx.createGain(); g.connect(rig ? rig.entrada : mestre);
+    const a = perto(t, m), b = buf[t + '_' + a], g = ctx.createGain(); const ac = t === 'acustico'; g.connect(ac ? base : (rig ? rig.entrada : mestre)); /* 03/12: contrabaixo acústico vai direto, sem o amp/pedais (soava sintético) */
     if (!b) { const o = ctx.createOscillator(); o.type = 'triangle'; o.frequency.value = 440 * 2 ** ((m - 69) / 12); o.connect(g); g.gain.setValueAtTime(.4 * vol, q); g.gain.exponentialRampToValueAtTime(.001, q + dur); o.start(q); o.stop(q + dur + .05); return; }
     if (window.aoTocarNota) setTimeout(() => window.aoTocarNota(m), Math.max(0, (q - ctx.currentTime) * 1000));
     const s = ctx.createBufferSource(); s.buffer = b; s.playbackRate.value = 2 ** ((m - a) / 12); s.connect(g);
+    if (ac) { g.gain.setValueAtTime(vol * .9, q); g.gain.setTargetAtTime(0, q + dur, .06); s.start(q); s.stop(q + dur + .4); return; }
     g.gain.setValueAtTime(vol, q); g.gain.setValueAtTime(vol, q + dur * .85); g.gain.linearRampToValueAtTime(0, q + dur); s.start(q); s.stop(q + dur + .02);
   }
   function bumbo(q, v = .75) { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(130, q); o.frequency.exponentialRampToValueAtTime(42, q + .12); g.gain.setValueAtTime(v, q); g.gain.exponentialRampToValueAtTime(.001, q + .3); o.connect(g); g.connect(base); o.start(q); o.stop(q + .32); }
