@@ -53,6 +53,14 @@ a{color:inherit} img{max-width:100%;display:block} button{font:inherit;color:inh
 @media (hover:hover){.nav ul a:hover{color:var(--ouro)}}
 .nav .btn{padding:12px 20px;font-size:12px}
 @media (max-width:820px){.nav ul{display:none}}
+/* 03/12: menu no celular (botão de 3 linhas) */
+.menu-cel{display:none;background:none;border:1px solid rgba(242,236,226,.35);border-radius:50%;width:42px;height:42px;padding:0;cursor:pointer;flex-direction:column;align-items:center;justify-content:center;gap:4px;order:3;margin-left:10px}
+.menu-cel span{display:block;width:16px;height:1.6px;background:#F2ECE2;transition:transform .2s,opacity .2s}
+@media (max-width:820px){.menu-cel{display:flex}
+.nav.aberto ul{display:flex;flex-direction:column;gap:0;position:absolute;top:100%;left:12px;right:12px;background:rgba(14,12,10,.97);border:1px solid rgba(242,236,226,.14);border-radius:10px;padding:8px 20px;z-index:20}
+.nav.aberto ul li{border-bottom:1px solid rgba(242,236,226,.1)}.nav.aberto ul li:last-child{border-bottom:0}
+.nav.aberto ul a{display:block;padding:15px 0;font-size:14px}
+.nav.aberto .menu-cel span:nth-child(1){transform:translateY(5.6px) rotate(45deg)}.nav.aberto .menu-cel span:nth-child(2){opacity:0}.nav.aberto .menu-cel span:nth-child(3){transform:translateY(-5.6px) rotate(-45deg)}}
 
 /* ---------- 1 · abertura ---------- */
 .hero{position:relative;min-height:100svh;display:flex;align-items:flex-end;overflow:hidden;isolation:isolate}
@@ -755,6 +763,7 @@ gtag('js',new Date());gtag('config','G-DQKNDTQTC2');</script>
 <header class="nav"><div class="wrap">
   <a class="marca" href="/" aria-label="Ponto Grave, página inicial"><img src="/assets/icones/logo-fundo-escuro.svg?v=4" alt="Ponto Grave" width="150" height="32" style="display:block;height:32px;width:auto"></a>
   <ul><li><a href="#estilos">Estilos</a></li><li><a href="#anatomia">O baixo</a></li><li><a href="#livro">Livro</a></li><li><a href="#blog">Blog</a></li><li><a href="https://afinador.pontograve.com.br/" target="_blank" rel="noopener">Afinador</a></li><li><a href="/sobre/">Sobre</a></li></ul>
+  <button class="menu-cel" type="button" aria-label="Abrir o menu" aria-expanded="false" onclick="var n=this.closest('.nav');n.classList.toggle('aberto');this.setAttribute('aria-expanded',n.classList.contains('aberto'))"><span></span><span></span><span></span></button>
   <span class="nav-btns"><a class="btn btn-linha nav-comece" href="/comece/">Comece aqui</a><a class="btn btn-ouro" href="/livros/cinco-notas/">Cinco Notas</a></span>
 </div></header>
 
