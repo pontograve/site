@@ -940,3 +940,16 @@ body.blog-claro .nav { background: rgba(14, 12, 10, .94); border-bottom-color: r
 .bp-ponto text{font:800 40px Archivo,sans-serif;fill:#0E0C0A;pointer-events:none}
 .bp-info{margin-top:12px;font-size:17px;line-height:1.5;min-height:3em}.bp-info strong{color:#E2B45E;margin-right:4px}
 @media (max-width:600px){.baixo-partes{padding:12px 8px;margin-inline:-8px}.bp-info{font-size:15px}}
+
+/* 03/12: convites da trilha Comece no baixo (Mapa nas lições 4 e 7, ponte para o livro na lição 10) */
+.comece-mapa{background:#14110E;color:#F2ECE2;border-radius:14px;padding:24px 26px;margin:30px 0}
+.comece-mapa .rot{color:#E2B45E}.comece-mapa strong{display:block;font-size:21px;margin:8px 0}.comece-mapa p{color:#CFC7BB;margin:0 0 16px}
+.comece-ponte{text-align:left;background:#14110E;color:#F2ECE2;border-radius:16px;padding:30px 28px;margin:10px 0}
+.comece-ponte .rot{color:#E2B45E}.comece-ponte h2{color:#F2ECE2;margin:10px 0 12px}.comece-ponte .o{color:#E2B45E}.comece-ponte p{color:#CFC7BB}
+.cp-acoes{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 24px}
+.cp-livro{display:flex;gap:18px;align-items:center;border-top:1px solid rgba(242,236,226,.15);padding-top:22px}
+.cp-livro img{width:96px;border-radius:4px;box-shadow:0 10px 24px rgba(0,0,0,.5)}.cp-livro strong{color:#F2ECE2}.cp-livro p{margin:4px 0 8px;font-size:15px}.cp-livro a{color:#E2B45E;font-weight:700}
+.comece-ponte .btn-linha{color:#F2ECE2!important;border-color:rgba(242,236,226,.45)!important;background:transparent!important}
+.comece-mapa strong{color:#F2ECE2!important}.comece-mapa p{color:#CFC7BB!important}
+.comece-ponte h2{color:#F2ECE2!important}.comece-ponte p{color:#CFC7BB!important}.comece-ponte .o{color:#E2B45E!important}.cp-livro strong{color:#F2ECE2!important}
+.comece-mapa .btn-ouro,.comece-ponte .btn-ouro{color:#0E0C0A!important;opacity:1!important}

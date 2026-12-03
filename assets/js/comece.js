@@ -37,3 +37,8 @@
       : `<strong>${f.length} de ${total}</strong> lições feitas. Próxima: <a href="/comece/licao-${prox}/">lição ${prox}</a>.`;
   }
 })();
+// 03/12: medição dos convites da trilha (Mapa, livro, ouvir com 5 notas, guia da pentatônica)
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-ev]'); if (!a || !window.gtag) return;
+  gtag('event', a.dataset.ev, { licao: +(a.dataset.licao || (location.pathname.match(/licao-(\d+)/) || [])[1] || 0) });
+});
