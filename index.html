@@ -1076,10 +1076,13 @@ function bateria(tipo, p, q, d) {
   if (tipo === 'funk') { if (b === 0 || b === 3 || b === 5) Som.bumbo(q); if (b === 2 || b === 6) Som.caixa(q); Som.chimbal(q, b % 2 ? .05 : .09); return; }
   if (b === 0 || b === 4 || b === 5) Som.bumboReal(q, .9); if (b === 2 || b === 6) Som.caixaReal(q, .7); Som.chimbalReal(q, b % 2 ? .3 : .42);   // 02/12: rock com bateria gravada
 }
+/* 03/12: só um som por vez na página: quem começa a tocar avisa (evento pg-som) e os outros param */
+document.addEventListener('pg-som', e => { if (e.detail !== 'estilos') Tocador.parar(); });
 lista.addEventListener('click', async ev => {
   const bt = ev.target.closest('.play'); if (!bt) return;
   const li = bt.closest('.estilo'), e = ESTILOS[+li.dataset.i];
   if (li.classList.contains('tocando')) return Tocador.parar();
+  document.dispatchEvent(new CustomEvent('pg-som', { detail: 'estilos' }));
   const notas = e.seq.filter(n => typeof n === 'number' && n > 0);
   await Som.carregar(e.timbre, notas); await Som.carregar('ghost', [28, 33]);
   await Som.carregarJazz();
@@ -1148,6 +1151,7 @@ const CORDAS = [
     const c = e.target.closest('.corda-hit'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); c.dispatchEvent(new Event('click')); }
   });
   document.querySelectorAll('.corda-hit').forEach(g => g.addEventListener('click', async () => {
+    document.dispatchEvent(new CustomEvent('pg-som', { detail: 'anatomia' }));
     const c = CORDAS[+g.dataset.c]; await Som.carregar('eletrico', [c.m]); Som.nota('eletrico', c.m, Som.ctx.currentTime + .01, 1.6);
     const l = g.querySelector('.corda'); l.classList.remove('vibra'); void l.getBBox(); l.classList.add('vibra'); mostrar('cordas');
     document.querySelectorAll('.corda-hit').forEach(x => x.classList.toggle('tocando', x === g)); clearTimeout(g._t); g._t = setTimeout(() => g.classList.remove('tocando'), 900);
@@ -1416,6 +1420,7 @@ const CORDAS = [
     pronto = true; play.disabled = false;
   }
   async function tocar() {
+    document.dispatchEvent(new CustomEvent('pg-som', { detail: 'rig' }));
     await carregarTudo();
     estilosTocados.add(ei); ev('rig_play', { estilo: ESTILOS[ei].nome, modo });
     if (!voltas.sem && !voltas.com) guia(modo === 'sem' ? 'Só a tônica: Lá, Dó, Sol, Lá. Ouça uma volta inteira…' : 'Com 5 notas: ouça o baixo andar pelos acordes.');
@@ -1432,6 +1437,7 @@ const CORDAS = [
         if (p === 31) setTimeout(() => { if (g === geracao && tocando) fimDaVolta(); }, Math.max(0, (q + d - Som.ctx.currentTime) * 1000)); // fim da volta pelo relógio do som
       } });
   }
+  document.addEventListener('pg-som', e => { if (e.detail !== 'rig' && tocando) pausar(); });
   function pausar() { geracao++; Tocador.parar(); Som.cortar(); tocando = false; fila = []; posicao = posVis >= 0 ? (posVis + 1) % 32 : 0; pintaPlay(); }
   play.addEventListener('click', () => tocando ? pausar() : tocar());
   // trocar de estilo é trocar de música: volta ao 1º tempo (e continua tocando se estava tocando)
