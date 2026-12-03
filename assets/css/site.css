@@ -794,3 +794,60 @@ body .prosa .pronto-art strong { display: block; font: 700 13px var(--ui, 'Archi
 .pv-fim{background:radial-gradient(60% 80% at 50% 0%,rgba(226,180,94,.14),transparent 70%)}
 @media (max-width:900px){.pv-passos{grid-template-columns:1fr 1fr}.pv-paraquem{grid-template-columns:1fr}}
 @media (max-width:560px){.pv-passos{grid-template-columns:1fr}.pv-lista li{grid-template-columns:48px 1fr;gap:14px}}
+
+/* =====================================================================
+   03/12: TODAS AS PÁGINAS no estilo da home nova, ALTERNANDO faixas
+   escuras e claras (pedido do usuário). Cada faixa redefine as variáveis
+   de cor, então os componentes que usam var(...) se ajustam sozinhos.
+   1ª faixa = escura (como a abertura da home).
+   ===================================================================== */
+.estilo-palco main > :is(section, article) { position: relative; }
+/* faixa escura */
+body.estilo-palco main > :is(section, article):nth-of-type(odd) {
+  --fundo: #0E0C0A; --papel: #171411; --tinta: #F2ECE2; --suave: #A79F94; --linha-c: rgba(242, 236, 226, .12);
+  --marfim: #F2ECE2; --cinza: #A79F94; --card: #1E1B18; --carvao: #171411; --linha: rgba(242, 236, 226, .12);
+  background: #0E0C0A; color: #F2ECE2;
+}
+/* faixa clara */
+body.estilo-palco main > :is(section, article):nth-of-type(even) {
+  --fundo: #F2ECE2; --papel: #FBF8F2; --tinta: #1A1612; --suave: #6B6259; --linha-c: #E3DACB;
+  --marfim: #1A1612; --cinza: #6B6259; --card: #FBF8F2; --carvao: #FBF8F2; --linha: rgba(26, 22, 18, .12);
+  background: #F2ECE2; color: #1A1612;
+}
+body.estilo-palco main > :is(section, article):nth-of-type(odd) .o { color: var(--ouro); }
+body.estilo-palco main > :is(section, article):nth-of-type(even) .o,
+body.estilo-palco main > :is(section, article):nth-of-type(even) .rot { color: var(--ouro-e); }
+body.estilo-palco main > :is(section, article):nth-of-type(odd) .rot { color: var(--ouro); }
+/* faixas que antes "colavam" na de cima (padding-top:0) ganham respiro, já que agora mudam de cor */
+body.estilo-palco main > :is(section, article)[style*="padding-top:0"] { padding-top: clamp(64px, 9vw, 110px) !important; }
+body.estilo-palco main > article { padding-top: clamp(56px, 8vw, 96px); padding-bottom: clamp(56px, 8vw, 96px); }
+/* artigos: o texto (div.wrap) fica claro; a seção depois dele volta a ser escura */
+body.estilo-palco main > .wrap + section:is(section) { --fundo:#0E0C0A; --papel:#171411; --tinta:#F2ECE2; --suave:#A79F94; --linha-c:rgba(242,236,226,.12); --marfim:#F2ECE2; --cinza:#A79F94; --card:#1E1B18; --carvao:#171411; --linha:rgba(242,236,226,.12); background:#0E0C0A; color:#F2ECE2; }
+/* cores fixas herdadas do tema escuro/claro: seguem a faixa */
+body.estilo-palco main > :is(section, article):nth-of-type(even) :is(h1, h2, h3, h4, .sub, p, li, .legenda-braco):not(.btn, .btn *, .brinde *, .pb-dest *) { color: var(--tinta); }
+body.estilo-palco main > :is(section, article):nth-of-type(even) :is(.sub, .legenda-braco):not(.brinde *) { color: var(--suave); }
+body.estilo-palco main > :is(section, article):nth-of-type(even) :is(.passo-braco, .pv-lista span, .num):not(.brinde *, .pb-dest *), body.estilo-palco main > :is(section, article):nth-of-type(even) :is(.rot, .ler):not(.brinde *, .pb-dest *) { color: var(--ouro-e); }
+body.estilo-palco main > :is(section, article):nth-of-type(odd) :is(h1, h2, h3, h4, p, li):not(.btn, .btn *, .brinde *, .pb-dest *) { color: var(--tinta); }
+body.estilo-palco main > :is(section, article):nth-of-type(odd) :is(.sub, p.sub):not(.brinde *, .pb-dest *) { color: var(--suave); }
+body.estilo-palco main > :is(section, article) :is(h1, h2, h3) :is(.o, em) { color: inherit; }
+body.estilo-palco main > :is(section, article):nth-of-type(odd) :is(h1, h2, h3) .o { color: var(--ouro); }
+body.estilo-palco main > :is(section, article):nth-of-type(even) :is(h1, h2, h3) .o { color: var(--ouro-e); }
+/* caixas com fundo próprio mantêm as cores delas em qualquer faixa */
+body.estilo-palco main .brinde { background: #F2ECE2; color: #1A1612; }
+body.estilo-palco main .brinde :is(h2, h3, p, li) { color: #1A1612; }
+body.estilo-palco main .brinde .sub { color: #6B6259; }
+body.estilo-palco main .brinde :is(.rot, .o) { color: #B8862F; }
+body.estilo-palco main > :is(section, article):nth-of-type(even) .brinde { background: #0E0C0A; color: #F2ECE2; }
+body.estilo-palco main > :is(section, article):nth-of-type(even) .brinde :is(h2, h3, p, li) { color: #F2ECE2; }
+body.estilo-palco main > :is(section, article):nth-of-type(even) .brinde .sub { color: #A79F94; }
+body.estilo-palco main > :is(section, article):nth-of-type(even) .brinde :is(.rot, .o) { color: #E2B45E; }
+body.estilo-palco main .pb-dest { background: #1A1612; }
+body.estilo-palco main .pb-dest :is(h2, h3, p) { color: #F2ECE2; }
+body.estilo-palco main .pb-dest p { color: #CFC6B9; }
+body.estilo-palco main .pb-dest :is(.rot, .ler) { color: #E2B45E; }
+/* 03/12: topo sempre escuro no estilo novo (a 1ª faixa é escura) */
+body.estilo-palco .nav ul a { color: #A79F94; }
+body.estilo-palco .nav ul a:hover, body.estilo-palco .nav ul a.ativo { color: #F2ECE2; }
+body.estilo-palco .nav.solida { background: rgba(14, 12, 10, .9); border-bottom-color: rgba(242, 236, 226, .12); }
+body.estilo-palco :is(.som, .menu-btn) { color: #F2ECE2; border-color: rgba(242, 236, 226, .2); }
+@media (max-width: 960px) { body.estilo-palco .nav ul { background: rgba(14, 12, 10, .98); } }

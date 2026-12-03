@@ -1,0 +1,5 @@
+Sons de jazz (CC0, domínio público):
+- ride*, pe*: Virtuosity Drums, Versilian Studios (github.com/sfzinstruments/virtuosity_drums), microfone overhead.
+- piano_*: VCSL, Upright Piano Knight (github.com/sgossner/VCSL).
+Cortados e convertidos para MP3 mono em 02/12/2026.
+- bumbo*, caixa*, chimbal*, prato1: Virtuosity Drums (CC0), microfones kick/mid/overhead. Baixados em 02/12/2026.
