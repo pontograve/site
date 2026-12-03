@@ -926,3 +926,17 @@ body.blog-claro .nav { background: rgba(14, 12, 10, .94); border-bottom-color: r
 @media (max-width: 600px) { .tab-palco .sn { font-size: 13px; } .tab-palco .sc-cifras b { font-size: 12px; } .tab-palco .ss-papel-l { padding: 12px 10px 4px; } }
 .tab-palco .sc-barra select.tb-som { background: #1E1914 !important; color: #E9E1D0 !important; font: 600 12px var(--t-texto, sans-serif); }
 .tab-palco .tab-braco .bb-marca { opacity: .3; }
+
+/* 03/12: lição 1, baixo com as partes (baixo-partes.js), versão enxuta da home */
+.baixo-partes{background:#14110E;border-radius:14px;padding:18px 18px 16px;margin:6px 0 28px;color:#F2ECE2}
+.bp-svg{width:100%;height:auto;display:block;overflow:visible}
+.bp-svg image{filter:drop-shadow(0 18px 18px rgba(0,0,0,.5))}
+.bp-corda{cursor:pointer;outline:none}.bp-corda .bp-linha{opacity:0;transition:opacity .2s}.bp-corda.on .bp-linha{opacity:1}
+.bp-corda rect{fill:#1E1A16;stroke:#E2B45E;stroke-width:2}.bp-corda text{font:700 26px Archivo,sans-serif;fill:#E2B45E;pointer-events:none;font-size:38px}
+.bp-corda.on rect{fill:#E2B45E}.bp-corda.on text{fill:#0E0C0A}
+.bp-linha.vibra{animation:bpvibra .5s ease-out}
+@keyframes bpvibra{20%{transform:translateY(2px)}40%{transform:translateY(-2px)}60%{transform:translateY(1px)}}
+.bp-ponto{cursor:pointer;outline:none}.bp-ponto circle{fill:#E2B45E}.bp-ponto.on circle{fill:#F2ECE2}
+.bp-ponto text{font:800 40px Archivo,sans-serif;fill:#0E0C0A;pointer-events:none}
+.bp-info{margin-top:12px;font-size:17px;line-height:1.5;min-height:3em}.bp-info strong{color:#E2B45E;margin-right:4px}
+@media (max-width:600px){.baixo-partes{padding:12px 8px;margin-inline:-8px}.bp-info{font-size:15px}}
