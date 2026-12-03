@@ -1545,6 +1545,15 @@ const CORDAS = [
     requestAnimationFrame(laco);
   })();
 })();
+
+/* 03/12: afinador no computador abre numa janela do tamanho de um celular (igual às outras páginas, site.js) */
+document.querySelectorAll('a[href^="https://afinador.pontograve.com.br"]').forEach(a => a.addEventListener('click', e => {
+  if (matchMedia('(max-width: 900px), (pointer: coarse)').matches) return;
+  const w = 420, h = Math.max(640, Math.min(860, (screen.availHeight || 900) - 60));
+  const x = Math.max(0, (screen.availLeft || 0) + screen.availWidth - w - 40), y = (screen.availTop || 0) + 30;
+  const jan = window.open(a.href, 'afinador-ponto-grave', `popup=yes,width=${w},height=${h},left=${x},top=${y}`);
+  if (jan) { e.preventDefault(); jan.focus(); }
+}));
 </script>
 <style>.aviso-cookies{position:fixed;left:16px;right:16px;bottom:16px;z-index:99;max-width:560px;margin:0 auto;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:14px 18px;border-radius:14px;background:#1A1714;color:#F2ECE2;font:500 14px Archivo,sans-serif;box-shadow:0 18px 40px rgba(0,0,0,.5)}.aviso-cookies[hidden]{display:none}.aviso-cookies p{margin:0}.aviso-cookies a{color:#E2B45E}.aviso-cookies div{display:flex;gap:8px}.aviso-cookies button{cursor:pointer;border-radius:40px;padding:9px 16px;font:700 12px Archivo,sans-serif;letter-spacing:.06em;text-transform:uppercase;border:1px solid rgba(242,236,226,.4);background:transparent;color:#F2ECE2}.aviso-cookies .btn-ouro{background:#E2B45E;border-color:#E2B45E;color:#0E0C0A}</style>
 <div class="aviso-cookies" id="aviso-cookies" hidden role="dialog" aria-label="Aviso de cookies"><p>Usamos cookies para medir as visitas e melhorar o site. <a href="/privacidade/">Saiba mais</a></p>
