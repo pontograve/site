@@ -39,7 +39,7 @@
   function ler(texto) {
     const L = texto.replace(/\r/g, '').split('\n');
     const cordas = L.map((l, i) => [l, i]).filter(([l]) => /^[GDAEB]\|/.test(l));
-    const cont = L.find(l => /^\s+1(\s|$)/.test(l) && !/[|]/.test(l));
+    const cont = L.find(l => /^\s+1(\s|$)/.test(l) && !/[|(]/.test(l));   // 03/12: '1 2 3 4 (dedos)' não é contagem
     const slapL = L.find(l => /^\s+[TP](\s+[TP])+\s*$/.test(l));
     const notas = [];
     for (const [l, li] of cordas) for (let c = 2; c < l.length; c++) {
@@ -70,7 +70,10 @@
       tempos = col => cols.indexOf(col) / 2; total = cols.length / 2;
     }
     notas.forEach(n => n.tempo = tempos(n.col));
-    return { notas, total: Math.ceil(total), linhas: cordas.map(([, i]) => i) };
+    // cifras (linha com nomes de acorde, sem barras) viram rótulos no tempo certo
+    const cifL = L.find(l => /^\s+[A-G][#b]?/.test(l) && !/\|/.test(l) && !/^\s+1(\s|$)/.test(l));
+    const cifras = []; if (cifL) for (const m of cifL.matchAll(/\S+/g)) cifras.push({ nome: m[0], tempo: tempos(m.index) });
+    return { notas, total: Math.ceil(total), cifras, linhas: cordas.map(([, i]) => i) };
   }
 
   caixas.forEach(cx => {
@@ -88,6 +91,7 @@
       <select class="tb-som" aria-label="Som do baixo">${Object.entries(SONS).map(([k, v]) => `<option value="${k}"${k === som ? ' selected' : ''}>${v}</option>`).join('')}</select>
       <span class="tb-st"></span>${temSlap ? '<span class="tb-aviso">Slap: <a href="https://ccmixter.org/files/bmccosar/13742" target="_blank" rel="noopener">BMC slap bass samples</a>, Bruce H. McCosar, <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a></span>' : ''}`;
     cx.appendChild(barra);
+    const palco = comBat; let papel = null, cursor = null;
     const btn = barra.querySelector('.tb-play'), st = barra.querySelector('.tb-st');
     barra.querySelectorAll('.tb-vel').forEach(b => b.onclick = () => { lento = b.dataset.l === '1'; barra.querySelectorAll('.tb-vel').forEach(x => x.classList.toggle('sel', x === b)); });
     barra.querySelector('.tb-loop').onclick = e => { loop = !loop; e.target.classList.toggle('sel', loop); };
@@ -109,9 +113,37 @@
       braco = document.createElement('div'); braco.className = 'tab-braco'; braco.innerHTML = svg + '</svg>';
       cx.insertBefore(braco, pre);
     }
+    // 03/12: modo palco (trilha Comece no baixo), no visual da seção de tocar da home: cifras e tablatura em papel com
+    // cursor vermelho, braço em madeira e barra escura com Play redondo e andamento
+    const xT = t => 3 + t / dados.total * 94;
+    if (palco) {
+      cx.classList.add('tab-palco'); pre.hidden = true;
+      const CORDAS = ['G', 'D', 'A', 'E'], yC = i => 18 + i * 26;
+      let svg = `<svg viewBox="0 0 1000 110" preserveAspectRatio="none" aria-hidden="true">`;
+      CORDAS.forEach((c, i) => svg += `<line class="lin" x1="0" y1="${yC(i)}" x2="1000" y2="${yC(i)}"/>`);
+      const comp = dados.total >= 8 ? 4 : dados.total;
+      for (let t = 0; t <= dados.total; t += comp) svg += `<line class="bar" x1="${t === 0 ? 4 : t >= dados.total ? 996 : xT(t) * 10 - 12}" y1="${yC(0)}" x2="${t === 0 ? 4 : t >= dados.total ? 996 : xT(t) * 10 - 12}" y2="${yC(3)}"/>`;
+      svg += '</svg>';
+      const notasHtml = dados.notas.map((n, i) => `<span class="sn${n.ghost || n.x ? ' g' : ''}" data-i="${i}" style="left:${xT(n.tempo)}%;top:${yC(CORDAS.indexOf(n.corda))}px">${n.x ? 'x' : n.casa}</span>`).join('');
+      papel = document.createElement('div'); papel.className = 'ss-papel-l';
+      papel.innerHTML = `${dados.cifras.length ? `<div class="sc-cifras">${dados.cifras.map(c => `<b style="left:${xT(c.tempo)}%">${c.nome}</b>`).join('')}</div>` : ''}<div class="sc-tab">${svg}${notasHtml}<i class="sc-cursor"></i></div>`;
+      cursor = papel.querySelector('.sc-cursor');
+      cx.insertBefore(papel, braco || pre);
+      if (braco) papel.after(braco);
+      // barra: Play redondo, título/estado, andamento em BPM, e os botões de apoio
+      bpm = +cx.dataset.bpm || 70; lento = false;
+      barra.className = 'tab-barra sc-barra';
+      barra.querySelectorAll('.tb-vel').forEach(b => b.remove());
+      const play = barra.querySelector('.tb-play'); play.textContent = ''; play.setAttribute('aria-label', 'Tocar');
+      const vel = document.createElement('label'); vel.className = 'sc-vel'; vel.innerHTML = `Andamento <input type="range" min="50" max="120" step="5" value="${bpm}" aria-label="Andamento em BPM"><output>${bpm}</output>`;
+      vel.querySelector('input').oninput = e => { bpm = +e.target.value; vel.querySelector('output').textContent = bpm; };
+      play.after(vel);
+    }
     const acende = col => { if (braco) { braco.querySelectorAll('.bb-nota.on').forEach(x => x.classList.remove('on')); if (col != null) dados.notas.filter(n => n.col === col).forEach(n => braco.querySelector(`[data-k="${n.corda + n.casa}"]`)?.classList.add('on')); }
+      if (papel) { papel.querySelectorAll('.sn.on').forEach(x => x.classList.remove('on')); if (col == null) cursor.style.opacity = 0;
+        else { dados.notas.forEach((n, i) => { if (n.col === col) { papel.querySelector(`[data-i="${i}"]`).classList.add('on'); cursor.style.left = xT(n.tempo) + '%'; cursor.style.opacity = 1; } }); } }
       pre.querySelectorAll('.on').forEach(x => x.classList.remove('on')); if (col == null) return; pre.querySelectorAll(`[data-c="${col}"]`).forEach(x => { if (/[\dxgTP]/.test(x.textContent)) x.classList.add('on'); }); };
-    const parar = () => { timers.forEach(clearTimeout); timers = []; acende(null); st.textContent = ''; btn.textContent = '▶ Ouvir'; if (ativo === parar) ativo = null; };
+    const parar = () => { timers.forEach(clearTimeout); timers = []; acende(null); st.textContent = ''; if (palco) btn.classList.remove('on'); else btn.textContent = '▶ Ouvir'; if (ativo === parar) ativo = null; };
     const tocar = contar => {
       const b = 60 / (lento ? Math.round(bpm * .7) : bpm), t0 = ctx.currentTime + .15; let ini = t0;
       if (contar) { for (let k = 0; k < 4; k++) { clique(t0 + k * b, !k); timers.push(setTimeout(() => st.textContent = 'Contagem: ' + (k + 1), k * b * 1000)); } ini += 4 * b; }
@@ -124,9 +156,9 @@
       timers.push(setTimeout(() => loop ? tocar(false) : parar(), (ini - ctx.currentTime + dados.total * b) * 1000));
     };
     btn.onclick = async () => {
-      if (btn.textContent.includes('Parar')) return parar();
+      if (palco ? btn.classList.contains('on') : btn.textContent.includes('Parar')) return parar();
       ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume();
-      if (ativo) ativo(); ativo = parar; btn.textContent = '❚❚ Parar'; st.textContent = 'Carregando…';
+      if (ativo) ativo(); ativo = parar; if (palco) btn.classList.add('on'); else btn.textContent = '❚❚ Parar'; st.textContent = 'Carregando…';
       try { await mapa(); await Promise.all(dados.notas.map(n => carregar(amostra(som, n)[1]))); } catch (e) { st.textContent = 'Não deu para carregar o som.'; return; }
       tocar(true);
       if (window.gtag) gtag('event', 'tab_ouvir', { som, pagina: location.pathname });
