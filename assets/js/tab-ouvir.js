@@ -1,6 +1,7 @@
 /* Ponto Grave · botão "Ouvir" nas tablaturas do blog (24/11/2026).
    Lê a tablatura do próprio texto e toca com amostras reais de baixo (licença CC0, em /assets/audio/tab/). */
 (() => {
+  if (window.__pgTabOuvir) return; window.__pgTabOuvir = true;   // 03/12: a página pode incluir o script mais de uma vez
   const caixas = document.querySelectorAll('.tab-ouvir');
   if (!caixas.length) return;
   const SONS = { eletrico: 'Elétrico (dedo)', jazz: 'Jazz Bass', flat: 'Flatwound', palheta: 'Palheta', palm: 'Palheta + palm mute' };
@@ -23,6 +24,15 @@
     g.gain.setValueAtTime(v, t); g.gain.setValueAtTime(v, t + d); g.gain.linearRampToValueAtTime(.0001, t + d + .06);
     s.connect(g).connect(ctx.destination); s.start(t); s.stop(t + d + .1);
   }
+  // 03/12: bateria simples para tocar junto (trilha Comece no baixo): bumbo no 1 e 3, caixa no 2 e 4, chimbal nas colcheias
+  let ruido = null;
+  function bateria(t, k, b) {
+    if (!ruido) { ruido = ctx.createBuffer(1, ctx.sampleRate * .3, ctx.sampleRate); const d = ruido.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+    const rf = (q, tipo, f, v, dur) => { const s = ctx.createBufferSource(), fi = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = ruido; fi.type = tipo; fi.frequency.value = f; g.gain.setValueAtTime(v, q); g.gain.exponentialRampToValueAtTime(.001, q + dur); s.connect(fi).connect(g).connect(ctx.destination); s.start(q); s.stop(q + dur + .02); };
+    if (k % 2 === 0) { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(45, t + .12); g.gain.setValueAtTime(.6, t); g.gain.exponentialRampToValueAtTime(.001, t + .28); o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + .3); }
+    else rf(t, 'bandpass', 1800, .28, .15);
+    rf(t, 'highpass', 7000, .07, .04); rf(t + b / 2, 'highpass', 7000, .045, .04);
+  }
   function clique(t, forte) { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = forte ? 1500 : 1000; g.gain.setValueAtTime(.12, t); g.gain.exponentialRampToValueAtTime(.001, t + .04); o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + .05); }
 
   // Lê a tablatura: linhas de corda (G|, D|, A|, E|, B|), contagem opcional (1 e 2 e…) e linha de slap (T/P)
@@ -34,8 +44,8 @@
     const notas = [];
     for (const [l, li] of cordas) for (let c = 2; c < l.length; c++) {
       const ch = l[c];
-      if (/\d/.test(ch) && !/\d/.test(l[c - 1])) { const n = /\d/.test(l[c + 1]) ? +(ch + l[c + 1]) : +ch; notas.push({ col: c, linha: li, midi: ABERTA[l[0]] + n }); }
-      else if (ch === 'x' || ch === 'g') { let p = 0; for (let k = c - 1; k > 1; k--) if (/\d/.test(l[k])) { p = +l[k]; break; } notas.push({ col: c, linha: li, midi: ABERTA[l[0]] + p, x: ch === 'x', ghost: ch === 'g' }); }
+      if (/\d/.test(ch) && !/\d/.test(l[c - 1])) { const n = /\d/.test(l[c + 1]) ? +(ch + l[c + 1]) : +ch; notas.push({ col: c, linha: li, corda: l[0], casa: n, midi: ABERTA[l[0]] + n }); }
+      else if (ch === 'x' || ch === 'g') { let p = 0; for (let k = c - 1; k > 1; k--) if (/\d/.test(l[k])) { p = +l[k]; break; } notas.push({ col: c, linha: li, corda: l[0], casa: p, midi: ABERTA[l[0]] + p, x: ch === 'x', ghost: ch === 'g' }); }
     }
     // slap: T = polegar, P = pop, tocados com as gravações reais de slap (BMC, CC BY 3.0)
     if (slapL) notas.forEach(n => { const k = slapL[n.col] || slapL[n.col - 1] || slapL[n.col + 1]; if (k === 'T') n.slap = 'thumb'; else if (k === 'P') n.slap = 'pop'; });
@@ -69,26 +79,44 @@
     // cada caractere vira um <span> para acender a nota que está tocando
     const linhas = pre.textContent.split('\n');
     pre.innerHTML = linhas.map(l => [...l].map((c, i) => `<span data-c="${i}">${c.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</span>`).join('')).join('\n');
-    let som = cx.dataset.som || 'eletrico', bpm = +cx.dataset.bpm || 80, lento = true, loop = false, met = true, timers = [];
+    const comBat = cx.dataset.bateria === '1'; let som = cx.dataset.som || 'eletrico', bpm = +cx.dataset.bpm || 80, lento = true, loop = comBat, met = !comBat, bat = comBat, timers = [];
     const temSlap = dados.notas.some(n => n.slap);
     const barra = document.createElement('div'); barra.className = 'tab-barra';
     barra.innerHTML = `<button class="tb-play" type="button">▶ Ouvir</button>
       <button class="tb-vel sel" type="button" data-l="1">Devagar</button><button class="tb-vel" type="button" data-l="0">No tempo</button>
-      <button class="tb-loop" type="button">Repetir</button><button class="tb-met sel" type="button">Metrônomo</button>
+      <button class="tb-loop${loop ? ' sel' : ''}" type="button">Repetir</button>${comBat ? '<button class="tb-bat sel" type="button">Bateria</button>' : ''}<button class="tb-met${met ? ' sel' : ''}" type="button">Metrônomo</button>
       <select class="tb-som" aria-label="Som do baixo">${Object.entries(SONS).map(([k, v]) => `<option value="${k}"${k === som ? ' selected' : ''}>${v}</option>`).join('')}</select>
       <span class="tb-st"></span>${temSlap ? '<span class="tb-aviso">Slap: <a href="https://ccmixter.org/files/bmccosar/13742" target="_blank" rel="noopener">BMC slap bass samples</a>, Bruce H. McCosar, <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a></span>' : ''}`;
     cx.appendChild(barra);
     const btn = barra.querySelector('.tb-play'), st = barra.querySelector('.tb-st');
     barra.querySelectorAll('.tb-vel').forEach(b => b.onclick = () => { lento = b.dataset.l === '1'; barra.querySelectorAll('.tb-vel').forEach(x => x.classList.toggle('sel', x === b)); });
     barra.querySelector('.tb-loop').onclick = e => { loop = !loop; e.target.classList.toggle('sel', loop); };
+    if (comBat) barra.querySelector('.tb-bat').onclick = e => { bat = !bat; e.target.classList.toggle('sel', bat); };
     barra.querySelector('.tb-met').onclick = e => { met = !met; e.target.classList.toggle('sel', met); };
     barra.querySelector('.tb-som').onchange = e => { som = e.target.value; };
-    const acende = col => { pre.querySelectorAll('.on').forEach(x => x.classList.remove('on')); if (col == null) return; pre.querySelectorAll(`[data-c="${col}"]`).forEach(x => { if (/[\dxgTP]/.test(x.textContent)) x.classList.add('on'); }); };
+    // 03/12: braço desenhado com as notas da tablatura; a nota que toca acende (trilha Comece no baixo)
+    let braco = null;
+    if (cx.dataset.braco === '1') {
+      const CORD = ['G', 'D', 'A', 'E'].filter(c => dados.notas.some(n => n.corda) || true), maxC = Math.max(4, ...dados.notas.map(n => n.casa || 0)) + 1;
+      const W = 640, H = 150, x0 = 46, dx = (W - x0 - 12) / maxC, y = i => 24 + i * 32, cx_ = c => c === 0 ? x0 - 20 : x0 + (c - .5) * dx;
+      let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Braço do baixo com as notas do exercício"><rect x="${x0}" y="10" width="${W - x0 - 12}" height="${H - 32}" rx="4" class="bb-madeira"/>`;
+      for (let c = 0; c <= maxC; c++) svg += `<line x1="${x0 + c * dx}" y1="10" x2="${x0 + c * dx}" y2="${H - 22}" class="${c ? 'bb-traste' : 'bb-pestana'}"/>`;
+      [3, 5, 7, 9].filter(c => c <= maxC).forEach(c => svg += `<circle cx="${x0 + (c - .5) * dx}" cy="${(y(1) + y(2)) / 2}" r="4" class="bb-marca"/>`);
+      CORD.forEach((c, i) => svg += `<line x1="${x0 - 30}" y1="${y(i)}" x2="${W - 12}" y2="${y(i)}" class="bb-corda" style="stroke-width:${1 + i * .5}"/><text x="8" y="${y(i) + 4}" class="bb-nome">${c}</text>`);
+      for (let c = 1; c <= maxC; c++) svg += `<text x="${x0 + (c - .5) * dx}" y="${H - 6}" class="bb-num">${c}</text>`;
+      const vistos = new Set();
+      dados.notas.forEach(n => { const k = n.corda + n.casa; if (!n.corda || vistos.has(k)) return; vistos.add(k); svg += `<g class="bb-nota" data-k="${k}"><circle cx="${cx_(n.casa)}" cy="${y(CORD.indexOf(n.corda))}" r="11"/><text x="${cx_(n.casa)}" y="${y(CORD.indexOf(n.corda)) + 4}">${n.casa}</text></g>`; });
+      braco = document.createElement('div'); braco.className = 'tab-braco'; braco.innerHTML = svg + '</svg>';
+      cx.insertBefore(braco, pre);
+    }
+    const acende = col => { if (braco) { braco.querySelectorAll('.bb-nota.on').forEach(x => x.classList.remove('on')); if (col != null) dados.notas.filter(n => n.col === col).forEach(n => braco.querySelector(`[data-k="${n.corda + n.casa}"]`)?.classList.add('on')); }
+      pre.querySelectorAll('.on').forEach(x => x.classList.remove('on')); if (col == null) return; pre.querySelectorAll(`[data-c="${col}"]`).forEach(x => { if (/[\dxgTP]/.test(x.textContent)) x.classList.add('on'); }); };
     const parar = () => { timers.forEach(clearTimeout); timers = []; acende(null); st.textContent = ''; btn.textContent = '▶ Ouvir'; if (ativo === parar) ativo = null; };
     const tocar = contar => {
       const b = 60 / (lento ? Math.round(bpm * .7) : bpm), t0 = ctx.currentTime + .15; let ini = t0;
       if (contar) { for (let k = 0; k < 4; k++) { clique(t0 + k * b, !k); timers.push(setTimeout(() => st.textContent = 'Contagem: ' + (k + 1), k * b * 1000)); } ini += 4 * b; }
       if (met) for (let k = 0; k < dados.total; k++) clique(ini + k * b, k % 4 === 0);
+      if (bat) for (let k = 0; k < dados.total; k++) bateria(ini + k * b, k, b);
       const ord = dados.notas.slice().sort((a, c) => a.tempo - c.tempo);
       ord.forEach((n, i) => { const prox = ord.find(o => o.tempo > n.tempo); const dur = ((prox ? prox.tempo : dados.total) - n.tempo) * b;
         tocarNota(ini + n.tempo * b, som, n, dur);

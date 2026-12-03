@@ -868,3 +868,30 @@ body.blog-claro .nav { background: rgba(14, 12, 10, .94); border-bottom-color: r
 .qe-foto img { width: 100%; height: auto; border-radius: 6px; display: block; box-shadow: 0 18px 40px rgba(0,0,0,.25); }
 .qe-foto figcaption { font-size: 13px; margin-top: 10px; text-align: center; opacity: .7; }
 @media (max-width: 760px) { .quem-ensina { grid-template-columns: 1fr; gap: 28px; } .qe-foto { max-width: 300px; margin: 0 auto; } }
+
+/* 03/12: trilha Comece no baixo · braço que acende, progresso e "Consegui" */
+.tab-braco { margin: 0 0 12px; background: #17120D; border-radius: 10px; padding: 8px 6px 2px; overflow-x: auto; }
+.tab-braco svg { display: block; width: 100%; min-width: 420px; height: auto; }
+.tab-braco .bb-madeira { fill: #3A2716; }
+.tab-braco .bb-traste { stroke: #B9B2A6; stroke-width: 2; }
+.tab-braco .bb-pestana { stroke: #EDE6D6; stroke-width: 6; }
+.tab-braco .bb-marca { fill: #D9CFBD; opacity: .55; }
+.tab-braco .bb-corda { stroke: #CFC7BB; }
+.tab-braco .bb-nome { fill: #E2B45E; font: 700 13px var(--t-texto, sans-serif); }
+.tab-braco .bb-num { fill: #8C8478; font: 600 11px var(--t-texto, sans-serif); text-anchor: middle; }
+.tab-braco .bb-nota circle { fill: #6E5A43; stroke: #E9DFCF; stroke-width: 1.5; opacity: 1; transition: opacity .08s, fill .08s; }
+.tab-braco .bb-nota text { fill: #F2ECE2; font: 700 12px var(--t-texto, sans-serif); text-anchor: middle; }
+.tab-braco .bb-nota.on circle { fill: #E2B45E; opacity: 1; }
+.tab-braco .bb-nota.on text { fill: #17120D; }
+.tab-braco .bb-nota.on circle { stroke: #fff; }
+.tab-barra .tb-play { font-size: 15px; padding: 9px 18px; }
+.licao-ok-caixa { margin: 22px 0 8px; }
+.licao-ok { font: 700 15px var(--t-texto, sans-serif); padding: 14px 22px; border-radius: 999px; border: 2px solid var(--ouro, #E2B45E); background: transparent; color: inherit; cursor: pointer; width: 100%; max-width: 460px; }
+.licao-ok.feita { background: #2F7D4F; border-color: #2F7D4F; color: #fff; }
+.licao-ok-msg { margin-top: 12px; font-size: 16px; }
+.trilha-progresso { margin: 28px 0 18px; }
+.tp-barra { height: 10px; border-radius: 99px; background: rgba(128,118,104,.25); overflow: hidden; }
+.tp-barra i { display: block; height: 100%; width: 0; background: var(--ouro, #E2B45E); border-radius: 99px; transition: width .4s; }
+.tp-txt { display: block; margin-top: 10px; font-size: 15px; }
+.licao-item.feita .licao-n { background: #2F7D4F; color: #fff; border-color: #2F7D4F; }
+.licao-item.feita .licao-n::after { content: ' ✓'; font-size: .8em; }
