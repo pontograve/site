@@ -1051,7 +1051,7 @@ const ESTILOS = [
     seq: [28,'g',-1,28,'g',40,-1,38, 28,'g',-1,28,31,-1,33,35], bat: 'funk' },
   { nome: 'Blues', foto: 'flatwound', timbre: 'flat', bpm: 104, txt: 'O boogie de 12 compassos: tônica, terça, quinta e sexta.', link: '/blog/blues-de-12-compassos-no-baixo/',
     seq: [33,-1,37,-1,40,-1,42,-1, 43,-1,42,-1,40,-1,37,-1], bat: 'shuffle' },
-  { nome: 'Jazz', foto: 'jazz', timbre: 'jazz', bpm: 116, txt: 'Walking bass: uma nota por tempo, sempre caminhando.', link: '/blog/walking-bass-para-iniciantes/',
+  { nome: 'Jazz', foto: 'jazz', timbre: 'flat', bpm: 116, txt: 'Walking bass: uma nota por tempo, sempre caminhando.', link: '/blog/walking-bass-para-iniciantes/',
     seq: [38,-1,40,-1,41,-1,44,'g', 43,-1,41,-1,40,-1,37,'g'], bat: 'jazz' },   /* 03/12: walking que anda por grau e chega por meio-tom: Ré Mi Fá Láb → Sol Fá Mi Dó# → (Ré); ghost no 'e' do 4 */
 ];
 const lista = document.getElementById('lista-estilos');
@@ -1064,8 +1064,8 @@ function bateria(tipo, p, q, d) {
   const b = p % 8;
   if (tipo === 'jazz') {   // 02/12 (3ª versão): prato de condução, chimbal de pé e piano GRAVADOS (CC0), com variação humana
     const hm = () => (Math.random() - .5) * .014, vv = x => x * (.82 + Math.random() * .3);
-    if (b % 2 === 0) Som.rideReal(q + hm(), vv(b === 2 || b === 6 ? .5 : .4));
-    if (b === 3 || b === 7) Som.rideReal(q + d * .34 + hm(), vv(.22));
+    if (b % 2 === 0) Som.peReal(q + hm(), vv(.3));
+    if (b === 3 || b === 7) Som.vassoura(q + d * .34 + hm(), vv(.05));
     if (b === 2 || b === 6) Som.peReal(q + hm(), vv(.45));
     const voz = p < 8 ? [53, 57, 60, 64] : [53, 57, 59, 64];   // 03/12: voicings de jazz sem a tônica: Dm7 (Fá, Lá, Dó, Mi) · G7 (Fá, Lá, Si, Mi)
     if (b % 2 === 0) Som.bumboReal(q + hm(), vv(.1));   // bumbo 'pena' bem baixinho em cada tempo: dá corpo sem aparecer
