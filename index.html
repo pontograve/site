@@ -965,8 +965,8 @@ const Som = (() => {
       buf[k] = await fetch(`/assets/audio/tab/${k}.mp3`).then(r => r.arrayBuffer()).then(b => ctx.decodeAudioData(b)).catch(() => null);
     }));
   }
-  function nota(t, m, q, dur, vol = 1) {
-    const a = perto(t, m), b = buf[t + '_' + a], g = ctx.createGain(); const ac = t === 'acustico'; g.connect(ac ? base : (rig ? rig.entrada : mestre)); /* 03/12: contrabaixo acústico vai direto, sem o amp/pedais (soava sintético) */
+  function nota(t, m, q, dur, vol = 1, direto = false) {
+    const a = perto(t, m), b = buf[t + '_' + a], g = ctx.createGain(); const ac = t === 'acustico' || direto; g.connect(ac ? base : (rig ? rig.entrada : mestre)); /* 03/12: contrabaixo acústico vai direto, sem o amp/pedais (soava sintético) */
     if (!b) { const o = ctx.createOscillator(); o.type = 'triangle'; o.frequency.value = 440 * 2 ** ((m - 69) / 12); o.connect(g); g.gain.setValueAtTime(.4 * vol, q); g.gain.exponentialRampToValueAtTime(.001, q + dur); o.start(q); o.stop(q + dur + .05); return; }
     if (window.aoTocarNota) setTimeout(() => window.aoTocarNota(m), Math.max(0, (q - ctx.currentTime) * 1000));
     const s = ctx.createBufferSource(); s.buffer = b; s.playbackRate.value = 2 ** ((m - a) / 12); s.connect(g);
@@ -1052,7 +1052,7 @@ const ESTILOS = [
     seq: [28,'g',-1,28,'g',40,-1,38, 28,'g',-1,28,31,-1,33,35], bat: 'funk' },
   { nome: 'Blues', foto: 'flatwound', timbre: 'flat', bpm: 104, txt: 'O boogie de 12 compassos: tônica, terça, quinta e sexta.', link: '/blog/blues-de-12-compassos-no-baixo/',
     seq: [33,-1,37,-1,40,-1,42,-1, 43,-1,42,-1,40,-1,37,-1], bat: 'shuffle' },
-  { nome: 'Jazz', foto: 'jazz', timbre: 'acustico', bpm: 116, txt: 'Walking bass: uma nota por tempo, sempre caminhando.', link: '/blog/walking-bass-para-iniciantes/',
+  { nome: 'Jazz', foto: 'jazz', timbre: 'jazz', bpm: 116, txt: 'Walking bass: uma nota por tempo, sempre caminhando.', link: '/blog/walking-bass-para-iniciantes/',
     seq: [38,-1,40,-1,41,-1,44,'g', 43,-1,41,-1,40,-1,37,'g'], bat: 'jazz' },   /* 03/12: walking que anda por grau e chega por meio-tom: Ré Mi Fá Láb → Sol Fá Mi Dó# → (Ré); ghost no 'e' do 4 */
 ];
 const lista = document.getElementById('lista-estilos');
@@ -1093,7 +1093,7 @@ lista.addEventListener('click', async ev => {
     passo: (p, q, d) => {
       const n = e.seq[p];
       if (n === 'g') Som.nota('ghost', 28, q, d * .5, .7);
-      else if (n > 0) { let k = 1; while (e.seq[p + k] === -1 && p + k < e.seq.length && k < 6) k++; const jz = e.bat === 'jazz'; /* 02/12: no jazz, o baixo também varia um pouco a força e o tempo, e as notas ficam ligadas */ Som.nota(e.timbre, n, q + (jz ? (Math.random() - .5) * .012 : 0), d * k * (jz ? 1.02 : .95), jz ? (p % 4 === 0 ? .95 : .8) + Math.random() * .1 : 1); }
+      else if (n > 0) { let k = 1; while (e.seq[p + k] === -1 && p + k < e.seq.length && k < 6) k++; const jz = e.bat === 'jazz'; /* 02/12: no jazz, o baixo também varia um pouco a força e o tempo, e as notas ficam ligadas */ Som.nota(e.timbre, n, q + (jz ? (Math.random() - .5) * .012 : 0), d * k * (jz ? 1.02 : .95), jz ? (p % 4 === 0 ? .95 : .8) + Math.random() * .1 : 1, jz); }
       bateria(e.bat, p, q, d);
     } });
 });
