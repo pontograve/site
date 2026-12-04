@@ -956,3 +956,9 @@ body.blog-claro .nav { background: rgba(14, 12, 10, .94); border-bottom-color: r
 
 /* 04/12: bloco louvor na página do livro */
 .pv-cap{display:inline-block;margin-top:8px;font:700 12px/1 'Archivo',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ouro)}
+
+/* 04/12: página /links/ (link na bio) */
+.link-bio{display:block;margin:0 0 12px;padding:18px 20px;border:1.5px solid currentColor;border-radius:16px;text-decoration:none;color:inherit;transition:transform .15s,border-color .15s}
+.link-bio b{display:block;font-size:19px}.link-bio span{display:block;font-size:14px;opacity:.75;margin-top:4px}
+.link-bio:hover{transform:translateY(-2px);border-color:var(--ouro)}
+.link-bio.destaque{background:var(--ouro);border-color:var(--ouro);color:#1A120A}.link-bio.destaque span{opacity:.85}

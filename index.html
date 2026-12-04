@@ -759,7 +759,8 @@ fbq('track', 'PageView');
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
 var pgC=null;try{pgC=localStorage.getItem('pg-cookies')}catch(e){}
 gtag('consent','default',{analytics_storage:pgC==='sim'?'granted':'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
-gtag('js',new Date());gtag('config','G-DQKNDTQTC2');</script>
+var pgI=null;try{var q=location.search;if(/[?&]interno=1/.test(q))localStorage.setItem('pg-interno','1');if(/[?&]interno=0/.test(q))localStorage.removeItem('pg-interno');pgI=localStorage.getItem('pg-interno')}catch(e){}
+gtag('js',new Date());gtag('config','G-DQKNDTQTC2',pgI?{traffic_type:'internal'}:{});</script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8083446003723195" crossorigin="anonymous"></script>
 <style>.nav-btns{display:flex;gap:8px;align-items:center}.nav-comece{display:inline-flex}@media (max-width:820px){.nav .btn{padding:11px 14px;font-size:11px}}</style>
 </head>
