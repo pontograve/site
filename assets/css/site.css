@@ -953,3 +953,6 @@ body.blog-claro .nav { background: rgba(14, 12, 10, .94); border-bottom-color: r
 .comece-mapa strong{color:#F2ECE2!important}.comece-mapa p{color:#CFC7BB!important}
 .comece-ponte h2{color:#F2ECE2!important}.comece-ponte p{color:#CFC7BB!important}.comece-ponte .o{color:#E2B45E!important}.cp-livro strong{color:#F2ECE2!important}
 .comece-mapa .btn-ouro,.comece-ponte .btn-ouro{color:#0E0C0A!important;opacity:1!important}
+
+/* 04/12: bloco louvor na página do livro */
+.pv-cap{display:inline-block;margin-top:8px;font:700 12px/1 'Archivo',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ouro)}
