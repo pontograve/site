@@ -1442,16 +1442,16 @@ const CORDAS = [
 
   function batera(tipo, p, q, d) {
     const b = p % 8, fim = p >= 28, h = v => v * (.9 + Math.random() * .15);
-    if (fim && tipo !== 'pop' || fim && p >= 30) { Som.caixa(q, h(.18 + (p - 28) * .06)); if (b === 7) Som.caixa(q + d / 2, h(.36)); if (p === 28) Som.bumbo(q, .7); return; }
+    if (fim && tipo !== 'pop' || fim && p >= 30) { Som.caixaReal(q, h(.4 + (p - 28) * .12)); if (b === 7) Som.caixaReal(q + d / 2, h(.75)); if (p === 28) { Som.bumboReal(q, .9); Som.pratoReal(q, .4); } return; }
     if (tipo === 'rock') { /* 02/12: bateria gravada, sem a guitarra sintetizada */ if (b === 0 && p % 16 === 0) Som.pratoReal(q, h(.5)); if (b === 0 || b === 3 || b === 4) Som.bumboReal(q, h(.95)); if (b === 2 || b === 6) Som.caixaReal(q, h(.75)); if (!(b === 0 && p % 16 === 0)) Som.chimbalReal(q, h(b % 2 ? .3 : .45)); return; }
-    if (tipo === 'funk') { if (b === 0 || b === 3 || b === 7) Som.bumbo(q, h(.75)); if (b === 2 || b === 6) Som.caixa(q, h(.36)); if (b === 5) Som.caixa(q, h(.08)); Som.chimbal(q, h(b % 2 ? .05 : .09)); Som.chimbal(q + d / 2, h(.035)); return; }
-    if (tipo === 'shuffle') { if (b === 0 || b === 4) Som.bumbo(q, h(.7)); if (b === 2 || b === 6) Som.caixa(q, h(.32)); if (b % 2 === 0) Som.condu(q); else Som.chimbal(q, h(.05)); return; }
-    if (b === 0 || b === 5) Som.bumbo(q, h(.72)); if (b === 4) Som.caixa(q, h(.3)); if (b === 2 || b === 6) Som.chimbal(q, h(.07)); Som.chimbal(q, h(.04));
+    if (tipo === 'funk') { if (b === 0 || b === 3 || b === 7) Som.bumboReal(q, h(.9)); if (b === 2 || b === 6) Som.caixaReal(q, h(.75)); if (b === 5) Som.caixaReal(q, h(.15)); Som.chimbalReal(q, h(b % 2 ? .25 : .4)); Som.chimbalReal(q + d / 2, h(.16)); return; }
+    if (tipo === 'shuffle') { if (b === 0 || b === 4) Som.bumboReal(q, h(.85)); if (b === 2 || b === 6) Som.caixaReal(q, h(.65)); if (b % 2 === 0) Som.rideReal(q, h(.9)); else Som.chimbalReal(q, h(.2)); return; }
+    if (b === 0 || b === 5) Som.bumboReal(q, h(.85)); if (b === 4) Som.caixaReal(q, h(.6)); Som.chimbalReal(q, h(b % 2 ? .18 : .32));
   }
   function teclas(tipo, p, q, d) {
     const a = ACORDES[Math.floor(p / 8)], b = p % 8;
-    if (tipo === 'pad' && b === 0) Som.teclado(a.s, q, d * 8);
-    if (tipo === 'stab' && (b === 2 || b === 5)) Som.teclado(a.s, q, d * .6);
+    if (tipo === 'pad' && b === 0) Som.pianoReal(a.s, q, d * 7, .22);
+    if (tipo === 'stab' && (b === 2 || b === 5)) Som.pianoReal(a.s, q, d * .6, .2);
     if (tipo === 'guitarra') { const r = { Am: 45, C: 48, G: 43 }[a.n] || 45; /* raiz do acorde (Lá2, Dó3, Sol2) */ Som.guitarra(r, q, d * (b % 4 === 0 ? .9 : .5), b % 4 === 0 ? .055 : .035); }
   }
   async function carregarTudo() {
