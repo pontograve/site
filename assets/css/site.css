@@ -962,3 +962,7 @@ body.blog-claro .nav { background: rgba(14, 12, 10, .94); border-bottom-color: r
 .link-bio b{display:block;font-size:19px}.link-bio span{display:block;font-size:14px;opacity:.75;margin-top:4px}
 .link-bio:hover{transform:translateY(-2px);border-color:var(--ouro)}
 .link-bio.destaque{background:var(--ouro);border-color:var(--ouro);color:#1A120A}.link-bio.destaque span{opacity:.85}
+
+/* 07/12: trilha numerada por nível + extras */
+.pb-trilha .passo { color: var(--vermelho, #C8432F); font-weight: 700; font-style: normal; }
+.pb-cab.pb-extras { margin-top: 56px; }
