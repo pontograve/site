@@ -5,15 +5,15 @@
   const total = +tp.dataset.total, itens = [...document.querySelectorAll('.licao-item[data-licao]')];
   let feitas = 0, prox = null;
   itens.forEach(li => {
-    const e = PGP.estado('licao-' + li.dataset.licao), dom = e === 'dominada';
+    const e = PGP.estado(li.dataset.chave), dom = e === 'dominada';
     li.classList.toggle('feita', dom); li.classList.toggle('em-pratica', e === 'em-pratica');
     const a = li.querySelector('a.btn'); if (a && dom) a.innerHTML = 'Rever →'; else if (a && e === 'em-pratica') a.innerHTML = 'Continuar →';
-    if (dom) feitas++; else if (!prox) prox = li.dataset.licao;
+    if (dom) feitas++; else if (!prox) prox = li;
   });
   tp.querySelector('.tp-barra i').style.width = (feitas / total * 100) + '%';
   tp.querySelector('.tp-txt').innerHTML = !feitas ? 'Comece pela lição 1. No fim de cada uma, responda as perguntas e registre como foi.'
-    : feitas === total ? '<strong>Trilha completa!</strong> Você dominou as 10 lições. 🎉'
-    : `<strong>${feitas} de ${total}</strong> lições dominadas. Próxima: <a href="/comece/licao-${prox}/">lição ${prox}</a>.`;
+    : feitas === total ? `<strong>Trilha completa!</strong> Você dominou as ${total} lições. 🎉`
+    : `<strong>${feitas} de ${total}</strong> lições dominadas. Próxima: <a href="${prox.querySelector('a').getAttribute('href')}">lição ${prox.dataset.licao}</a>.`;
 })();
 // 03/12: medição dos convites da trilha (Mapa, livro, ouvir com 5 notas, guia da pentatônica)
 document.addEventListener('click', e => {
