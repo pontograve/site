@@ -1005,3 +1005,12 @@ body.blog-claro .nav { background: rgba(14, 12, 10, .94); border-bottom-color: r
 .progresso-levar summary { cursor: pointer; text-decoration: underline; }
 .progresso-levar textarea { width: 100%; max-width: 560px; font: 12px monospace; margin: 8px 0; }
 .aula-aval .quiz-ops, .aula-aval .aval-form, .aula-aval .aval-res { margin-left: 0; margin-right: 0; } .quiz-ops button { width: 100%; margin: 0; }
+/* Fase 2b (07/12): testes dos módulos, prova e selo */
+.licao-item.teste { background: rgba(226,180,94,.08); }
+.licao-item.teste .licao-n { background: transparent; border: 2px solid var(--ouro, #E2B45E); color: var(--ouro, #E2B45E); }
+.licao-item.prova { background: rgba(226,180,94,.16); }
+.selo-caixa { margin: 40px 0 10px; }
+.selo-canvas { display: block; width: 100%; max-width: 300px; height: auto; border-radius: 14px; margin: 16px 0; box-shadow: 0 8px 30px rgba(0,0,0,.25); }
+.selo-nome { font: inherit; padding: 8px 12px; border-radius: 8px; border: 1.5px solid rgba(128,118,104,.45); margin-left: 6px; }
+.selo-acoes { display: flex; gap: 10px; flex-wrap: wrap; }
+.selo-dica { font-size: 15px; opacity: .8; }

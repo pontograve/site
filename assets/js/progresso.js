@@ -50,8 +50,9 @@
       aula.classList.toggle('dominada', dom);
       if (form) form.hidden = dom;
       caixa.hidden = !dom && !a.tentou;
-      if (dom) caixa.innerHTML = `<strong>✓ Lição dominada${a.bpm ? ` a ${a.bpm} BPM` : ''}.</strong> Quando quiser, siga para a próxima. <button type="button" class="aval-refazer">Refazer</button>`;
+      if (dom) caixa.innerHTML = `<strong>✓ ${aula.dataset.rotulo || 'Lição dominada'}${a.bpm ? ` a ${a.bpm} BPM` : ''}.</strong> Quando quiser, siga para a próxima. <button type="button" class="aval-refazer">Refazer</button>`;
       else if (a.tentou) caixa.innerHTML = a.tentou;
+      document.dispatchEvent(new CustomEvent('pg-progresso'));
       const r = caixa.querySelector('.aval-refazer'); if (r) r.onclick = () => { PGP.atualizar(k, { estado: 'em-pratica', tentou: '' }); mostrar(); };
     };
     const registrar = (bpm, trastejou, noUm) => {

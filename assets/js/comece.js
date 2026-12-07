@@ -10,6 +10,7 @@
     const a = li.querySelector('a.btn'); if (a && dom) a.innerHTML = 'Rever →'; else if (a && e === 'em-pratica') a.innerHTML = 'Continuar →';
     if (dom) feitas++; else if (!prox) prox = li;
   });
+  document.querySelectorAll('.licao-item.teste[data-chave]').forEach(li => { const dom = PGP.estado(li.dataset.chave) === 'dominada'; li.classList.toggle('feita', dom); const a = li.querySelector('a.btn'); if (a && dom) a.innerHTML = 'Feito ✓ · rever'; });
   tp.querySelector('.tp-barra i').style.width = (feitas / total * 100) + '%';
   tp.querySelector('.tp-txt').innerHTML = !feitas ? 'Comece pela lição 1. No fim de cada uma, responda as perguntas e registre como foi.'
     : feitas === total ? `<strong>Trilha completa!</strong> Você dominou as ${total} lições. 🎉`
