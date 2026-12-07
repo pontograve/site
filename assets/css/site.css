@@ -1061,3 +1061,15 @@ body.blog-claro .nav { background: rgba(14, 12, 10, .94); border-bottom-color: r
 .tn-caixa h2 { margin: 4px 0 10px; }
 .tn-det { font-size: 14px; opacity: .8; }
 @media (max-width: 900px) { .apr-cartoes, .apr-mods { grid-template-columns: 1fr; } .apr-num { font-size: 44px; } }
+
+/* Fase 4 (07/12): player com linhas trocáveis + piano */
+.tab-troca .troca-tit{font-weight:600;margin:0 0 .5rem}
+.tab-troca .troca-bts{display:flex;flex-wrap:wrap;gap:.4rem;margin:0 0 .75rem}
+.tab-troca .troca-bt{font:inherit;font-size:.9rem;padding:.45rem .8rem;border:1px solid currentColor;border-radius:999px;background:transparent;color:inherit;cursor:pointer;opacity:.75}
+.tab-troca .troca-bt.on{background:#c9a24a;border-color:#c9a24a;color:#111;opacity:1}
+.tab-troca .troca-bt:focus-visible{outline:2px solid #c9a24a;outline-offset:2px}
+.tab-ouvir.tab-troca p.troca-tit,.tab-ouvir.tab-troca .troca-bt{color:#f3ead7}
+.tab-ouvir.tab-troca .troca-bt.on{color:#111}
+.tab-troca .troca-tit{padding:.9rem 1rem 0}
+.tab-troca .troca-bts{padding:0 1rem}
+.tab-troca .troca-bt.on{color:#111}
