@@ -981,3 +981,27 @@ body.blog-claro .nav { background: rgba(14, 12, 10, .94); border-bottom-color: r
 .pb-trilha li.feita .passo { color: #2F7D4F; }
 .pb-trilha li.agora > a { outline: 2px solid var(--ouro, #E2B45E); outline-offset: 4px; }
 .pb-trilha li.agora .passo::after { content: " · você está aqui"; }
+/* Fase 1 (07/12): quiz, autoavaliação e levar o progresso */
+.aula-aval { margin: 36px 0 12px; }
+.quiz-q { margin: 0 0 22px; }
+.quiz-p { margin: 0 0 10px; }
+.quiz-ops { display: grid; gap: 8px; max-width: 560px; }
+.quiz-ops button { text-align: left; font: inherit; font-size: 16px; padding: 12px 16px; border-radius: 10px; border: 1.5px solid rgba(128,118,104,.45); background: transparent; color: inherit; cursor: pointer; }
+.quiz-ops button:hover { border-color: var(--ouro, #E2B45E); }
+.quiz-ops button.certa { background: #2F7D4F; border-color: #2F7D4F; color: #fff; }
+.quiz-ops button.errada { border-color: #B8443A; color: #B8443A; }
+.quiz-expl { margin: 10px 0 0; font-size: 15px; }
+.aval-form { display: grid; gap: 14px; max-width: 560px; }
+.aval-form fieldset { border: 0; padding: 0; margin: 0; }
+.aval-form legend { margin-bottom: 6px; }
+.aval-form label { margin-right: 14px; }
+.aval-form select { font: inherit; padding: 6px 10px; border-radius: 8px; }
+.aval-form small { opacity: .75; }
+.aval-res { padding: 14px 16px; border-radius: 10px; border: 1.5px solid var(--ouro, #E2B45E); max-width: 560px; }
+.aula-aval.dominada .aval-res { border-color: #2F7D4F; }
+.aval-refazer { margin-left: 8px; font: inherit; font-size: 14px; background: none; border: 0; text-decoration: underline; color: inherit; cursor: pointer; }
+.licao-item.em-pratica .licao-n { outline: 2px solid var(--ouro, #E2B45E); }
+.progresso-levar { margin: 28px 0; font-size: 15px; }
+.progresso-levar summary { cursor: pointer; text-decoration: underline; }
+.progresso-levar textarea { width: 100%; max-width: 560px; font: 12px monospace; margin: 8px 0; }
+.aula-aval .quiz-ops, .aula-aval .aval-form, .aula-aval .aval-res { margin-left: 0; margin-right: 0; } .quiz-ops button { width: 100%; margin: 0; }
