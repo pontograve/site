@@ -6,7 +6,7 @@
   if (bt && !bt.dataset.pronto) {
     bt.dataset.pronto = 1;
     const sl = bt.dataset.slug, n = +bt.dataset.passo, total = +bt.dataset.total, msg = bt.parentNode.querySelector('.licao-ok-msg');
-    PGP.ev('aula_aberta', { aula: sl, comp: bt.dataset.comp || '', nivel: bt.dataset.nivel });
+    PGP.ev('aula_aberta', { aula: sl, comp: bt.dataset.comp || '', nivel: bt.dataset.nivel }); PGP.dia();
     const mostrar = () => {
       const ok = PGP.estado(sl) === 'dominada';
       bt.classList.toggle('feita', ok);

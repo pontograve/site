@@ -24,13 +24,18 @@
     exportar: () => btoa(unescape(encodeURIComponent(JSON.stringify(p)))),
     importar: cod => { const x = JSON.parse(decodeURIComponent(escape(atob(cod.trim())))); if (!x || x.v !== 1 || typeof x.aulas !== 'object') throw new Error('código inválido'); p = x; gravar(); },
     ev,
+    // Fase 3: dias em que o aluno estudou (abriu uma aula) e o nível escolhido no teste
+    dia: () => { const d = hoje(); p.dias = (p.dias || []).filter(x => x !== d).concat(d).slice(-120); gravar(); },
+    dias: () => (p.dias || []).slice(),
+    nivel: v => { if (v !== undefined) { p.nivel = v; gravar(); } return p.nivel || ''; },
+    todas: () => Object.assign({}, p.aulas),
   };
 
   // ----- página da aula: quiz + autoavaliação -----
   const aula = document.querySelector('.aula-aval');
   if (aula) {
     const k = aula.dataset.aula, comp = aula.dataset.comp, nivel = aula.dataset.nivel, meta = +aula.dataset.bpm || 0;
-    ev('aula_aberta', { aula: k, comp, nivel });
+    ev('aula_aberta', { aula: k, comp, nivel }); PGP.dia();
     if (!PGP.estado(k)) PGP.atualizar(k, { estado: 'em-pratica', comp });
     const perguntas = [...document.querySelectorAll('.quiz-q')];
     const quizOk = () => { const q = PGP.aula(k).quiz || []; return perguntas.every((_, i) => q[i]); };

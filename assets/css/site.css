@@ -1014,3 +1014,50 @@ body.blog-claro .nav { background: rgba(14, 12, 10, .94); border-bottom-color: r
 .selo-nome { font: inherit; padding: 8px 12px; border-radius: 8px; border: 1.5px solid rgba(128,118,104,.45); margin-left: 6px; }
 .selo-acoes { display: flex; gap: 10px; flex-wrap: wrap; }
 .selo-dica { font-size: 15px; opacity: .8; }
+/* Fase 3 (07/12): /aprender/ e teste de nível */
+.apr-acoes { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 12px; }
+.apr-painel { padding: 36px 0; }
+.apr-cartoes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.apr-cartao { border: 1.5px solid rgba(128,118,104,.4); border-radius: 14px; padding: 18px 20px; }
+.apr-cartao strong { display: block; font-size: 20px; margin: 6px 0; line-height: 1.25; }
+.apr-cartao p { margin: 0; font-size: 15px; opacity: .85; }
+.apr-seq { font-size: 34px; color: var(--ouro, #E2B45E); }
+.apr-treino { margin-top: 18px; border: 1.5px solid var(--ouro, #E2B45E); border-radius: 14px; padding: 18px 22px; }
+.apr-treino ol { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 6px; font-size: 16px; }
+.apr-nivel { padding: 48px 0; }
+.apr-nv-topo { display: flex; gap: 20px; align-items: flex-start; }
+.apr-num { font-family: Anton, Impact, sans-serif; font-size: 64px; line-height: .9; color: var(--ouro, #E2B45E); }
+.apr-nv-topo h2 { margin: 4px 0 6px; }
+.apr-conta { margin: 0; font-size: 15px; opacity: .8; }
+.apr-nivel.atual .apr-nv-topo .rot::after { content: " · você está aqui"; }
+.apr-barra { height: 6px; border-radius: 3px; background: rgba(128,118,104,.25); margin: 18px 0 6px; overflow: hidden; }
+.apr-barra i { display: block; height: 100%; width: 0; background: #2F7D4F; transition: width .6s; }
+.apr-nv-txt { margin: 0 0 14px; font-size: 14px; min-height: 1em; }
+.apr-mods { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.apr-mod { border: 1.5px solid rgba(128,118,104,.35); border-radius: 12px; padding: 14px 16px; }
+.apr-mod h3 { font-size: 18px; margin: 0 0 10px; }
+.apr-mod h3 small { color: var(--ouro, #E2B45E); margin-right: 4px; }
+.apr-mod ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; font-size: 15px; }
+.apr-mod li { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+.apr-mod li small { opacity: .65; white-space: nowrap; font-size: 12.5px; }
+.apr-mod li a { color: inherit; }
+.apr-mod li::before { content: "○"; margin-right: 6px; opacity: .6; }
+.apr-mod li { justify-content: flex-start; } .apr-mod li small { margin-left: auto; }
+.apr-mod li.feita::before { content: "✓"; color: #2F7D4F; opacity: 1; font-weight: 700; }
+.apr-mod li.pratica::before { content: "◐"; color: var(--ouro, #E2B45E); opacity: 1; }
+.apr-mod li.agora a { font-weight: 700; text-decoration: underline; text-decoration-color: var(--ouro, #E2B45E); }
+.apr-mod li.teste a { font-style: italic; }
+.apr-mod li.breve { opacity: .5; }
+.apr-mod li.breve::before { content: "·"; }
+.tn-lista { padding-left: 0; list-style: none; display: grid; gap: 18px; }
+.tn-q p { margin: 0 0 8px; font-weight: 600; }
+.tn-q div { display: grid; gap: 6px; }
+.tn-q label, .tn-desafios label { display: block; cursor: pointer; font-size: 16px; }
+.tn-q.certa p::after { content: " ✓"; color: #2F7D4F; }
+.tn-q.errada p::after { content: " ✗"; color: #B8443A; }
+.tn-desafios { display: grid; gap: 10px; margin-bottom: 18px; }
+.tn-aviso { color: #B8443A; }
+.tn-caixa { border: 2px solid var(--ouro, #E2B45E); border-radius: 14px; padding: 22px 24px; margin: 30px 0; }
+.tn-caixa h2 { margin: 4px 0 10px; }
+.tn-det { font-size: 14px; opacity: .8; }
+@media (max-width: 900px) { .apr-cartoes, .apr-mods { grid-template-columns: 1fr; } .apr-num { font-size: 44px; } }

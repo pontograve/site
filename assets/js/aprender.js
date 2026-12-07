@@ -1,0 +1,54 @@
+/* Ponto Grave · página /aprender/ (Fase 3, 07/12/2026): progresso por nível, próxima aula, sequência de dias e treino do dia. Lê o pg-progresso (progresso.js). */
+(() => {
+  if (!window.PGP) return;
+  const niveis = [...document.querySelectorAll('.apr-nivel')];
+  const nomeNv = PGP.nivel();
+  const hoje = new Date(), iso = d => d.toISOString().slice(0, 10);
+  // marca aulas feitas e calcula o progresso de cada nível
+  const info = niveis.map(sec => {
+    const itens = [...sec.querySelectorAll('li[data-chave]')];
+    let feitas = 0, prox = null;
+    itens.forEach(li => { const ok = PGP.estado(li.dataset.chave) === 'dominada', pr = PGP.estado(li.dataset.chave) === 'em-pratica';
+      li.classList.toggle('feita', ok); li.classList.toggle('pratica', pr);
+      if (ok) feitas++; else if (!prox) prox = li; });
+    sec.querySelector('.apr-barra i').style.width = (itens.length ? feitas / itens.length * 100 : 0) + '%';
+    sec.querySelector('.apr-nv-txt').textContent = feitas ? `${feitas} de ${itens.length} feitas.` : '';
+    if (prox) prox.classList.add('agora');
+    return { sec, nome: sec.dataset.nivel, feitas, total: itens.length, prox };
+  });
+  // nível atual: o do teste; senão o primeiro nível com alguma aula por fazer depois do último em que o aluno começou
+  let atual = info.find(x => x.nome === nomeNv);
+  if (!atual) { const comecou = [...info].reverse().find(x => x.feitas); atual = comecou && comecou.prox ? comecou : info.find(x => x.prox) || info[0]; }
+  if (atual && atual.feitas === atual.total) atual = info.find(x => x.prox) || atual;
+  const onde = document.querySelector('.apr-onde');
+  if (nomeNv || info.some(x => x.feitas)) {
+    onde.querySelector('.apr-nv-nome').textContent = atual.nome;
+    onde.querySelector('.apr-nv-dica').innerHTML = nomeNv ? `Pelo seu teste de nível. <a href="/aprender/teste/">Refazer o teste</a>` : `Pelas aulas que você já fez. <a href="/aprender/teste/">Fazer o teste de nível</a>`;
+    atual.sec.classList.add('atual');
+  }
+  const p = atual && atual.prox;
+  if (p) { const a = p.querySelector('a');
+    document.querySelector('.apr-prox strong').innerHTML = `<a href="${a.getAttribute('href')}">${a.textContent}</a>`;
+    document.querySelector('.apr-prox p').textContent = `Nível ${atual.nome} · ${p.closest('.apr-mod').querySelector('h3').textContent.trim()}`;
+    document.querySelector('.tr-aula').innerHTML = `<a href="${a.getAttribute('href')}">${a.textContent}</a>`;
+  } else if (atual) {
+    document.querySelector('.apr-prox strong').textContent = 'Você fez todas as aulas prontas!';
+    document.querySelector('.apr-prox p').textContent = 'Novas aulas entram toda semana.';
+    document.querySelector('.tr-aula').textContent = 'repita a aula que achou mais difícil, 5 BPM mais rápido.';
+  }
+  // sequência de dias: dias seguidos até hoje (ou até ontem, se ainda não estudou hoje)
+  const dias = new Set(PGP.dias());
+  let seq = 0, d = new Date(hoje);
+  if (!dias.has(iso(d))) d.setDate(d.getDate() - 1);
+  while (dias.has(iso(d))) { seq++; d.setDate(d.getDate() - 1); }
+  document.querySelector('.apr-dias strong').innerHTML = `<b class="apr-seq">${seq}</b> ${seq === 1 ? 'dia seguido' : 'dias seguidos'}`;
+  document.querySelector('.apr-seq-txt').textContent = !seq ? 'Abra uma aula hoje para começar a contar.' : dias.has(iso(hoje)) ? 'Você já estudou hoje. Volte amanhã!' : 'Abra uma aula hoje para não perder a sequência.';
+  // treino do dia: aquecimento que muda com a data + revisão da aula dominada há mais tempo
+  const tr = document.querySelector('.apr-treino'), aq = JSON.parse(tr.dataset.aquec);
+  const dn = Math.floor((hoje - new Date(hoje.getFullYear(), 0, 0)) / 864e5);
+  tr.querySelector('.tr-aquec').textContent = aq[dn % aq.length];
+  const todas = PGP.todas(), titulo = k => { const li = document.querySelector(`li[data-chave="${CSS.escape(k)}"] a`); return li ? li : null; };
+  const rev = Object.entries(todas).filter(([k, v]) => v.estado === 'dominada' && titulo(k) && !document.querySelector(`li[data-chave="${CSS.escape(k)}"]`).classList.contains('teste'))
+    .sort((x, y) => (x[1].data || '').localeCompare(y[1].data || ''))[0];
+  if (rev) { const a = titulo(rev[0]); tr.querySelector('.tr-rev').innerHTML = `toque de novo o exercício de <a href="${a.getAttribute('href')}">${a.textContent}</a>${todas[rev[0]].bpm ? `, a ${todas[rev[0]].bpm + 5} BPM` : ''}.`; }
+})();
