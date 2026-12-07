@@ -702,6 +702,7 @@ a{color:inherit} img{max-width:100%;display:block} button{font:inherit;color:inh
 .ss-tab .n{font:700 17px var(--ui);fill:#1A1714;text-anchor:middle}
 .ss-tab .n.g{fill:#9C9385}
 .ss-tab .n.on{fill:#D0493A}
+.ss-tab .ac{font:700 15px var(--ui);fill:#1A1714}
 .ss-cursor{position:absolute;top:4px;bottom:4px;left:3%;width:2px;background:#D0493A;opacity:0;transition:left .12s linear,opacity .2s;pointer-events:none}
 .ss-braco{margin:8px -26px 0;background:#1E1914;padding:10px 0 2px}
 .ss-braco svg{display:block;width:100%;height:auto}
@@ -732,7 +733,7 @@ a{color:inherit} img{max-width:100%;display:block} button{font:inherit;color:inh
 .ss-vel{display:flex;align-items:center;gap:10px;font:600 11px var(--ui);letter-spacing:.16em;text-transform:uppercase;color:#8E8578}
 .ss-vel input{accent-color:#E2B45E;width:120px}
 .ss-vel output{color:#E9E1D0;min-width:26px}
-@media (max-width:760px){.ss-barra{grid-template-columns:auto 1fr;gap:12px}.ss-modo{grid-column:1/-1;justify-self:start}.ss-vel{grid-column:1/-1}.ss-papel{padding:16px 14px 8px}.ss-braco{margin:8px -14px 0}.ss-tab .n{font-size:22px}}
+@media (max-width:760px){.ss-barra{grid-template-columns:auto 1fr;gap:12px}.ss-modo{grid-column:1/-1;justify-self:start}.ss-vel{grid-column:1/-1}.ss-papel{padding:16px 14px 8px}.ss-braco{margin:8px -14px 0}.ss-acordes{display:none}.ss-tab{height:auto}.ss-tab svg{height:auto;display:block}.ss-tab .n{font-size:17px}}
 
 /* 02/12: faixa do livro ligada à seção de tocar (texto muda com o estilo; ganha destaque depois de ouvir "Com 5 notas") */
 .ss-livro{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center;background:#0E0C0A;border-top:1px solid rgba(242,236,226,.08);padding:16px 22px;transition:background .4s}
@@ -1515,16 +1516,30 @@ const CORDAS = [
   const tab = $('ss-tab'), braco = $('ss-braco'), cur = $('ss-cursor'), play = $('ss-play'), sel = $('ss-estilo'), bpm = $('ss-bpm'), bv = $('ss-bpm-v');
   sel.innerHTML = R.estilos.map((e, i) => `<option value="${i}">${e.nome}</option>`).join('');
   const XT = p => 30 + p * (940 / 32) + 14, YT = i => 18 + i * 28;
+  let dois = false; const X2 = p => 20 + (p % 16) * (460 / 16) + 14, Y2 = (i, r) => 48 + r * 125 + i * 22;
+  const XQ = p => dois ? X2(p) : XT(p), YQ = (i, p) => dois ? Y2(i, Math.floor(p / 16)) : YT(i);
   // braço: casas 0–9 em proporção real
   const X0 = 70, XL = 985, xc = n => X0 + (XL - X0) * (1 - 2 ** (-n / 12)) / (1 - 2 ** (-9 / 12)), meio = f => f === 0 ? X0 - 22 : (xc(f - 1) + xc(f)) / 2, YB = i => 22 + i * 32;
   let chave = '', notasCompasso = [];
+  // 07/12: o SVG da tablatura estica na largura (preserveAspectRatio=none); no celular os números ficavam espremidos. Desfaz o esticão só nos números.
+  function semEsticar() { const w = tab.clientWidth, h = tab.clientHeight; if (!w || !h) return; const c = (h / 120) / (w / 1000);
+    tab.querySelectorAll('rect').forEach(el => { const x = +el.getAttribute('x') + 9, k = Math.min(c, 1.6); el.setAttribute('transform', `translate(${x} 0) scale(${k} 1) translate(${-x} 0)`); });
+    tab.querySelectorAll('text').forEach(el => { const x = +el.getAttribute('x'); el.setAttribute('transform', `translate(${x} 0) scale(${c} 1) translate(${-x} 0)`); }); }
+  let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { const d = tab.parentNode.clientWidth < 560; if (d !== dois) desenha(); else if (!dois) semEsticar(); }, 150); });
   function desenha() {
     const e = R.estilos[R.ei], l = e[R.modo];
     let s = '';
+    dois = tab.parentNode.clientWidth > 0 && tab.parentNode.clientWidth < 560;   // 07/12: no celular, 2 compassos por linha
+    tab.setAttribute('viewBox', dois ? '0 0 500 250' : '0 0 1000 120'); tab.setAttribute('preserveAspectRatio', dois ? 'xMidYMid meet' : 'none');
+    if (dois) { const AC = ['Am', 'C', 'G', 'Am'];
+      for (let r = 0; r < 2; r++) { for (let i = 0; i < 4; i++) s += `<line x1="20" x2="480" y1="${Y2(i, r)}" y2="${Y2(i, r)}" class="lin"/>`;
+        for (let k = 0; k <= 2; k++) s += `<line x1="${20 + k * 230}" x2="${20 + k * 230}" y1="${Y2(0, r)}" y2="${Y2(3, r)}" class="bar"/>`;
+        for (let k = 0; k < 2; k++) s += `<text x="${26 + k * 230}" y="${Y2(0, r) - 12}" class="ac">${AC[r * 2 + k]}</text>`; }
+    } else {
     for (let i = 0; i < 4; i++) s += `<line x1="30" x2="970" y1="${YT(i)}" y2="${YT(i)}" class="lin"/>`;
-    for (let k = 0; k <= 4; k++) s += `<line x1="${30 + k * 235}" x2="${30 + k * 235}" y1="${YT(0)}" y2="${YT(3)}" class="bar"/>`;
-    l.forEach((x, p) => { if (!x) return; if (x.g) { s += `<text x="${XT(p)}" y="${YT(2) + 5}" class="n g">x</text>`; return; } const o = onde(x.m); if (o) s += `<rect x="${XT(p) - 9}" y="${YT(o.i) - 9}" width="18" height="18" class="fundo"/><text x="${XT(p)}" y="${YT(o.i) + 5}" class="n" data-p="${p}">${o.f}</text>`; });
-    tab.innerHTML = s;
+    for (let k = 0; k <= 4; k++) s += `<line x1="${30 + k * 235}" x2="${30 + k * 235}" y1="${YT(0)}" y2="${YT(3)}" class="bar"/>`; }
+    l.forEach((x, p) => { if (!x) return; const XT = XQ, YT = i => YQ(i, p); if (x.g) { s += `<text x="${XT(p)}" y="${YT(2) + 5}" class="n g">x</text>`; return; } const o = onde(x.m); if (o) s += `<rect x="${XT(p) - 9}" y="${YT(o.i) - 9}" width="18" height="18" class="fundo"/><text x="${XT(p)}" y="${YT(o.i) + 5}" class="n" data-p="${p}">${o.f}</text>`; });
+    tab.innerHTML = s; if (!dois) semEsticar();
     let b = '<defs><linearGradient id="ssMad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A2618"/><stop offset=".5" stop-color="#2A1A10"/><stop offset="1" stop-color="#3A2618"/></linearGradient></defs>' + `<rect x="${X0}" y="6" width="${XL - X0}" height="128" class="mad"/>`;
     [3, 5, 7, 9].forEach(n => b += `<circle cx="${(xc(n - 1) + xc(n)) / 2}" cy="70" r="5" class="mk"/>`);
     b += `<line x1="${X0}" x2="${X0}" y1="6" y2="134" class="pest"/>`;
@@ -1559,7 +1574,7 @@ const CORDAS = [
     const p = R.tocando ? R.passo : -1;
     if (p !== ultimo) { ultimo = p;
       tab.querySelectorAll('.n.on').forEach(t => t.classList.remove('on'));
-      if (p >= 0) { cur.style.opacity = 1; cur.style.left = (XT(p) / 10) + '%'; let q = p, el = null; while (q >= 0 && !(el = tab.querySelector(`.n[data-p="${q}"]`))) q--; if (el) el.classList.add('on'); pontos(Math.floor(p / 8), p); }
+      if (p >= 0) { cur.style.opacity = 1; if (dois) { const r = Math.floor(p / 16); cur.style.left = (X2(p) / 5) + '%'; cur.style.top = ((Y2(0, r) - 8) / 2.5) + '%'; cur.style.bottom = 'auto'; cur.style.height = (82 / 2.5) + '%'; } else { cur.style.left = (XT(p) / 10) + '%'; cur.style.top = cur.style.bottom = cur.style.height = ''; } let q = p, el = null; while (q >= 0 && !(el = tab.querySelector(`.n[data-p="${q}"]`))) q--; if (el) el.classList.add('on'); pontos(Math.floor(p / 8), p); }
       else { cur.style.opacity = 0; pontos(0, -1); } }
     requestAnimationFrame(laco);
   })();
