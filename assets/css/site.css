@@ -975,3 +975,9 @@ body.blog-claro .nav { background: rgba(14, 12, 10, .94); border-bottom-color: r
 .estilo-palco .pb-lista .rodape-card time { font-size: 13.5px; letter-spacing: .02em; text-transform: none; color: #4A433A; }
 .estilo-palco .pb-h1 .contorno { -webkit-text-stroke: 3px var(--tinta); }
 .estilo-palco .artigo-topo .sub, .estilo-palco .artigo-topo > .wrap > p { color: #D8D0C4; }
+/* 07/12: progresso da trilha do blog */
+.blog-progresso { margin: 0 0 22px; }
+.pb-trilha li.feita .passo::after { content: " ✓"; color: #2F7D4F; }
+.pb-trilha li.feita .passo { color: #2F7D4F; }
+.pb-trilha li.agora > a { outline: 2px solid var(--ouro, #E2B45E); outline-offset: 4px; }
+.pb-trilha li.agora .passo::after { content: " · você está aqui"; }
