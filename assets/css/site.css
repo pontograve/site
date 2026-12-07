@@ -966,3 +966,12 @@ body.blog-claro .nav { background: rgba(14, 12, 10, .94); border-bottom-color: r
 /* 07/12: trilha numerada por nível + extras */
 .pb-trilha .passo { color: var(--vermelho, #C8432F); font-weight: 700; font-style: normal; }
 .pb-cab.pb-extras { margin-top: 56px; }
+
+/* 07/12: leitura (pedido do usuário) — títulos de artigo menores, rótulos e datas com mais contraste, vazado mais forte */
+.estilo-palco .artigo-topo h1 { font-size: clamp(40px, 5.2vw, 72px); line-height: 1.02; max-width: 20ch; padding-top: .08em; }
+.estilo-palco .rot { font-size: 13px; letter-spacing: .16em; }
+.artigo-topo .objetivo-art b, .estilo-palco .pb-numeros small { font-size: 12.5px; letter-spacing: .12em; }
+.estilo-palco .pb-lista small { font-size: 12.5px; letter-spacing: .08em; color: #4A433A; }
+.estilo-palco .pb-lista .rodape-card time { font-size: 13.5px; letter-spacing: .02em; text-transform: none; color: #4A433A; }
+.estilo-palco .pb-h1 .contorno { -webkit-text-stroke: 3px var(--tinta); }
+.estilo-palco .artigo-topo .sub, .estilo-palco .artigo-topo > .wrap > p { color: #D8D0C4; }
