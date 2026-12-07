@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
-<title>Ponto Grave · contrabaixo sem complicação</title>
-<meta name="description" content="Aprenda contrabaixo com o Ponto Grave: trilha grátis para iniciantes, a pentatônica no braço inteiro com o livro Cinco Notas, blog com tablatura e app afinador grátis."><link rel="canonical" href="https://pontograve.com.br/">
-<meta property="og:type" content="website"><meta property="og:title" content="Ponto Grave · contrabaixo sem complicação"><meta property="og:description" content="Aprenda contrabaixo com o Ponto Grave: trilha grátis para iniciantes, a pentatônica no braço inteiro com o livro Cinco Notas, blog com tablatura e app afinador grátis.">
+<title>Ponto Grave · aulas de contrabaixo</title>
+<meta name="description" content="Aulas de contrabaixo para iniciante, intermediário e avançado: 10 lições grátis, blog com tablaturas e sons reais, baixo no louvor e na banda, afinador grátis."><link rel="canonical" href="https://pontograve.com.br/">
+<meta property="og:type" content="website"><meta property="og:title" content="Ponto Grave · aulas de contrabaixo"><meta property="og:description" content="Aulas de contrabaixo para iniciante, intermediário e avançado: 10 lições grátis, blog com tablaturas e sons reais, baixo no louvor e na banda, afinador grátis.">
 <meta property="og:image" content="https://pontograve.com.br/assets/img/hero.jpg?v=6742a0ef"><meta property="og:url" content="https://pontograve.com.br/"><meta name="twitter:card" content="summary_large_image">
 <meta name="p:domain_verify" content="52e3d19f7f7dd872ad8d0d6c3d9c54eb"/><meta name="facebook-domain-verification" content="0gfs4mmpw6w1qt8sbcynrootcdd90w" /><meta name="theme-color" content="#0E0C0A">
 <link rel="icon" href="/assets/icones/icon.svg" type="image/svg+xml">
@@ -76,7 +76,7 @@ a{color:inherit} img{max-width:100%;display:block} button{font:inherit;color:inh
 .selo{display:inline-flex;gap:10px;align-items:center;border:1px solid rgba(226,180,94,.45);border-radius:40px;padding:8px 14px;font:600 13px var(--ui);color:var(--ouro);margin-bottom:22px}
 .selo b{width:8px;height:8px;border-radius:50%;background:var(--vermelho);box-shadow:0 0 0 0 rgba(208,73,58,.6);animation:pulso 2s infinite}
 @keyframes pulso{70%{box-shadow:0 0 0 10px rgba(208,73,58,0)}100%{box-shadow:0 0 0 0 rgba(208,73,58,0)}}
-.hero h1{font-size:clamp(76px,15vw,220px)}
+.hero h1{font-size:clamp(52px,8.5vw,132px)}
 .hero h1 span{display:block}
 .hero p{font:400 clamp(17px,1.5vw,21px)/1.55 var(--serif);color:#D8CFC2;max-width:520px;margin:26px 0 30px}
 .hero .acoes{display:flex;gap:12px;flex-wrap:wrap}
@@ -744,6 +744,22 @@ a{color:inherit} img{max-width:100%;display:block} button{font:inherit;color:inh
 .ss-mapa{font:600 12px var(--ui);color:#A89C8C;text-decoration:underline;text-underline-offset:3px}
 .ss-livro.destaque{background:linear-gradient(90deg,rgba(226,180,94,.16),#0E0C0A 70%)}
 @media (max-width:760px){.ss-livro{grid-template-columns:auto 1fr}.ss-livro-bts{grid-column:1/-1;align-items:stretch}.ss-livro .btn{text-align:center}}
+.caminhos .cam-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.cam{display:flex;flex-direction:column;gap:10px;padding:26px;border:1px solid rgba(226,180,94,.35);border-radius:14px;color:inherit;text-decoration:none;transition:border-color .2s,transform .2s}
+.cam b{font:400 30px/1.05 'Anton',sans-serif;text-transform:uppercase}
+.cam p{margin:0;opacity:.8}.cam .ir{margin-top:auto;color:var(--ouro);font-weight:600}
+@media (hover:hover){.cam:hover{border-color:var(--ouro);transform:translateY(-3px)}}
+@media (max-width:820px){.caminhos .cam-grid{grid-template-columns:1fr}}
+.prod-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:18px}
+.prod{display:flex;flex-direction:column;gap:10px;padding:24px;border:1px solid rgba(226,180,94,.3);border-radius:14px;color:inherit;text-decoration:none;transition:border-color .2s,transform .2s}
+.prod img{width:100%;max-width:200px;border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.prod b{font:400 28px/1.05 'Anton',sans-serif;text-transform:uppercase}
+.prod p{margin:0;opacity:.8}.prod .ir{margin-top:auto;color:var(--ouro);font-weight:600}
+.prod.breve{border-style:dashed;opacity:.6}
+.prod .preco{margin:0}
+@media (hover:hover){a.prod:hover{border-color:var(--ouro);transform:translateY(-3px)}}
+@media (max-width:980px){.prod-grid{grid-template-columns:1fr 1fr}}
+@media (max-width:620px){.prod-grid{grid-template-columns:1fr}}
 </style>
 <!-- Meta Pixel Code -->
 <script>
@@ -768,19 +784,19 @@ gtag('js',new Date());gtag('config','G-DQKNDTQTC2',pgI?{traffic_type:'internal'}
 
 <header class="nav" onclick="if(event.target.closest('ul a')){this.classList.remove('aberto');this.querySelector('.menu-cel').setAttribute('aria-expanded','false')}"><div class="wrap">
   <a class="marca" href="/" aria-label="Ponto Grave, página inicial"><img src="/assets/icones/logo-fundo-escuro.svg?v=4" alt="Ponto Grave" width="150" height="32" style="display:block;height:32px;width:auto"></a>
-  <ul><li class="so-cel"><a href="/comece/">Comece aqui</a></li><li><a href="#estilos">Estilos</a></li><li><a href="#anatomia">O baixo</a></li><li><a href="#livro">Livro</a></li><li><a href="#blog">Blog</a></li><li><a href="https://afinador.pontograve.com.br/" target="_blank" rel="noopener">Afinador</a></li><li><a href="/sobre/">Sobre</a></li></ul>
+  <ul><li><a href="#caminhos">Níveis</a></li><li><a href="#estilos">Estilos</a></li><li><a href="#anatomia">O baixo</a></li><li><a href="#produtos">Produtos</a></li><li><a href="#blog">Blog</a></li><li><a href="https://afinador.pontograve.com.br/" target="_blank" rel="noopener">Afinador</a></li><li><a href="/sobre/">Sobre</a></li></ul>
   <button class="menu-cel" type="button" aria-label="Abrir o menu" aria-expanded="false" onclick="var n=this.closest('.nav');n.classList.toggle('aberto');this.setAttribute('aria-expanded',n.classList.contains('aberto'))"><span></span><span></span><span></span></button>
-  <span class="nav-btns"><a class="btn btn-linha nav-comece" href="/comece/">Comece aqui</a><a class="btn btn-ouro" href="/livros/cinco-notas/">Cinco Notas</a></span>
+  <a class="btn btn-ouro" href="/comece/">Aulas grátis</a>
 </div></header>
 
 <!-- 1 · ABERTURA -->
 <section class="hero">
   <div class="foto"><img src="/assets/img/home/precision.jpg" alt="Fender Precision Bass preto em close" fetchpriority="high"></div>
   <div class="wrap">
-    <div class="selo" id="selo"><b></b><span>Livro 1 · Cinco Notas · a pentatônica no baixo</span></div>
-    <h1 class="cond"><span class="contorno">Toque com</span><span class="o">5 notas.</span></h1>
-    <p>A pentatônica no braço inteiro, do jeito que faz sentido no baixo: menos escala decorada, mais linha que encaixa na música.</p>
-    <div class="acoes"><a class="btn btn-ouro" href="/livros/cinco-notas/">Conhecer o livro <span class="seta">→</span></a><a class="btn btn-linha" href="/comece/">Começando do zero? ▶</a><a class="btn btn-linha" href="#estilos">Ouvir os estilos ▶</a></div>
+    <div class="selo"><b></b><span>Aulas de contrabaixo · grátis</span></div>
+    <h1 class="cond"><span class="contorno">Do primeiro groove</span><span class="o">ao louvor de domingo.</span></h1>
+    <p>Aulas de baixo para quem toca na igreja, numa banda ou está começando agora. Lições curtas, sons de verdade e 20 minutos por dia.</p>
+    <div class="acoes"><a class="btn btn-ouro" href="#caminhos">Escolher meu caminho <span class="seta">→</span></a><a class="btn btn-linha" href="#estilos">Ouvir os estilos ▶</a></div>
   </div>
   <span class="credito">Foto: Nimbus227 · domínio público · Wikimedia Commons</span>
 </section>
@@ -788,10 +804,20 @@ gtag('js',new Date());gtag('config','G-DQKNDTQTC2',pgI?{traffic_type:'internal'}
 <div class="faixa" aria-hidden="true"><div id="faixa"></div></div>
 
 <section class="numeros"><div class="wrap">
-  <div><small>Desenhos</small><b>5</b></div>
-  <div><small>Tons</small><b>12</b></div>
-  <div><small>Capítulos</small><b>30</b></div>
-  <div><small>Bônus</small><b>6</b></div>
+  <div><small>Lições grátis</small><b>10</b></div>
+  <div><small>Artigos</small><b>26</b></div>
+  <div><small>Estilos</small><b>9</b></div>
+  <div><small>Minutos por dia</small><b>20</b></div>
+</div></section>
+
+<!-- 1b · CAMINHOS -->
+<section class="sec caminhos" id="caminhos"><div class="wrap">
+  <div class="cab entra"><h2 class="cond">Escolha o seu <span class="o">nível</span></h2><p>Conteúdo para cada fase: técnica, groove, estilos e teoria aplicada.</p></div>
+  <div class="cam-grid entra">
+    <a class="cam" href="/comece/"><span class="rot">01 · Iniciante</span><b>Do zero à primeira música</b><p>10 lições grátis, as notas do braço, tocar no tempo, tônica e quinta, primeiros grooves.</p><span class="ir">Começar <span class="seta">→</span></span></a>
+    <a class="cam" href="/blog/nivel/intermediario/"><span class="rot">02 · Intermediário</span><b>Tocar melhor na banda e na igreja</b><p>Passagens e fills, ghost notes, walking, blues, groove por estilo: louvor, rock, funk, pop.</p><span class="ir">Ver as aulas <span class="seta">→</span></span></a>
+    <a class="cam" href="/blog/nivel/avancado/"><span class="rot">03 · Avançado</span><b>Ir além do groove</b><p>Chord melody, arpejos com extensões, harmonia no baixo. Novas aulas chegando.</p><span class="ir">Ver as aulas <span class="seta">→</span></span></a>
+  </div>
 </div></section>
 
 <!-- 2 · O QUE VOCÊ TOCA -->
@@ -808,29 +834,6 @@ gtag('js',new Date());gtag('config','G-DQKNDTQTC2',pgI?{traffic_type:'internal'}
     <div class="info" id="info" aria-live="polite"></div>
   </div>
 </div></section>
-
-<!-- 4 · O LIVRO -->
-<section class="sec livro" id="livro">
-  <div class="fundo" aria-hidden="true">Cinco Notas</div>
-  <div class="wrap livro-grid">
-    <div class="capa entra"><img src="/assets/img/capa-cinco-notas.jpg?v=e3ef6b7d" alt="Capa do livro Cinco Notas"></div>
-    <div class="entra">
-      <span class="rot">O livro · PDF + 6 bônus</span>
-      <h2 class="cond" style="margin-top:14px">Cinco <span class="o">Notas</span></h2>
-      <p class="sub">A pentatônica no contrabaixo: os 5 desenhos nos 12 tons, tablaturas, exercícios, linhas em 9 estilos e um plano de 20 minutos por dia.</p>
-      <div class="preco" id="preco"></div>
-      <ul class="dentro">
-        <li>Capítulos <span>30</span></li>
-        <li>Páginas <span>145</span></li>
-        <li>Escalas nos 12 tons <span>144</span></li>
-        <li>Bases para tocar junto <span>24</span></li>
-        <li>Tablaturas e exercícios <span>em todos os capítulos</span></li>
-      </ul>
-      <a class="btn btn-ouro" href="/livros/cinco-notas/">Ver tudo o que vem dentro <span class="seta">→</span></a>
-      <p class="garantia">Acesso na hora · garantia de 7 dias pela Hotmart</p>
-    </div>
-  </div>
-</section>
 
 <!-- 5 · PLUGUE E TOQUE (rig no estilo de plugin: setup em close, controles reais por cima) -->
 <section class="sec linha-sec" id="linha"><div class="wrap">
@@ -908,16 +911,37 @@ gtag('js',new Date());gtag('config','G-DQKNDTQTC2',pgI?{traffic_type:'internal'}
   </ul>
 </div></section>
 
-<!-- 7 · MAPA -->
-<section class="sec mapa">
-  <div class="foto"><img src="/assets/img/home/ativo.jpg" alt="" loading="lazy"></div>
-  <div class="wrap entra">
-    <span class="rot">Grátis · PDF</span>
-    <h2 class="cond" style="margin-top:16px"><span class="contorno">Saia da</span><br><span class="o">primeira casa</span></h2>
-    <p>O Mapa da pentatônica: os 5 desenhos numa folha só e um roteiro de 15 minutos por dia durante 7 dias.</p>
-    <a class="btn btn-ouro" href="/mapa/">Quero o Mapa grátis <span class="seta">→</span></a>
+<!-- 7 · PRODUTOS -->
+<section class="sec produtos" id="produtos"><div class="wrap">
+  <div class="cab entra"><h2 class="cond">Materiais <span class="o">Ponto Grave</span></h2><p>Para estudar no seu ritmo, além das aulas grátis.</p></div>
+  <div class="prod-grid entra">
+    <a class="prod destaque" href="/livros/cinco-notas/">
+      <img src="/assets/img/capa-cinco-notas.jpg?v=e3ef6b7d" alt="Capa do livro Cinco Notas" loading="lazy">
+      <span class="rot">Livro · Intermediário</span>
+      <b>Cinco Notas</b>
+      <p>A pentatônica no braço inteiro: 30 capítulos, 145 páginas, tablaturas e exercícios, 24 bases para tocar junto.</p>
+      <div class="preco" id="preco"></div>
+      <span class="ir">Ver o livro <span class="seta">→</span></span>
+    </a>
+    <a class="prod" href="/mapa/">
+      <span class="rot">PDF · Grátis</span>
+      <b>Mapa da pentatônica</b>
+      <p>Os 5 desenhos numa folha só e um roteiro de 15 minutos por dia durante 7 dias.</p>
+      <span class="ir">Baixar grátis <span class="seta">→</span></span>
+    </a>
+    <a class="prod" href="https://afinador.pontograve.com.br/" target="_blank" rel="noopener">
+      <span class="rot">App · Grátis</span>
+      <b>Afinador e metrônomo</b>
+      <p>Afinador, 15 ritmos para estudar no tempo e materiais para consultar e imprimir. Funciona sem internet.</p>
+      <span class="ir">Abrir o app <span class="seta">→</span></span>
+    </a>
+    <div class="prod breve">
+      <span class="rot">Em breve</span>
+      <b>Novos materiais</b>
+      <p>Para cada nível, do primeiro groove ao avançado.</p>
+    </div>
   </div>
-</section>
+</div></section>
 
 <footer class="rodape"><div class="wrap">
   <a href="/" class="rod-logo"><img src="/assets/icones/logo-fundo-escuro.svg?v=4" alt="Ponto Grave" width="150" height="32"></a>
@@ -1047,13 +1071,13 @@ const icPausa = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" 
 
 /* ===================== Faixa, preço e entradas ===================== */
 (() => {
-  const itens = ['Cinco Notas', 'A pentatônica no braço inteiro', 'Tablaturas e exercícios', '6 bônus', 'Mapa grátis', 'Afinador grátis'];
+  const itens = ['Aulas de contrabaixo', 'Iniciante', 'Intermediário', 'Avançado', 'Louvor', 'Rock', 'Funk', 'Jazz', '10 lições grátis', 'Afinador grátis'];
   document.getElementById('faixa').innerHTML = [...itens, ...itens].map(t => `<span>${t}</span>`).join('');
   const agora = Date.now(), abre = Date.parse('2026-11-27T09:00:00-03:00'), fim = Date.parse('2026-12-04T23:59:59-03:00');
   const preco = document.getElementById('preco'), selo = document.getElementById('selo');
   if (agora <= fim) preco.innerHTML = `<b>R$ 47</b><s>R$ 67</s><small>preço de lançamento até 04/12 às 23h59</small>`;
-  else { preco.innerHTML = `<b>R$ 67</b><small>PDF + 6 bônus</small>`; selo.hidden = true; }
-  if (agora < abre) selo.querySelector('span').textContent = 'Cinco Notas · abre 27/11 às 9h';
+  else { preco.innerHTML = `<b>R$ 67</b><small>PDF + 6 bônus</small>`; if (selo) selo.hidden = true; }
+  if (selo && agora < abre) selo.querySelector('span').textContent = 'Cinco Notas · abre 27/11 às 9h';
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('vista'); io.unobserve(e.target); } }), { threshold: .12 });
   document.querySelectorAll('.entra').forEach(el => io.observe(el));
 })();
