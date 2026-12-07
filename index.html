@@ -735,7 +735,7 @@ a{color:inherit} img{max-width:100%;display:block} button{font:inherit;color:inh
 @media (max-width:760px){.ss-barra{grid-template-columns:auto 1fr;gap:12px}.ss-modo{grid-column:1/-1;justify-self:start}.ss-vel{grid-column:1/-1}.ss-papel{padding:16px 14px 8px}.ss-braco{margin:8px -14px 0}.ss-tab .n{font-size:22px}}
 
 /* 02/12: faixa do livro ligada à seção de tocar (texto muda com o estilo; ganha destaque depois de ouvir "Com 5 notas") */
-.ss-livro{display:grid;grid-template-columns:auto 1fr auto;gap:18px;align-items:center;background:#0E0C0A;border-top:1px solid rgba(242,236,226,.08);padding:16px 22px;transition:background .4s}
+.ss-livro{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center;background:#0E0C0A;border-top:1px solid rgba(242,236,226,.08);padding:16px 22px;transition:background .4s}
 .ss-livro img{width:64px;height:auto;border-radius:4px;box-shadow:0 8px 20px rgba(0,0,0,.5)}
 .ss-livro .rot{display:block;margin-bottom:6px}
 .ss-livro p{margin:0;color:#CFC7BB;font-size:15px;line-height:1.45;max-width:620px}
@@ -743,7 +743,7 @@ a{color:inherit} img{max-width:100%;display:block} button{font:inherit;color:inh
 .ss-livro .btn{white-space:nowrap}
 .ss-mapa{font:600 12px var(--ui);color:#A89C8C;text-decoration:underline;text-underline-offset:3px}
 .ss-livro.destaque{background:linear-gradient(90deg,rgba(226,180,94,.16),#0E0C0A 70%)}
-@media (max-width:760px){.ss-livro{grid-template-columns:auto 1fr}.ss-livro-bts{grid-column:1/-1;align-items:stretch}.ss-livro .btn{text-align:center}}
+@media (max-width:760px){.ss-livro{grid-template-columns:1fr}.ss-livro-bts{grid-column:1/-1;align-items:stretch}.ss-livro .btn{text-align:center}}
 .caminhos .cam-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
 .cam{display:flex;flex-direction:column;gap:10px;padding:26px;border:1px solid rgba(226,180,94,.35);border-radius:14px;color:inherit;text-decoration:none;transition:border-color .2s,transform .2s}
 .cam b{font:400 30px/1.05 'Anton',sans-serif;text-transform:uppercase}
@@ -851,9 +851,8 @@ gtag('js',new Date());gtag('config','G-DQKNDTQTC2',pgI?{traffic_type:'internal'}
       <label class="ss-vel"><span>Andamento</span><input id="ss-bpm" type="range" min="60" max="130" step="1" value="84" aria-label="Andamento em BPM"><output id="ss-bpm-v">84</output></label>
     </div>
     <div class="ss-livro" id="ss-livro">
-      <img src="/assets/img/capa-cinco-notas.jpg?v=e3ef6b7d" alt="Capa do livro Cinco Notas" width="64" height="88" loading="lazy">
-      <div class="ss-livro-txt"><span class="rot">No livro Cinco Notas</span><p id="ss-livro-p">Essa linha usa só as 5 notas da pentatônica de Lá menor. No livro você aprende os 5 desenhos nos 12 tons e linhas de louvor e pop e de outros estilos, com tablatura e base para tocar junto.</p></div>
-      <div class="ss-livro-bts"><a class="btn btn-ouro" href="/livros/cinco-notas/?utm_source=site&amp;utm_medium=home&amp;utm_campaign=tocar">Ver o livro →</a><a class="ss-mapa" href="/mapa/?utm_source=site&amp;utm_medium=home&amp;utm_campaign=tocar">ou baixe o Mapa grátis</a></div>
+      <div class="ss-livro-txt"><span class="rot">Aula grátis</span><p id="ss-livro-p">A linha com 5 notas usa só a pentatônica de Lá menor. A aula <b>Só toco a tônica</b> mostra, passo a passo, como sair da nota única em qualquer música.</p></div>
+      <div class="ss-livro-bts"><a class="btn btn-ouro" href="/blog/so-toco-a-tonica/?utm_source=site&amp;utm_medium=home&amp;utm_campaign=tocar">Aprender isso grátis →</a><a class="ss-mapa" href="/livros/cinco-notas/?utm_source=site&amp;utm_medium=home&amp;utm_campaign=tocar">Quer ir mais fundo? Livro Cinco Notas</a></div>
     </div>
   </div>
   <div class="vst entra fechado" id="amp">
@@ -1556,7 +1555,7 @@ const CORDAS = [
   // texto do livro por estilo (Parte IV do livro: linhas em 9 estilos)
   const LIVRO = { 'Pop / Louvor': 'louvor e pop', 'Funk / Groove': 'funk e groove', 'Rock': 'rock', 'Soul / Blues': 'soul e blues' };
   const livroP = $('ss-livro-p'), livroBox = $('ss-livro'); let ouviuCom = 0;
-  function textoLivro() { const n = R.estilos[R.ei].nome; livroP.textContent = `Essa linha usa só as 5 notas da pentatônica de Lá menor. No livro você aprende os 5 desenhos nos 12 tons e linhas de ${LIVRO[n] || n.toLowerCase()} e de outros estilos, com tablatura e base para tocar junto.`; }
+  function textoLivro() { const n = R.estilos[R.ei].nome; livroP.innerHTML = `A linha com 5 notas usa só a pentatônica de Lá menor. A aula <b>Só toco a tônica</b> mostra, passo a passo, como sair da nota única no ${LIVRO[n] || n.toLowerCase()} e em qualquer música.`; }
   let ultimo = -2;
   (function laco() {
     if (R.ei + R.modo !== chave) { desenha(); textoLivro(); ultimo = -2; }
