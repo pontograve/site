@@ -194,5 +194,14 @@
       if (window.gtag) gtag('event', 'player_linha', { linha: bt.textContent, pagina: location.pathname });
       if (tocava) { ativo = parar; btn.classList.add('on'); if (!palco) btn.textContent = '❚❚ Parar'; await Promise.all(dados.notas.map(n => carregar(amostra(som, n)[1]))); tocar(false); }
     });
+    // Fase 5 (07/12): outra página (criar.js, "Monte sua linha") troca o texto de uma linha; se ela estiver tocando, recomeça com a nova
+    cx.pgAtualizar = async (i, texto) => {
+      todos[i] = ler(texto);
+      pres[i].innerHTML = texto.split('\n').map(l => [...l].map((c, k) => `<span data-c="${k}">${c.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</span>`).join('')).join('\n');
+      if (pre !== pres[i]) return;
+      const tocava = ativo === parar; if (tocava) parar();
+      dados = todos[i]; pintar();
+      if (tocava) { ativo = parar; btn.classList.add('on'); if (!palco) btn.textContent = '❚❚ Parar'; await Promise.all(dados.notas.map(n => carregar(amostra(som, n)[1]))); tocar(false); }
+    };
   });
 })();

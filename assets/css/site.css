@@ -1073,3 +1073,16 @@ body.blog-claro .nav { background: rgba(14, 12, 10, .94); border-bottom-color: r
 .tab-troca .troca-tit{padding:.9rem 1rem 0}
 .tab-troca .troca-bts{padding:0 1rem}
 .tab-troca .troca-bt.on{color:#111}
+
+/* Fase 5 (07/12): treino de ouvido (.ouvido) e "Monte sua linha" (.criar) */
+.ouvido,.criar{border:1px solid rgba(201,162,74,.5);border-radius:14px;padding:1.1rem 1.2rem;margin:1.2rem 0;background:rgba(201,162,74,.07)}
+.ouvido .ov-tit,.criar .cr-tit{font-weight:700;margin:0 0 .7rem}
+.ouvido .ov-bts{display:flex;flex-wrap:wrap;gap:.5rem}
+.ouvido .ov-bts button[disabled]{opacity:.45;cursor:default}
+.ouvido .ov-placar{margin:.8rem 0 0;font-size:.95rem}
+.criar .cr-grade{display:grid;grid-template-columns:repeat(4,1fr);gap:.7rem}
+.criar .cr-comp{display:flex;flex-direction:column;gap:.35rem;font-size:.9rem}
+.criar .cr-comp strong{font-size:1.1rem}
+.criar select{font:inherit;padding:.35rem;border-radius:8px}
+.criar .cr-dica{font-size:.9rem;margin:.8rem 0 0;opacity:.85}
+@media (max-width:700px){.criar .cr-grade{grid-template-columns:repeat(2,1fr)}}
