@@ -733,7 +733,7 @@ a{color:inherit} img{max-width:100%;display:block} button{font:inherit;color:inh
 .ss-vel{display:flex;align-items:center;gap:10px;font:600 11px var(--ui);letter-spacing:.16em;text-transform:uppercase;color:#8E8578}
 .ss-vel input{accent-color:#E2B45E;width:120px}
 .ss-vel output{color:#E9E1D0;min-width:26px}
-@media (max-width:760px){.ss-barra{grid-template-columns:auto 1fr;gap:12px}.ss-modo{grid-column:1/-1;justify-self:start}.ss-vel{grid-column:1/-1}.ss-papel{padding:16px 14px 8px}.ss-braco{margin:8px -14px 0}.ss-acordes{display:none}.ss-tab{height:auto}.ss-tab svg{height:auto;display:block}.ss-tab .n{font-size:17px}}
+@media (max-width:760px){.ss-barra{grid-template-columns:auto 1fr;gap:12px}.ss-modo{grid-column:1/-1;justify-self:start}.ss-vel{grid-column:1/-1}.ss-papel{padding:16px 14px 8px}.ss-braco{margin:8px -14px 0}.ss-acordes{display:none}.ss-tab{height:auto}.ss-tab svg{height:auto;display:block}.ss-tab .n{font-size:17px}.ss-braco svg{height:130px}.ss-braco .cn{font-size:15px}.ss-braco .pt circle{r:15}.ss-braco .pt text{font-size:13px}}
 
 /* 02/12: faixa do livro ligada à seção de tocar (texto muda com o estilo; ganha destaque depois de ouvir "Com 5 notas") */
 .ss-livro{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center;background:#0E0C0A;border-top:1px solid rgba(242,236,226,.08);padding:16px 22px;transition:background .4s}
@@ -1546,17 +1546,23 @@ const CORDAS = [
     for (let n = 1; n <= 9; n++) b += `<line x1="${xc(n)}" x2="${xc(n)}" y1="6" y2="134" class="tr"/><text x="${(xc(n - 1) + xc(n)) / 2}" y="148" class="cn">${n}</text>`;
     CORDAS.forEach(([nm], i) => b += `<line x1="${X0 - 40}" x2="${XL}" y1="${YB(i)}" y2="${YB(i)}" class="cd" stroke-width="${1.4 + i * .8}"/><text x="18" y="${YB(i) + 4}" class="cn">${nm}</text>`);
     b += '<g id="ss-pts"></g>';
-    braco.innerHTML = b;
+    braco.innerHTML = b; bracoCel();
     $('ss-nome').textContent = e.nome; $('ss-sub').textContent = R.modo === 'sem' ? 'só a tônica' : 'com 5 notas · pentatônica';
     sel.value = R.ei; bpm.value = R.bpm; bv.textContent = R.bpm;
     document.querySelectorAll('.ss-modo button').forEach(x => x.classList.toggle('on', x.dataset.modo === R.modo));
     chave = R.ei + R.modo; notasCompasso = [];
   }
+  // 07/12: no celular o braço fica mais alto (estica só na altura) e os números/bolinhas são desesticados
+  function bracoCel() { const cel = braco.parentNode.clientWidth > 0 && braco.parentNode.clientWidth < 560;
+    braco.setAttribute('preserveAspectRatio', cel ? 'none' : 'xMidYMid meet');
+    const w = braco.clientWidth, h = braco.clientHeight, c = cel && w && h ? (h / 150) / (w / 1000) : 1;
+    braco.querySelectorAll('text, circle').forEach(el => { if (c === 1) { el.removeAttribute('transform'); return; } const x = +(el.getAttribute('x') ?? el.getAttribute('cx')); el.setAttribute('transform', `translate(${x} 0) scale(${c} 1) translate(${-x} 0)`); }); }
+  addEventListener('resize', () => setTimeout(bracoCel, 160));
   function pontos(comp, pAtual) {   // notas do compasso no braço; a que toca em dourado
     const e = R.estilos[R.ei], l = e[R.modo], vis = new Map();
     for (let p = comp * 8; p < comp * 8 + 8; p++) { const x = l[p]; if (!x || x.g) continue; const o = onde(x.m); if (!o) continue; const k = o.i + '-' + o.f; if (!vis.has(k)) vis.set(k, { ...o, m: x.m, ps: [] }); vis.get(k).ps.push(p); }
     let atual = null; for (let p = pAtual; p >= comp * 8 && !atual; p--) vis.forEach(v => { if (v.ps.includes(p)) atual = v; });
-    $('ss-pts').innerHTML = [...vis.values()].map(v => `<g class="pt${v === atual ? ' on' : ''}"><circle cx="${meio(v.f)}" cy="${YB(v.i)}" r="13"/><text x="${meio(v.f)}" y="${YB(v.i) + 4}">${NOM[v.m % 12]}</text></g>`).join('');
+    $('ss-pts').innerHTML = [...vis.values()].map(v => `<g class="pt${v === atual ? ' on' : ''}"><circle cx="${meio(v.f)}" cy="${YB(v.i)}" r="13"/><text x="${meio(v.f)}" y="${YB(v.i) + 4}">${NOM[v.m % 12]}</text></g>`).join(''); bracoCel();
   }
   play.addEventListener('click', () => R.ouvir(R.modo));
   document.querySelectorAll('.ss-modo button').forEach(x => x.addEventListener('click', () => { if (R.tocando) R.ouvir(x.dataset.modo); else { R.ouvir(x.dataset.modo); } }));
