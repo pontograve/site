@@ -42,7 +42,7 @@
   function ler(texto) {
     const L = texto.replace(/\r/g, '').split('\n');
     const cordas = L.map((l, i) => [l, i]).filter(([l]) => /^[GDAEB]\|/.test(l));
-    const cont = L.find(l => /^\s+1(\s|$)/.test(l) && !/[|(]/.test(l));   // 03/12: '1 2 3 4 (dedos)' não é contagem
+    const cont = L.find(l => /^[\s|]+1(\s|\||$)/.test(l) && !/\(/.test(l));   // 03/12: '1 2 3 4 (dedos)' não é contagem; 09/12: aceita '|' na contagem
     const slapL = L.find(l => /^\s+[TP](\s+[TP])+\s*$/.test(l));
     const notas = [];
     for (const [l, li] of cordas) for (let c = 2; c < l.length; c++) {
@@ -54,12 +54,22 @@
     if (slapL) notas.forEach(n => { const k = slapL[n.col] || slapL[n.col - 1] || slapL[n.col + 1]; if (k === 'T') n.slap = 'thumb'; else if (k === 'P') n.slap = 'pop'; });
     let tempos;   // tempo (em batidas) de cada coluna
     if (cont) {
-      const toks = []; for (const m of cont.matchAll(/\S+/g)) toks.push({ col: m.index, t: m[0] });
+      const toks = []; for (const m of cont.matchAll(/[^\s|]+/g)) toks.push({ col: m.index, t: m[0] });
       let batida = -1, dentro = [];
       const grupos = [];
       toks.forEach(k => { if (/^[1-9]$/.test(k.t)) { dentro = [k]; grupos.push(dentro); } else if (dentro.length) dentro.push(k); });
       const pos = []; grupos.forEach((g, bi) => g.forEach((k, j) => pos.push({ col: k.col, tempo: bi + j / g.length })));
-      tempos = col => pos.reduce((a, p) => Math.abs(p.col - col) < Math.abs(a.col - col) ? p : a, pos[0]).tempo;
+      // 09/12: cada coluna de nota pega o tempo mais próximo, mas sempre depois do anterior
+      // (antes duas notas podiam cair no mesmo tempo quando a contagem estava 1 coluna deslocada)
+      const ncols = [...new Set(notas.map(n => n.col))].sort((a, b) => a - b), mapa = new Map();
+      let ult = -1;
+      ncols.forEach((c, i) => {
+        const resta = ncols.length - i - 1; let melhor = -1;
+        for (let k = ult + 1; k < pos.length - resta; k++) if (melhor < 0 || Math.abs(pos[k].col - c) < Math.abs(pos[melhor].col - c)) melhor = k;
+        if (melhor < 0) melhor = Math.min(pos.length - 1, ult + 1);
+        mapa.set(c, pos[melhor].tempo); ult = melhor;
+      });
+      tempos = col => mapa.has(col) ? mapa.get(col) : pos.reduce((a, p) => Math.abs(p.col - col) < Math.abs(a.col - col) ? p : a, pos[0]).tempo;
       var total = grupos.length;
     } else {
       // sem contagem: uma nota por colcheia, da esquerda para a direita; se duas cordas dividem a mesma coluna
