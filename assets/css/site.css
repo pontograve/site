@@ -1086,3 +1086,10 @@ body.blog-claro .nav { background: rgba(14, 12, 10, .94); border-bottom-color: r
 .criar select{font:inherit;padding:.35rem;border-radius:8px}
 .criar .cr-dica{font-size:.9rem;margin:.8rem 0 0;opacity:.85}
 @media (max-width:700px){.criar .cr-grade{grid-template-columns:repeat(2,1fr)}}
+/* 09/12: convite para a aula grátis do cap. 19 na página do livro */
+.pv-amostra-cx { display: block; text-decoration: none; color: inherit; border: 1px solid rgba(226,180,94,.45); border-radius: 18px; padding: 26px 30px; background: rgba(226,180,94,.06); transition: border-color .2s, background .2s; }
+.pv-amostra-cx span { display: block; font: 700 12.5px var(--t-texto, sans-serif); letter-spacing: .16em; text-transform: uppercase; color: var(--ouro, #E2B45E); }
+.pv-amostra-cx strong { display: block; font-size: clamp(20px, 2.4vw, 26px); margin: 10px 0 8px; line-height: 1.2; }
+.pv-amostra-cx p { margin: 0 0 18px; opacity: .85; }
+.pv-amostra-cx .btn { display: inline-flex; }
+@media (hover: hover) { .pv-amostra-cx:hover { border-color: var(--ouro, #E2B45E); background: rgba(226,180,94,.1); } }
