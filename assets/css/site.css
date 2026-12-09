@@ -1093,3 +1093,9 @@ body.blog-claro .nav { background: rgba(14, 12, 10, .94); border-bottom-color: r
 .pv-amostra-cx p { margin: 0 0 18px; opacity: .85; }
 .pv-amostra-cx .btn { display: inline-flex; }
 @media (hover: hover) { .pv-amostra-cx:hover { border-color: var(--ouro, #E2B45E); background: rgba(226,180,94,.1); } }
+
+/* 09/12: aula de transcrição: o player toca sem mostrar tablatura e braço; resposta num <details> */
+.transcrever .sc-tab, .transcrever .tab-braco { display: none; }
+.transcrever .ss-papel-l::after { content: "Tablatura escondida: ouça e escreva"; display: block; padding: 18px; text-align: center; font-style: italic; opacity: .7; }
+details.resposta { margin: 24px 0; border: 1px solid rgba(200,160,80,.5); border-radius: 10px; padding: 12px 18px; }
+details.resposta > summary { cursor: pointer; font-weight: 700; }
