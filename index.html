@@ -768,8 +768,9 @@ a{color:inherit} img{max-width:100%;display:block} button{font:inherit;color:inh
 if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
 t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
 try{if(localStorage.getItem('pg-cookies')!=='sim')fbq('consent','revoke')}catch(e){fbq('consent','revoke')}
-fbq('init', '1092942483635491');
-fbq('track', 'PageView');
+var pgInt=null;try{if(/[?&]interno=1/.test(location.search))localStorage.setItem('pg-interno','1');pgInt=localStorage.getItem('pg-interno')}catch(e){}
+if(!pgInt){fbq('init', '1092942483635491');
+fbq('track', 'PageView');}
 </script>
 
 <!-- End Meta Pixel Code -->
@@ -786,9 +787,9 @@ gtag('js',new Date());gtag('config','G-DQKNDTQTC2',pgI?{traffic_type:'internal'}
 
 <header class="nav" onclick="if(event.target.closest('ul a')){this.classList.remove('aberto');this.querySelector('.menu-cel').setAttribute('aria-expanded','false')}"><div class="wrap">
   <a class="marca" href="/" aria-label="Ponto Grave, página inicial"><img src="/assets/icones/logo-fundo-escuro.svg?v=4" alt="Ponto Grave" width="150" height="32" style="display:block;height:32px;width:auto"></a>
-  <ul><li><a href="#caminhos">Níveis</a></li><li><a href="#estilos">Estilos</a></li><li><a href="#anatomia">O baixo</a></li><li><a href="#produtos">Produtos</a></li><li><a href="#blog">Blog</a></li><li><a href="https://afinador.pontograve.com.br/" target="_blank" rel="noopener">Afinador</a></li><li><a href="/sobre/">Sobre</a></li></ul>
+  <ul><li><a href="/aprender/">Aulas</a></li><li><a href="#estilos">Estilos</a></li><li><a href="#anatomia">O baixo</a></li><li><a href="#produtos">Produtos</a></li><li><a href="#blog">Blog</a></li><li><a href="https://afinador.pontograve.com.br/" target="_blank" rel="noopener">Afinador</a></li><li><a href="/sobre/">Sobre</a></li></ul>
   <button class="menu-cel" type="button" aria-label="Abrir o menu" aria-expanded="false" onclick="var n=this.closest('.nav');n.classList.toggle('aberto');this.setAttribute('aria-expanded',n.classList.contains('aberto'))"><span></span><span></span><span></span></button>
-  <a class="btn btn-ouro" href="/comece/">Aulas grátis</a>
+  <a class="btn btn-ouro" href="/comece/">Comece do zero</a>
 </div></header>
 
 <!-- 1 · ABERTURA -->

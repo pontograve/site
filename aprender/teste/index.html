@@ -21,8 +21,9 @@
 if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
 t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
 try{if(localStorage.getItem('pg-cookies')!=='sim')fbq('consent','revoke')}catch(e){fbq('consent','revoke')}
-fbq('init', '1092942483635491');
-fbq('track', 'PageView');
+var pgInt=null;try{if(/[?&]interno=1/.test(location.search))localStorage.setItem('pg-interno','1');pgInt=localStorage.getItem('pg-interno')}catch(e){}
+if(!pgInt){fbq('init', '1092942483635491');
+fbq('track', 'PageView');}
 </script>
 
 <!-- End Meta Pixel Code -->
@@ -40,9 +41,9 @@ gtag('js',new Date());gtag('config','G-DQKNDTQTC2',pgI?{traffic_type:'internal'}
 <a class="faixa-lanc" href="/livros/cinco-notas/" data-ate="2026-12-04T23:59:59-03:00"><span data-ate="2026-11-27T09:00:00-03:00">📘 <b>Cinco Notas</b> sai na Black Friday · 27/11 · <span class="faltam" data-faltam="2026-11-27T09:00:00-03:00"></span> →</span><span data-desde="2026-11-27T09:00:00-03:00">📘 <b>Cinco Notas</b> no ar: R$ 47 até 04/12 →</span></a>
 <header class="nav"><div class="wrap">
   <a class="marca" href="/" aria-label="Ponto Grave, página inicial"><img src="/assets/icones/logo-fundo-escuro.svg?v=4" alt="Ponto Grave" width="160" height="34"></a>
-  <ul><li><a href="/#caminhos">Níveis</a></li><li><a href="/blog/">Blog</a></li><li><a href="/#produtos">Produtos</a></li><li><a href="https://afinador.pontograve.com.br/" target="_blank" rel="noopener">Afinador</a></li><li><a href="/sobre/">Sobre</a></li></ul>
+  <ul><li><a href="/aprender/" class="ativo">Aulas</a></li><li><a href="/blog/">Blog</a></li><li><a href="/#produtos">Produtos</a></li><li><a href="https://afinador.pontograve.com.br/" target="_blank" rel="noopener">Afinador</a></li><li><a href="/sobre/">Sobre</a></li></ul>
   <div class="acoes">
-    <a class="btn btn-ouro" href="/comece/" style="padding:12px 22px;font-size:13px">Aulas grátis</a>
+    <a class="btn btn-ouro" href="/comece/" style="padding:12px 22px;font-size:13px">Comece do zero</a>
     <button class="menu-btn" type="button" aria-label="Abrir o menu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </div>
 </div></header>
