@@ -114,7 +114,7 @@
     const temSlap = dados.notas.some(n => n.slap);
     const barra = document.createElement('div'); barra.className = 'tab-barra';
     barra.innerHTML = `<button class="tb-play" type="button">▶ Ouvir</button>
-      <button class="tb-vel sel" type="button" data-l="1">Devagar</button><button class="tb-vel" type="button" data-l="0">No tempo</button>
+      <button class="tb-vel sel" type="button" data-l="1">Devagar · ${Math.round(bpm * .7)} BPM</button><button class="tb-vel" type="button" data-l="0">No tempo · ${bpm} BPM</button>
       <button class="tb-loop${loop ? ' sel' : ''}" type="button">Repetir</button>${comBat ? '<button class="tb-bat sel" type="button">Bateria</button>' : ''}${piano ? '<button class="tb-piano sel" type="button">Piano</button>' : ''}<button class="tb-met${met ? ' sel' : ''}" type="button">Metrônomo</button>
       <select class="tb-som" aria-label="Som do baixo">${Object.entries(SONS).map(([k, v]) => `<option value="${k}"${k === som ? ' selected' : ''}>${v}</option>`).join('')}</select>
       <span class="tb-st"></span>${temSlap ? '<span class="tb-aviso">Slap: <a href="https://ccmixter.org/files/bmccosar/13742" target="_blank" rel="noopener">BMC slap bass samples</a>, Bruce H. McCosar, <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a></span>' : ''}`;
