@@ -1099,3 +1099,16 @@ body.blog-claro .nav { background: rgba(14, 12, 10, .94); border-bottom-color: r
 .transcrever .ss-papel-l::after { content: "Tablatura escondida: ouça e escreva"; display: block; padding: 18px; text-align: center; font-style: italic; opacity: .7; }
 details.resposta { margin: 24px 0; border: 1px solid rgba(200,160,80,.5); border-radius: 10px; padding: 12px 18px; }
 details.resposta > summary { cursor: pointer; font-weight: 700; }
+/* P1-2 (10/12): especializações opcionais no /aprender/ */
+.apr-esp { margin-top: 22px; }
+.apr-esp-tit { font-size: 15px; text-transform: uppercase; letter-spacing: .06em; margin: 0 0 10px; }
+.apr-esp-tit small { text-transform: none; letter-spacing: 0; font-weight: 400; opacity: .7; margin-left: 6px; }
+.apr-mod-esp { border-style: dashed; }
+/* P1-7 (10/12): aulas recomendadas (só aviso) */
+.recomendados { margin: 14px 0; padding: 10px 14px; border-left: 3px solid var(--ouro, #E2B45E); font-size: 15px; line-height: 1.5; }
+.recomendados b { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 2px; }
+.recomendados small { display: block; opacity: .7; margin-top: 2px; }
+/* P1-8 (10/12): material de apoio das especializações */
+.apr-mat-tit { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; opacity: .7; margin: 10px 0 4px; }
+.apr-mat { list-style: none; padding: 0; margin: 0; font-size: 14px; }
+.apr-mat li { margin: 3px 0; }

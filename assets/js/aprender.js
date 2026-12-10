@@ -6,7 +6,9 @@
   const hoje = new Date(), iso = d => d.toISOString().slice(0, 10);
   // marca aulas feitas e calcula o progresso de cada nível
   const info = niveis.map(sec => {
-    const itens = [...sec.querySelectorAll('li[data-chave]')];
+    // P1-2 (10/12): especializações (.apr-esp) mostram o estado mas não contam para o nível nem viram "próxima aula"
+    sec.querySelectorAll('.apr-esp li[data-chave]').forEach(li => { const e = PGP.estado(li.dataset.chave); li.classList.toggle('feita', e === 'dominada'); li.classList.toggle('pratica', ['em-pratica', 'concluida'].includes(e)); });
+    const itens = [...sec.querySelectorAll('li[data-chave]')].filter(li => !li.closest('.apr-esp'));
     let feitas = 0, prox = null;
     itens.forEach(li => { const ok = PGP.estado(li.dataset.chave) === 'dominada', pr = ['em-pratica', 'concluida'].includes(PGP.estado(li.dataset.chave));
       li.classList.toggle('feita', ok); li.classList.toggle('pratica', pr);

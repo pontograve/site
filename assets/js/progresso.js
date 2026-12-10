@@ -3,26 +3,69 @@
    chave = 'licao-N' (lições do Iniciante) ou o slug do artigo. Migra pg-comece e pg-blog-feito na primeira visita. */
 (() => {
   if (window.PGP) return;
-  const CH = 'pg-progresso', hoje = () => new Date().toISOString().slice(0, 10);
+  /* P1-1 (10/12/2026) · formato v2, SÓ ACRÉSCIMOS. Por aula, além do v1: rubrica {precisao, pulsacao, ruido, dinamica, expressao} (1–4),
+     revisoes [datas], proxima_revisao, via 'aula' | 'teste' | 'diagnostico'. No topo: testes {ID: {estado, data, ...}} e trilhas [nomes].
+     Objeto sem v = v1; ganha v: 2 na próxima gravação. Nenhum estado muda e nada é apagado: campos desconhecidos são mantidos.
+     Cópia de segurança em pg-progresso-copia: se uma aba com o progresso.js antigo (que zerava tudo que não fosse v: 1)
+     regravar a chave, as aulas são recuperadas da cópia na próxima visita. */
+  const CH = 'pg-progresso', COPIA = 'pg-progresso-copia', hoje = () => new Date().toISOString().slice(0, 10);
   const lerJSON = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
-  let p = lerJSON(CH);
-  if (!p || p.v !== 1) p = { v: 1, aulas: {} };
+  const obj = x => x && typeof x === 'object' && !Array.isArray(x);
+  const VIAS = ['aula', 'teste', 'diagnostico'], CRIT = ['precisao', 'pulsacao', 'ruido', 'dinamica', 'expressao'];
+  const PESO = { dominada: 3, concluida: 2, 'em-pratica': 1 };
+  // aceita v1, v2 ou sem v; devolve um objeto v2 sem perder nada
+  const normalizar = x => {
+    if (!obj(x) || (x.v !== undefined && x.v !== 1 && x.v !== 2)) return null;
+    const n = Object.assign({}, x, { v: 2 });
+    n.aulas = obj(x.aulas) ? x.aulas : {};
+    n.testes = obj(x.testes) ? x.testes : {};
+    n.trilhas = Array.isArray(x.trilhas) ? x.trilhas.filter(t => typeof t === 'string') : [];
+    return n;
+  };
+  // junta a cópia ao principal: fica o estado mais avançado de cada aula (só usada para recuperar o que uma aba antiga zerou)
+  const juntar = (p, c) => {
+    Object.keys(c.aulas).forEach(k => { const a = p.aulas[k], b = c.aulas[k]; if (!a || (PESO[b.estado] || 0) > (PESO[a.estado] || 0)) p.aulas[k] = Object.assign({}, a || {}, b); });
+    Object.keys(c.testes).forEach(k => { if (!p.testes[k]) p.testes[k] = c.testes[k]; });
+    c.trilhas.forEach(t => { if (!p.trilhas.includes(t)) p.trilhas.push(t); });
+    ['nivel', 'migrado'].forEach(k => { if (c[k] && !p[k]) p[k] = c[k]; });
+    if (c.dias) p.dias = [...new Set([...(c.dias || []), ...(p.dias || [])])].sort().slice(-120);
+    return p;
+  };
+  const bruto = lerJSON(CH), copia = normalizar(lerJSON(COPIA));
+  let p = normalizar(bruto);
+  if (!p) p = copia ? Object.assign({}, copia) : normalizar({ aulas: {} });
+  else if (copia && bruto.v !== 2) juntar(p, copia);   // a chave voltou para v1 depois de já ser v2: aba antiga regravou
   if (!p.migrado) {
     (lerJSON('pg-comece') || []).forEach(n => { p.aulas['licao-' + n] = p.aulas['licao-' + n] || { estado: 'dominada', data: hoje(), origem: 'antigo' }; });
     (lerJSON('pg-blog-feito') || []).forEach(sl => { p.aulas[sl] = p.aulas[sl] || { estado: 'concluida', data: hoje(), origem: 'antigo' }; });
     p.migrado = hoje();
   }
-  const gravar = () => { p.ultimoAcesso = hoje(); try { localStorage.setItem(CH, JSON.stringify(p)); } catch (e) {} };
+  const gravar = () => { p.v = 2; p.ultimoAcesso = hoje(); try { const s = JSON.stringify(p); localStorage.setItem(CH, s); localStorage.setItem(COPIA, s); } catch (e) {} };
   gravar();
+  // limpa o que chega nos campos novos (nota 1–4, via conhecida, datas AAAA-MM-DD)
+  const ehData = d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d);
+  const limpar = d => {
+    const o = Object.assign({}, d);
+    if ('rubrica' in o) { const r = {}; if (obj(o.rubrica)) CRIT.forEach(c => { const v = +o.rubrica[c]; if (v >= 1 && v <= 4) r[c] = Math.round(v); }); o.rubrica = r; }
+    if ('via' in o && !VIAS.includes(o.via)) delete o.via;
+    if ('revisoes' in o) o.revisoes = Array.isArray(o.revisoes) ? o.revisoes.filter(ehData) : [];
+    if ('proxima_revisao' in o && o.proxima_revisao !== '' && !ehData(o.proxima_revisao)) delete o.proxima_revisao;
+    return o;
+  };
   const ev = (nome, dados) => { if (window.gtag) gtag('event', nome, dados); };
   window.PGP = {
     aula: k => p.aulas[k] || {},
     estado: k => (p.aulas[k] || {}).estado || '',
-    atualizar: (k, dados) => { p.aulas[k] = Object.assign(p.aulas[k] || {}, dados, { data: hoje() }); gravar(); return p.aulas[k]; },
+    atualizar: (k, dados) => { p.aulas[k] = Object.assign(p.aulas[k] || {}, limpar(dados), { data: hoje() }); gravar(); return p.aulas[k]; },
+    // v2 (10/12): testes de módulo/prova e trilhas (especializações) escolhidas
+    teste: (id, dados) => { if (dados !== undefined) { p.testes[id] = Object.assign(p.testes[id] || {}, dados, { data: hoje() }); gravar(); } return Object.assign({}, p.testes[id] || {}); },
+    testes: () => Object.assign({}, p.testes),
+    trilhas: lista => { if (Array.isArray(lista)) { p.trilhas = [...new Set(lista.filter(t => typeof t === 'string'))]; gravar(); } return p.trilhas.slice(); },
+    versao: () => p.v,
     apagar: k => { delete p.aulas[k]; gravar(); },
     dominadas: lista => lista.filter(k => (p.aulas[k] || {}).estado === 'dominada'),
     exportar: () => btoa(unescape(encodeURIComponent(JSON.stringify(p)))),
-    importar: cod => { const x = JSON.parse(decodeURIComponent(escape(atob(cod.trim())))); if (!x || x.v !== 1 || typeof x.aulas !== 'object') throw new Error('código inválido'); p = x; gravar(); },
+    importar: cod => { const x = normalizar(JSON.parse(decodeURIComponent(escape(atob(cod.trim()))))); if (!x || !obj(x.aulas)) throw new Error('código inválido'); p = x; gravar(); },   // aceita códigos v1 (de antes de 10/12) e v2
     ev,
     // Fase 3: dias em que o aluno estudou (abriu uma aula) e o nível escolhido no teste
     dia: () => { const d = hoje(); p.dias = (p.dias || []).filter(x => x !== d).concat(d).slice(-120); gravar(); },
