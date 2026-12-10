@@ -8,7 +8,7 @@
   const info = niveis.map(sec => {
     const itens = [...sec.querySelectorAll('li[data-chave]')];
     let feitas = 0, prox = null;
-    itens.forEach(li => { const ok = PGP.estado(li.dataset.chave) === 'dominada', pr = PGP.estado(li.dataset.chave) === 'em-pratica';
+    itens.forEach(li => { const ok = PGP.estado(li.dataset.chave) === 'dominada', pr = ['em-pratica', 'concluida'].includes(PGP.estado(li.dataset.chave));
       li.classList.toggle('feita', ok); li.classList.toggle('pratica', pr);
       if (ok) feitas++; else if (!prox) prox = li; });
     sec.querySelector('.apr-barra i').style.width = (itens.length ? feitas / itens.length * 100 : 0) + '%';

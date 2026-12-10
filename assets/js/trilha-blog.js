@@ -8,17 +8,20 @@
     const sl = bt.dataset.slug, n = +bt.dataset.passo, total = +bt.dataset.total, msg = bt.parentNode.querySelector('.licao-ok-msg');
     PGP.ev('aula_aberta', { aula: sl, comp: bt.dataset.comp || '', nivel: bt.dataset.nivel }); PGP.dia();
     const mostrar = () => {
-      const ok = PGP.estado(sl) === 'dominada';
+      const e = PGP.estado(sl), ok = e === 'dominada' || e === 'concluida';   // 09/12: "Feito" = concluída; dominada vem do quiz + registro
       bt.classList.toggle('feita', ok);
-      bt.textContent = ok ? `✓ Passo ${n} feito (toque para desmarcar)` : `✓ Feito: marcar o passo ${n} de ${total}`;
+      bt.textContent = e === 'dominada' ? `✓ Passo ${n}: aula dominada` : ok ? `✓ Passo ${n} feito (toque para desmarcar)` : `✓ Feito: marcar o passo ${n} de ${total}`;
       msg.hidden = !ok;
       if (ok) msg.innerHTML = n === total ? `<strong>Último passo do nível ${bt.dataset.nivel}!</strong> 🎉` : `Muito bem! Siga para o passo ${n + 1}, logo abaixo.`;
     };
     bt.onclick = () => {
-      if (PGP.estado(sl) === 'dominada') PGP.apagar(sl);
-      else { PGP.atualizar(sl, { estado: 'dominada', comp: bt.dataset.comp || '' }); PGP.ev('passo_feito', { artigo: sl, nivel: bt.dataset.nivel, passo: n }); PGP.ev('competencia_dominada', { aula: sl, comp: bt.dataset.comp || '', nivel: bt.dataset.nivel, bpm: 0 }); }
+      const e = PGP.estado(sl);
+      if (e === 'dominada') return;
+      if (e === 'concluida') PGP.atualizar(sl, { estado: 'em-pratica' });
+      else { PGP.atualizar(sl, { estado: 'concluida', comp: bt.dataset.comp || '' }); PGP.ev('passo_feito', { artigo: sl, nivel: bt.dataset.nivel, passo: n }); }
       mostrar();
     };
+    document.addEventListener('pg-progresso', mostrar);   // 09/12: o quiz da aula pode marcar "dominada"
     mostrar();
   }
   // página do nível
@@ -28,7 +31,7 @@
     const itens = [...document.querySelectorAll('.pb-trilha li[data-slug]')], total = itens.length;
     let feitos = 0, prox = null;
     itens.forEach(li => {
-      const ok = PGP.estado(li.dataset.slug) === 'dominada'; li.classList.toggle('feita', ok);
+      const e = PGP.estado(li.dataset.slug), ok = e === 'dominada' || e === 'concluida'; li.classList.toggle('feita', ok);
       if (ok) feitos++; else if (!prox) prox = li;
     });
     tp.querySelector('.tp-barra i').style.width = (feitos / total * 100) + '%';

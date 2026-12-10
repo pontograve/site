@@ -9,7 +9,7 @@
   if (!p || p.v !== 1) p = { v: 1, aulas: {} };
   if (!p.migrado) {
     (lerJSON('pg-comece') || []).forEach(n => { p.aulas['licao-' + n] = p.aulas['licao-' + n] || { estado: 'dominada', data: hoje(), origem: 'antigo' }; });
-    (lerJSON('pg-blog-feito') || []).forEach(sl => { p.aulas[sl] = p.aulas[sl] || { estado: 'dominada', data: hoje(), origem: 'antigo' }; });
+    (lerJSON('pg-blog-feito') || []).forEach(sl => { p.aulas[sl] = p.aulas[sl] || { estado: 'concluida', data: hoje(), origem: 'antigo' }; });
     p.migrado = hoje();
   }
   const gravar = () => { p.ultimoAcesso = hoje(); try { localStorage.setItem(CH, JSON.stringify(p)); } catch (e) {} };
@@ -43,8 +43,9 @@
       const certa = +q.dataset.certa, expl = q.querySelector('.quiz-expl');
       const marcar = (j, salvar) => {
         q.querySelectorAll('button').forEach((b, bi) => { b.classList.toggle('certa', bi === certa && j === certa); b.classList.toggle('errada', bi === j && j !== certa); });
-        expl.hidden = false; expl.innerHTML = (j === certa ? '<strong>Certo!</strong> ' : '<strong>Ainda não.</strong> Tente outra vez. ') + (j === certa ? expl.dataset.texto : '');
-        if (salvar) { const a = PGP.aula(k), qq = (a.quiz || []).slice(); if (j === certa) qq[i] = 1; PGP.atualizar(k, { quiz: qq, comp }); ev('exercicio_resposta', { aula: k, pergunta: i + 1, acerto: j === certa ? 1 : 0 }); mostrar(); }
+        expl.hidden = false; expl.innerHTML = j === certa ? '<strong>Certo!</strong> ' + expl.dataset.texto : '<strong>Ainda não.</strong> Releia o trecho da aula sobre isso e tente de novo.';
+        expl.setAttribute('role', 'status');   // 09/12: anuncia o resultado ao leitor de tela
+        if (salvar) { const a = PGP.aula(k), qq = (a.quiz || []).slice(); if (j === certa) qq[i] = 1; const er = Object.assign({}, a.erros || {}); if (j !== certa) er[i] = (er[i] || 0) + 1; PGP.atualizar(k, { quiz: qq, erros: er, comp }); ev('exercicio_resposta', { aula: k, pergunta: i + 1, acerto: j === certa ? 1 : 0 }); mostrar(); }
       };
       q.querySelectorAll('button').forEach((b, bi) => b.onclick = () => marcar(bi, true));
       if ((PGP.aula(k).quiz || [])[i]) marcar(certa, false);
