@@ -1072,7 +1072,7 @@ const icPausa = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" 
   const agora = Date.now(), abre = Date.parse('2026-11-27T09:00:00-03:00'), fim = Date.parse('2026-12-04T23:59:59-03:00');
   const preco = document.getElementById('preco'), selo = document.getElementById('selo');
   if (agora <= fim) preco.innerHTML = `<b>R$ 47</b><s>R$ 67</s><small>preço de lançamento até 04/12 às 23h59</small>`;
-  else { preco.innerHTML = `<b>R$ 67</b><small>PDF + 6 bônus</small>`; if (selo) selo.hidden = true; }
+  else { preco.innerHTML = `<b>R$ 19</b><s>R$ 67</s><small>PDF + 6 bônus</small>`; }
   if (selo && agora < abre) selo.querySelector('span').textContent = 'Cinco Notas · abre 27/11 às 9h';
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('vista'); io.unobserve(e.target); } }), { threshold: .12 });
   document.querySelectorAll('.entra').forEach(el => io.observe(el));
@@ -1426,7 +1426,7 @@ const CORDAS = [
     ctaVisto = true; cta.hidden = false; cta.classList.add('aparece'); ev('rig_cta_visto', { estilo: ESTILOS[ei].nome });
     guia('Ouviu? Com 5 notas a linha anda. Troque de estilo para ouvir em outro groove.');
   }
-  (() => { const fimPromo = Date.parse('2026-12-04T23:59:59-03:00'); if (Date.now() > fimPromo) $('cta-preco').textContent = 'R$ 67'; })();
+  (() => { const fimPromo = Date.parse('2026-12-04T23:59:59-03:00'); if (Date.now() > fimPromo) $('cta-preco').textContent = 'R$ 19'; })();
   $('cta-livro').addEventListener('click', () => ev('rig_cta_livro'));
   $('cta-mapa').addEventListener('click', () => ev('rig_cta_mapa'));
   $('abrir-som').addEventListener('click', e => {
