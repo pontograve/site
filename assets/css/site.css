@@ -1129,3 +1129,8 @@ details.resposta > summary { cursor: pointer; font-weight: 700; }
 .rub-ops input:checked + span { opacity: 1; background: var(--ouro, #E2B45E); border-color: var(--ouro, #E2B45E); color: #0E0C0A; }
 .rub-ops input:focus-visible + span { outline: 2px solid var(--ouro, #E2B45E); outline-offset: 2px; }
 .rub-3 { display: block; font-size: 13px; opacity: .7; margin-top: 4px; }
+/* 10/12: "Como funciona" do /aprender/ com respiro em cima e embaixo (a margem do h2 vazava para fora da faixa escura) */
+.apr-como { padding: 72px 0 64px; }
+.apr-como h2 { margin-top: 0; }
+.apr-como .progresso-levar { margin-top: 28px; }
+@media (max-width: 600px) { .apr-como { padding: 52px 0 44px; } }
