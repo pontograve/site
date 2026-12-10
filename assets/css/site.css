@@ -1112,3 +1112,20 @@ details.resposta > summary { cursor: pointer; font-weight: 700; }
 .apr-mat-tit { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; opacity: .7; margin: 10px 0 4px; }
 .apr-mat { list-style: none; padding: 0; margin: 0; font-size: 14px; }
 .apr-mat li { margin: 3px 0; }
+/* P2-1 (10/12): contagem embaixo da tablatura do palco quando há pausa; pausa entre parênteses em vermelho */
+.tab-palco .sc-cont { position: relative; height: 22px; margin-top: 2px; }
+.tab-palco .sc-cont b { position: absolute; top: 0; transform: translateX(-30%); font: 700 14px var(--t-texto, sans-serif); color: #6B5A47; }
+.tab-palco .sc-cont b.pz { color: #C8432F; }
+/* P2-7 (10/12): rubrica de 1 a 4 no registro da aula */
+.rubrica { margin: 10px 0; }
+.rubrica > p { font-size: 15px; }
+.rub-c { border: 0; padding: 0; margin: 12px 0; }
+.rub-c legend { font-weight: 700; font-size: 15px; margin-bottom: 6px; }
+.rub-c legend small { font-weight: 400; opacity: .7; }
+.rub-ops { display: flex; flex-wrap: wrap; gap: 6px; }
+.rub-ops label { cursor: pointer; }
+.rub-ops input { position: absolute; opacity: 0; pointer-events: none; }
+.rub-ops span { display: inline-block; padding: 6px 12px; border: 1px solid currentColor; border-radius: 20px; font-size: 14px; opacity: .75; }
+.rub-ops input:checked + span { opacity: 1; background: var(--ouro, #E2B45E); border-color: var(--ouro, #E2B45E); color: #0E0C0A; }
+.rub-ops input:focus-visible + span { outline: 2px solid var(--ouro, #E2B45E); outline-offset: 2px; }
+.rub-3 { display: block; font-size: 13px; opacity: .7; margin-top: 4px; }

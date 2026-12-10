@@ -22,7 +22,8 @@
     const [base, url] = amostra(som, e), b = bufs[url]; if (!b) return;
     const s = ctx.createBufferSource(), g = ctx.createGain();
     s.buffer = b; s.playbackRate.value = Math.pow(2, (e.midi - base) / 12);
-    const leve = e.ghost || e.x, d = e.slap ? Math.min(dur, e.x ? .12 : .9) : leve ? (som === 'eletrico' ? .25 : .07) : som === 'palm' ? .22 : Math.min(dur, 1.6);
+    const leve = e.ghost || e.x, fimAm = b.duration / s.playbackRate.value - .08;   // 10/12: nota longa soa até a gravação acabar (antes parava em 1,6 s)
+    const d = e.slap ? Math.min(dur, e.x ? .12 : .9) : leve ? (som === 'eletrico' ? .25 : .07) : som === 'palm' ? .22 : Math.max(.1, Math.min(dur - .03, fimAm));
     const v = e.slap ? (e.x ? .5 : 1) : leve ? (som === 'eletrico' ? .8 : .22) : 1;
     g.gain.setValueAtTime(v, t); g.gain.setValueAtTime(v, t + d); g.gain.linearRampToValueAtTime(.0001, t + d + .06);
     s.connect(g).connect(saidaBus()); s.start(t); s.stop(t + d + .1);
@@ -42,9 +43,9 @@
   function ler(texto) {
     const L = texto.replace(/\r/g, '').split('\n');
     const cordas = L.map((l, i) => [l, i]).filter(([l]) => /^[GDAEB]\|/.test(l));
-    const cont = L.find(l => /^[\s|]+1(\s|\||$)/.test(l) && !/\(/.test(l));   // 03/12: '1 2 3 4 (dedos)' não é contagem; 09/12: aceita '|' na contagem
+    const cont = L.find(l => /^[\s|]+\(?1\)?(\s|\||$)/.test(l) && !/\([^\d)]/.test(l));   // 03/12: '1 2 3 4 (dedos)' não é contagem; 09/12: aceita '|' na contagem; 10/12: '(3)' = pausa no tempo 3
     const slapL = L.find(l => /^\s+[TP](\s+[TP])+\s*$/.test(l));
-    const notas = [];
+    const notas = [], pausas = [];
     for (const [l, li] of cordas) for (let c = 2; c < l.length; c++) {
       const ch = l[c];
       if (/\d/.test(ch) && !/\d/.test(l[c - 1])) { const n = /\d/.test(l[c + 1]) ? +(ch + l[c + 1]) : +ch; notas.push({ col: c, linha: li, corda: l[0], casa: n, midi: ABERTA[l[0]] + n }); }
@@ -52,13 +53,14 @@
     }
     // slap: T = polegar, P = pop, tocados com as gravações reais de slap (BMC, CC BY 3.0)
     if (slapL) notas.forEach(n => { const k = slapL[n.col] || slapL[n.col - 1] || slapL[n.col + 1]; if (k === 'T') n.slap = 'thumb'; else if (k === 'P') n.slap = 'pop'; });
-    let tempos;   // tempo (em batidas) de cada coluna
+    let tempos, contagem;   // tempo (em batidas) de cada coluna
     if (cont) {
       const toks = []; for (const m of cont.matchAll(/[^\s|]+/g)) toks.push({ col: m.index, t: m[0] });
       let batida = -1, dentro = [];
       const grupos = [];
-      toks.forEach(k => { if (/^[1-9]$/.test(k.t)) { dentro = [k]; grupos.push(dentro); } else if (dentro.length) dentro.push(k); });
-      const pos = []; grupos.forEach((g, bi) => g.forEach((k, j) => pos.push({ col: k.col, tempo: bi + j / g.length })));
+      toks.forEach(k => { k.pausa = /^\(.*\)$/.test(k.t); if (/^[1-9]$/.test(k.t.replace(/[()]/g, ''))) { dentro = [k]; grupos.push(dentro); } else if (dentro.length) dentro.push(k); });
+      // 10/12 (P2-1): contagem entre parênteses = pausa: a nota anterior para ali (a nota em si não cai nesse tempo)
+      const pos = []; grupos.forEach((g, bi) => g.forEach((k, j) => (k.pausa ? pausas : pos).push(k.pausa ? bi + j / g.length : { col: k.col, tempo: bi + j / g.length })));
       // 09/12: cada coluna de nota pega o tempo mais próximo, mas sempre depois do anterior
       // (antes duas notas podiam cair no mesmo tempo quando a contagem estava 1 coluna deslocada)
       const ncols = [...new Set(notas.map(n => n.col))].sort((a, b) => a - b), mapa = new Map();
@@ -70,7 +72,7 @@
         mapa.set(c, pos[melhor].tempo); ult = melhor;
       });
       tempos = col => mapa.has(col) ? mapa.get(col) : pos.reduce((a, p) => Math.abs(p.col - col) < Math.abs(a.col - col) ? p : a, pos[0]).tempo;
-      var total = grupos.length;
+      var total = grupos.length; contagem = grupos.map((g, bi) => ({ tempo: bi, t: g[0].t, pausa: g[0].pausa }));
     } else {
       // sem contagem: uma nota por colcheia, da esquerda para a direita; se duas cordas dividem a mesma coluna
       // (desenho de escala), lê corda por corda, da mais grave para a mais aguda
@@ -86,7 +88,7 @@
     // cifras (linha com nomes de acorde, sem barras) viram rótulos no tempo certo
     const cifL = L.find(l => /^\s+[A-G][#b]?/.test(l) && !/\|/.test(l) && !/^\s+1(\s|$)/.test(l));
     const cifras = []; if (cifL) for (const m of cifL.matchAll(/\S+/g)) cifras.push({ nome: m[0], tempo: tempos(m.index) });
-    return { notas, total: Math.ceil(total), cifras, linhas: cordas.map(([, i]) => i) };
+    return { notas, total: Math.ceil(total), cifras, pausas, contagem: contagem || [], linhas: cordas.map(([, i]) => i) };
   }
 
   // Fase 4 (07/12): piano com amostras reais (VCSL Upright Piano, CC0), tríade da cifra
@@ -156,7 +158,7 @@
       for (let t = 0; t <= dados.total; t += comp) svg += `<line class="bar" x1="${t === 0 ? 4 : t >= dados.total ? 996 : xT(t) * 10 - 12}" y1="${yC(0)}" x2="${t === 0 ? 4 : t >= dados.total ? 996 : xT(t) * 10 - 12}" y2="${yC(3)}"/>`;
       svg += '</svg>';
       const notasHtml = dados.notas.map((n, i) => `<span class="sn${n.ghost || n.x ? ' g' : ''}" data-i="${i}" style="left:${xT(n.tempo)}%;top:${yC(CORDAS.indexOf(n.corda))}px">${n.x ? 'x' : n.casa}</span>`).join('');
-      papel.innerHTML = `${dados.cifras.length ? `<div class="sc-cifras">${dados.cifras.map(c => `<b style="left:${xT(c.tempo)}%">${c.nome}</b>`).join('')}</div>` : ''}<div class="sc-tab">${svg}${notasHtml}<i class="sc-cursor"></i></div>`;
+      papel.innerHTML = `${dados.cifras.length ? `<div class="sc-cifras">${dados.cifras.map(c => `<b style="left:${xT(c.tempo)}%">${c.nome}</b>`).join('')}</div>` : ''}<div class="sc-tab">${svg}${notasHtml}<i class="sc-cursor"></i></div>${dados.pausas && dados.pausas.length ? `<div class="sc-cont" aria-label="Contagem; entre parênteses, pausa">${dados.contagem.map(c => `<b class="${c.pausa ? 'pz' : ''}" style="left:${xT(c.tempo)}%">${c.t}</b>`).join('')}</div>` : ''}`;   // 10/12: com pausa, mostra a contagem embaixo
       cursor = papel.querySelector('.sc-cursor'); };
       pintar();
       cx.insertBefore(papel, braco || pre);
@@ -182,7 +184,7 @@
       if (bat) for (let k = 0; k < dados.total; k++) bateria(ini + k * b, k, b);
       if (piano) dados.cifras.forEach((c, i) => { const fim = i + 1 < dados.cifras.length ? dados.cifras[i + 1].tempo : dados.total; acorde(ini + c.tempo * b, c.nome, (fim - c.tempo) * b); });
       const ord = dados.notas.slice().sort((a, c) => a.tempo - c.tempo);
-      ord.forEach((n, i) => { const prox = ord.find(o => o.tempo > n.tempo); const dur = ((prox ? prox.tempo : dados.total) - n.tempo) * b;
+      ord.forEach((n, i) => { const prox = ord.find(o => o.tempo > n.tempo), pz = (dados.pausas || []).filter(p => p > n.tempo); const dur = (Math.min(prox ? prox.tempo : dados.total, ...pz) - n.tempo) * b;
         tocarNota(ini + n.tempo * b, som, n, dur);
         timers.push(setTimeout(() => { st.textContent = ''; acende(n.col); }, (ini - ctx.currentTime + n.tempo * b) * 1000)); });
       timers.push(setTimeout(() => loop ? tocar(false) : parar(), (ini - ctx.currentTime + dados.total * b) * 1000));

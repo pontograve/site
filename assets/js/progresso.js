@@ -13,6 +13,11 @@
   const obj = x => x && typeof x === 'object' && !Array.isArray(x);
   const VIAS = ['aula', 'teste', 'diagnostico'], CRIT = ['precisao', 'pulsacao', 'ruido', 'dinamica', 'expressao'];
   const PESO = { dominada: 3, concluida: 2, 'em-pratica': 1 };
+  // P2-7: critérios avaliados e nota mínima por nível. No Iniciante, dinâmica e expressão ainda não foram ensinadas: não entram.
+  const MINIMO = { Iniciante: { precisao: 3, pulsacao: 3, ruido: 2 }, 'Intermediário': { precisao: 3, pulsacao: 3, ruido: 3, dinamica: 3, expressao: 2 },
+    'Avançado': { precisao: 3, pulsacao: 4, ruido: 3, dinamica: 3, expressao: 3 }, Profissional: { precisao: 3, pulsacao: 4, ruido: 3, dinamica: 3, expressao: 3 } };
+  const DICA = { precisao: 'precisão: toque 3 passadas seguidas sem errar nota (diminua o andamento se precisar)', pulsacao: 'pulsação: fique junto do clique do começo ao fim e chegue no 1 de cada compasso',
+    ruido: 'ruído: abafe as cordas que não tocam e aperte perto do traste', dinamica: 'dinâmica: deixe todas as notas com o mesmo volume', expressao: 'expressão: respeite a duração e as pausas da referência' };
   // aceita v1, v2 ou sem v; devolve um objeto v2 sem perder nada
   const normalizar = x => {
     if (!obj(x) || (x.v !== undefined && x.v !== 1 && x.v !== 2)) return null;
@@ -64,6 +69,9 @@
     versao: () => p.v,
     apagar: k => { delete p.aulas[k]; gravar(); },
     dominadas: lista => lista.filter(k => (p.aulas[k] || {}).estado === 'dominada'),
+    // P2-7 (10/12): mínimo da rubrica por nível (assessment-framework §2). Devolve os critérios abaixo do mínimo.
+    rubricaFalta: (nivel, r) => { const m = MINIMO[nivel] || MINIMO.Iniciante; return Object.keys(m).filter(c => !(+((r || {})[c]) >= m[c])); },
+    criterios: nivel => Object.keys(MINIMO[nivel] || MINIMO.Iniciante),
     exportar: () => btoa(unescape(encodeURIComponent(JSON.stringify(p)))),
     importar: cod => { const x = normalizar(JSON.parse(decodeURIComponent(escape(atob(cod.trim()))))); if (!x || !obj(x.aulas)) throw new Error('código inválido'); p = x; gravar(); },   // aceita códigos v1 (de antes de 10/12) e v2
     ev,
@@ -104,20 +112,24 @@
       document.dispatchEvent(new CustomEvent('pg-progresso'));
       const r = caixa.querySelector('.aval-refazer'); if (r) r.onclick = () => { PGP.atualizar(k, { estado: 'em-pratica', tentou: '' }); mostrar(); };
     };
-    const registrar = (bpm, trastejou, noUm) => {
+    // P2-7 (10/12): "dominada" = quiz + BPM meta + rubrica no mínimo do nível (+ confirmações da tarefa, ex.: "de memória" na prova)
+    const registrar = (bpm, rubrica, conf) => {
       const falta = [];
       if (!quizOk()) falta.push('acerte as perguntas acima');
-      if (meta && bpm < meta) falta.push(`chegue a ${meta} BPM (você tocou a ${bpm}; suba 5 BPM por dia)`);
-      if (trastejou) falta.push('deixe todas as notas limpas, sem trastejar');
-      if (noUm === false) falta.push('chegue no tempo 1 de cada compasso (conte em voz alta)');
-      if (!falta.length) { PGP.atualizar(k, { estado: 'dominada', bpm: bpm || undefined, comp, tentou: '' }); ev('competencia_dominada', { aula: k, comp, nivel, bpm: bpm || 0 }); }
-      else PGP.atualizar(k, { estado: 'em-pratica', comp, tentou: `<strong>Quase lá.</strong> Para marcar como dominada: ${falta.join('; ')}. Continue praticando e registre de novo.` });
+      if (meta && bpm < meta) falta.push(`chegue a ${meta} BPM (você tocou a ${bpm}; suba 5 BPM depois de 3 passadas sem erro)`);
+      if (rubrica) PGP.rubricaFalta(nivel, rubrica).forEach(c => falta.push(DICA[c]));
+      (conf || []).filter(c => !c.ok).forEach(c => falta.push(c.falta));
+      const dados = { comp, ...(rubrica ? { rubrica } : {}) };
+      if (!falta.length) { PGP.atualizar(k, { ...dados, estado: 'dominada', bpm: bpm || undefined, tentou: '' }); ev('competencia_dominada', { aula: k, comp, nivel, bpm: bpm || 0 }); }
+      else PGP.atualizar(k, { ...dados, estado: 'em-pratica', tentou: `<strong>Quase lá.</strong> Para marcar como dominada: ${falta.join('; ')}. Continue praticando e registre de novo.` });
       mostrar();
     };
     if (form) form.onsubmit = e => {
       e.preventDefault();
-      const f = new FormData(form);
-      registrar(+(f.get('bpm') || 0), f.get('trastejou') === 'sim', f.get('noum') ? f.get('noum') === 'sim' : null);
+      const f = new FormData(form), temRub = !!form.querySelector('.rubrica');
+      const rubrica = temRub ? Object.fromEntries(PGP.criterios(nivel).map(c => [c, +(f.get('rub-' + c) || 0)])) : null;
+      const conf = [...form.querySelectorAll('fieldset[data-confirma]')].map(fs => ({ ok: f.get(fs.dataset.confirma) === 'sim', falta: fs.dataset.falta }));
+      registrar(+(f.get('bpm') || 0), rubrica, conf);
     };
     mostrar();
   }
