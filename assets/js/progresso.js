@@ -111,8 +111,12 @@
     // P2-7 (10/12): mínimo da rubrica por nível (assessment-framework §2). Devolve os critérios abaixo do mínimo.
     rubricaFalta: (nivel, r) => { const m = MINIMO[nivel] || MINIMO.Iniciante; return Object.keys(m).filter(c => !(+((r || {})[c]) >= m[c])); },
     criterios: nivel => Object.keys(MINIMO[nivel] || MINIMO.Iniciante),
+    todasBruto: () => JSON.parse(JSON.stringify(p)),
     exportar: () => btoa(unescape(encodeURIComponent(JSON.stringify(p)))),
-    importar: cod => { const x = normalizar(JSON.parse(decodeURIComponent(escape(atob(cod.trim()))))); if (!x || !obj(x.aulas)) throw new Error('código inválido'); p = x; gravar(); },   // aceita códigos v1 (de antes de 10/12) e v2
+    importar: cod => { const t = String(cod).trim(), bruto = JSON.parse(t.startsWith('{') ? t : decodeURIComponent(escape(atob(t))));
+      if (!obj(bruto) || !obj(bruto.aulas)) throw new Error('não é um progresso');   // P4-1: arquivo sem aulas não apaga o progresso
+      const x = normalizar(bruto);   // P4-1: aceita o código ou o arquivo .json
+      if (!x || !obj(x.aulas)) throw new Error('código inválido'); p = x; gravar(); },   // aceita códigos v1 (de antes de 10/12) e v2
     ev,
     // Fase 3: dias em que o aluno estudou (abriu uma aula) e o nível escolhido no teste
     dia: () => { const d = hoje(); p.dias = (p.dias || []).filter(x => x !== d).concat(d).slice(-120); gravar(); },
@@ -215,6 +219,14 @@
   if (box) {
     const area = box.querySelector('textarea'), msg = box.querySelector('.pl-msg');
     box.querySelector('.pl-exportar').onclick = () => { area.value = PGP.exportar(); area.select(); try { navigator.clipboard.writeText(area.value); msg.textContent = 'Código copiado. Cole no outro aparelho, nesta mesma página.'; } catch (e) { msg.textContent = 'Copie o código acima e cole no outro aparelho.'; } };
+    // P4-1 (11/12): também como arquivo (baixar e abrir), para guardar ou mandar para o celular
+    const bts = box.querySelector('.pl-importar').parentNode;
+    bts.insertAdjacentHTML('beforeend', ' <button type="button" class="btn btn-linha pl-baixar">Baixar arquivo</button> <label class="btn btn-linha pl-abrir">Abrir arquivo<input type="file" accept=".json,application/json,text/plain" hidden></label>');
+    box.querySelector('.pl-baixar').onclick = () => { const b = new Blob([JSON.stringify(PGP.todasBruto(), null, 1)], { type: 'application/json' }), a = document.createElement('a');
+      a.href = URL.createObjectURL(b); a.download = `progresso-ponto-grave-${new Date().toISOString().slice(0, 10)}.json`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      msg.textContent = 'Arquivo baixado. No outro aparelho, abra esta página e toque em "Abrir arquivo".'; PGP.ev('progresso_arquivo', { acao: 'baixar' }); };
+    box.querySelector('.pl-abrir input').onchange = e => { const f = e.target.files[0]; if (!f) return; f.text().then(t => { PGP.importar(t); msg.textContent = 'Progresso importado do arquivo. Recarregando…'; PGP.ev('progresso_arquivo', { acao: 'abrir' }); setTimeout(() => location.reload(), 600); })
+      .catch(() => { msg.textContent = 'Esse arquivo não é um progresso da Ponto Grave.'; }); };
     box.querySelector('.pl-importar').onclick = () => { try { PGP.importar(area.value); msg.textContent = 'Progresso importado. Recarregando…'; setTimeout(() => location.reload(), 600); } catch (e) { msg.textContent = 'Esse código não funcionou. Confira se copiou inteiro.'; } };
   }
 })();
