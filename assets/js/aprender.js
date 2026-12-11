@@ -4,6 +4,11 @@ window.PGFraco = todas => { const av = Object.values(todas).filter(a => a.rubric
   if (av.length < 2) return null; const C = ['precisao', 'pulsacao', 'ruido', 'dinamica', 'expressao'];
   const st = C.map(c => { const v = av.map(a => a.rubrica[c]).filter(x => x >= 1); return { c, n: av.length, media: v.length ? v.reduce((a, b) => a + b) / v.length : 9, baixas: v.filter(x => x <= 2).length }; }).filter(x => x.media < 9);
   const f = st.sort((x, y) => x.media - y.media || y.baixas - x.baixas)[0]; return f && (f.media < 3 || f.baixas >= 2) ? f : null; };
+// P3-5: trilhas escolhidas. aberta = algum módulo de "abre" com todas as aulas feitas (dominada ou concluída); proxima alterna:
+// se a última aula dominada foi da trilha principal, a próxima é da especialização aberta (a 1ª ainda não dominada); senão, a principal.
+window.PGTrilha = {
+  aberta: (t, modFeito) => !t.abre || t.abre.some(m => modFeito(m)),
+  proxima: (ultimaFoiEsp, essencial, daTrilha) => (!ultimaFoiEsp && daTrilha) ? daTrilha : (essencial || daTrilha || null) };
 (() => {
   if (!window.PGP) return;
   const niveis = [...document.querySelectorAll('.apr-nivel')];
@@ -37,12 +42,26 @@ window.PGFraco = todas => { const av = Object.values(todas).filter(a => a.rubric
     onde.querySelector('.apr-nv-dica').innerHTML = nomeNv ? `Pelo seu teste de nível. <a href="/aprender/teste/">Refazer o teste</a>` : `Pelas aulas que você já fez. <a href="/aprender/teste/">Fazer o teste de nível</a>`;
     atual.sec.classList.add('atual');
   }
+  // P3-5: especializações escolhidas, ponto de abertura e alternância
+  const atb = document.querySelector('.apr-trilhas'), ESC = atb ? JSON.parse(atb.dataset.cfg) : [], escolhidas = PGP.trilhas();
+  const feito = k => ['dominada', 'concluida'].includes(PGP.estado(k));
+  const modFeito = cod => { const m = document.querySelector(`.apr-mod[data-mod="${cod}"]`); if (!m) return false; const ls = [...m.querySelectorAll('li[data-chave]')].filter(li => !li.classList.contains('teste')); return ls.length > 0 && ls.every(li => feito(li.dataset.chave)); };
+  let daTrilha = null;
+  ESC.forEach(t => { const ab = PGTrilha.aberta(t, modFeito), quer = escolhidas.includes(t.id);
+    document.querySelectorAll(`.apr-mod-esp[data-trilha="${t.id}"]`).forEach(m => { m.classList.toggle('escolhida', quer); m.classList.toggle('fechada', !ab);
+      const pa = m.querySelector('.esp-abre'); pa.hidden = ab; pa.textContent = ab ? '' : `Abre depois do módulo ${t.abre.join(' ou ')}.`;
+      if (quer && ab && !daTrilha) daTrilha = [...m.querySelectorAll('li[data-chave]')].find(li => PGP.estado(li.dataset.chave) !== 'dominada') || null; }); });
+  if (atb) atb.querySelectorAll('input').forEach(cb => { cb.checked = escolhidas.includes(cb.value);
+    cb.onchange = () => { PGP.trilhas([...atb.querySelectorAll('input:checked')].map(x => x.value)); PGP.ev('trilha_escolhida', { trilha: cb.value, marcou: cb.checked ? 1 : 0 }); location.reload(); }; });
+  const ultDom = Object.entries(PGP.todas()).filter(([, v]) => v.estado === 'dominada').sort((x, y) => (y[1].data || '').localeCompare(x[1].data || ''))[0];
+  const ultEsp = !!(ultDom && [...document.querySelectorAll(`li[data-chave="${CSS.escape(ultDom[0])}"]`)].some(li => li.closest('.apr-esp')));
   const rv = revise.map(k => document.querySelector(`li[data-chave="${CSS.escape(k)}"]`)).find(Boolean);
   if (rv) rv.classList.add('agora');
-  const p = rv || (atual && atual.prox);
+  const p = rv || PGTrilha.proxima(ultEsp, atual && atual.prox, daTrilha);
+  if (p && p === daTrilha) p.classList.add('agora');
   if (p) { const a = p.querySelector('a');
     document.querySelector('.apr-prox strong').innerHTML = `<a href="${a.getAttribute('href')}">${a.textContent}</a>`;
-    document.querySelector('.apr-prox p').textContent = `${rv ? 'Revise antes · ' : ''}Nível ${p.closest('.apr-nivel').dataset.nivel} · ${p.closest('.apr-mod').querySelector('h3').textContent.trim()}`;
+    document.querySelector('.apr-prox p').textContent = `${rv ? 'Revise antes · ' : p === daTrilha ? 'Especialização · ' : ''}Nível ${p.closest('.apr-nivel').dataset.nivel} · ${p.closest('.apr-mod').querySelector('h3').textContent.trim()}`;
     document.querySelector('.tr-aula').innerHTML = `<a href="${a.getAttribute('href')}">${a.textContent}</a>`;
   } else if (atual) {
     document.querySelector('.apr-prox strong').textContent = 'Você fez todas as aulas prontas!';

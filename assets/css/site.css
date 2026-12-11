@@ -1155,3 +1155,9 @@ details.resposta > summary { cursor: pointer; font-weight: 700; }
 /* P3-4 (11/12): ponto fraco no painel */
 .apr-fraco { margin: 14px 0 0; padding: 14px 16px; border-radius: 10px; border-left: 4px solid #B5462F; background: rgba(181,70,47,.06); }
 .apr-fraco strong { display: block; margin: 2px 0 4px; } .apr-fraco p { margin: 4px 0; }
+
+/* P3-5 (11/12): especializações escolhíveis */
+.apr-trilhas { margin: 14px 0 0; padding: 14px 16px; border-radius: 10px; border: 1.5px solid rgba(0,0,0,.12); }
+.apr-trilhas .at-ops { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 8px 0 4px; } .apr-trilhas label { cursor: pointer; } .apr-trilhas small { opacity: .65; }
+.apr-trilhas .at-txt { margin: 4px 0 0; font-size: 14px; opacity: .8; }
+.apr-mod-esp.escolhida { outline: 2px solid var(--ouro, #E2B45E); outline-offset: 4px; border-radius: 6px; } .apr-mod-esp.fechada ol { opacity: .55; } .esp-abre { font-size: 13px; margin: 0 0 6px; opacity: .8; }
