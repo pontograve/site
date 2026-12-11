@@ -1177,3 +1177,9 @@ details.resposta > summary { cursor: pointer; font-weight: 700; }
 .gravar { margin: 10px 0 22px; padding: 12px 14px; border-radius: 10px; border: 1px dashed rgba(0,0,0,.2); }
 .gravar .gr-bts { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .gr-tempo { font-variant-numeric: tabular-nums; margin-left: 6px; } .gr-audio { width: 100%; margin: 8px 0; }
 .gr-dica { font-size: 13px; opacity: .75; margin: 6px 0 0; } .gr-msg:empty { display: none; } .gr-msg { margin: 6px 0 0; font-size: 15px; }
+
+/* P4-5 (11/12): tempo do Treino do dia */
+.tr-tempo { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0 10px; font-size: 15px; }
+.tr-tempo span { margin-right: 4px; }
+.tr-tempo button { border: 1px solid currentColor; background: none; color: inherit; border-radius: 999px; padding: 4px 12px; font: inherit; cursor: pointer; opacity: .7; }
+.tr-tempo button.sel { opacity: 1; background: var(--ouro, #c9a227); border-color: var(--ouro, #c9a227); color: #111; font-weight: 700; }

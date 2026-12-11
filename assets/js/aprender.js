@@ -94,5 +94,21 @@ window.PGTrilha = {
   tr.querySelector('.tr-rev').innerHTML = revs.length ? `${revs.length === 1 ? 'revise' : 'revise estas aulas'}: ${revs.map(k => { const a = titulo(k); return `<a href="${a.getAttribute('href')}#revisao">${a.textContent}</a>`; }).join(' · ')}. Na aula, a caixa "Revisão de hoje" diz o que tocar.`
     : 'nenhuma revisão vencida hoje. Toque de novo o exercício da última aula que você dominou, 5 BPM mais rápido.';
   const pratica = Object.entries(todas).filter(([k, v]) => v.estado === 'em-pratica' && titulo(k) && !/^(teste-|prova-)/.test(k)).sort((x, y) => (y[1].data || '').localeCompare(x[1].data || ''))[0];
+  // P4-5 (11/12): escolher 15/30/45/60 min; a escolha fica no navegador (pg-rotina) e muda os blocos e os tempos
+  const ROT = JSON.parse(tr.dataset.rotinas || '{}'), MUS = {
+    30: ['Música inteira', 'toque uma música do começo ao fim sem parar: o Primeiro Groove ou uma da sua banda.'],
+    45: ['Repertório', 'toque a forma inteira de uma música de memória e grave 1 tomada (botão "Gravar você tocando", embaixo do player).'],
+    60: ['Repertório e criação', 'grave uma música inteira e ouça dando a nota de 1 a 4 da rubrica; depois monte uma linha nova em <a href="/blog/criar-sua-linha-de-baixo/">Criar sua linha</a>.'] };
+  const rotina = m => { if (!ROT[m]) m = '15'; try { localStorage.setItem('pg-rotina', m); } catch (e) {}
+    tr.querySelector('.tr-total').textContent = m;
+    tr.querySelectorAll('.tr-tempo button').forEach(b => { const on = b.dataset.min === m; b.classList.toggle('sel', on); b.setAttribute('aria-pressed', on); });
+    const usa = Object.fromEntries(ROT[m]), ol = tr.querySelector('ol');
+    ROT[m].forEach(([k]) => ol.appendChild(ol.querySelector(`[data-bloco="${k}"]`)));
+    ol.querySelectorAll('li[data-bloco]').forEach(li => { const k = li.dataset.bloco; li.hidden = !usa[k]; if (usa[k]) li.querySelector('i').textContent = usa[k]; });
+    tr.querySelector('.tr-esp').hidden = m !== '60';
+    if (MUS[m]) { tr.querySelector('.tr-mus-tit').textContent = MUS[m][0]; tr.querySelector('.tr-mus').innerHTML = MUS[m][1]; } };
+  tr.querySelectorAll('.tr-tempo button').forEach(b => b.onclick = () => { rotina(b.dataset.min); if (window.gtag) gtag('event', 'treino_rotina', { minutos: +b.dataset.min }); });
+  let salva = null; try { salva = localStorage.getItem('pg-rotina'); } catch (e) {}
+  rotina(salva || '15');
   if (pratica) { const a = titulo(pratica[0]); tr.querySelector('.tr-aula').innerHTML = `continue <a href="${a.getAttribute('href')}">${a.textContent}</a> (em prática) até registrar como dominada.`; }
 })();
