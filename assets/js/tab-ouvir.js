@@ -80,7 +80,7 @@
       if (cols.length < notas.length) {
         const ordem = notas.slice().sort((a, b) => b.linha - a.linha || a.col - b.col);
         ordem.forEach((n, i) => n.tempo = i / 2);
-        return { notas, total: Math.ceil(ordem.length / 2), linhas: cordas.map(([, i]) => i) };
+        return { notas, total: Math.ceil(ordem.length / 2), cifras: [], pausas: [], contagem: [], linhas: cordas.map(([, i]) => i) };   // 11/12: sem cifras o modo palco quebrava (lição 2 não tocava)
       }
       tempos = col => cols.indexOf(col) / 2; total = cols.length / 2;
     }
@@ -177,8 +177,10 @@
         else { dados.notas.forEach((n, i) => { if (n.col === col) { papel.querySelector(`[data-i="${i}"]`).classList.add('on'); cursor.style.left = xT(n.tempo) + '%'; cursor.style.opacity = 1; } }); } }
       pre.querySelectorAll('.on').forEach(x => x.classList.remove('on')); if (col == null) return; pre.querySelectorAll(`[data-c="${col}"]`).forEach(x => { if (/[\dxgTP]/.test(x.textContent)) x.classList.add('on'); }); };
     const parar = () => { timers.forEach(clearTimeout); timers = []; cortar(); acende(null); st.textContent = ''; if (palco) btn.classList.remove('on'); else btn.textContent = '▶ Ouvir'; if (ativo === parar) ativo = null; };
-    const tocar = contar => {
-      const b = 60 / (lento ? Math.round(bpm * .7) : bpm), t0 = ctx.currentTime + .15; let ini = t0;
+    // 11/12: o Repetir agenda a próxima volta pelo relógio do áudio, emendada no fim da anterior (antes recomeçava
+    // por setTimeout no fim + 0,15 s e a volta engasgava); a próxima é agendada um pouco antes do fim desta
+    const tocar = (contar, inicio) => {
+      const b = 60 / (lento ? Math.round(bpm * .7) : bpm), t0 = inicio != null && inicio > ctx.currentTime + .02 ? inicio : ctx.currentTime + .15; let ini = t0;
       if (contar) { for (let k = 0; k < 4; k++) { clique(t0 + k * b, !k); timers.push(setTimeout(() => st.textContent = 'Contagem: ' + (k + 1), k * b * 1000)); } ini += 4 * b; }
       if (met) for (let k = 0; k < dados.total; k++) clique(ini + k * b, k % 4 === 0);
       if (bat) for (let k = 0; k < dados.total; k++) bateria(ini + k * b, k, b, cx.dataset.compasso === '12/8');
@@ -187,7 +189,8 @@
       ord.forEach((n, i) => { const prox = ord.find(o => o.tempo > n.tempo), pz = (dados.pausas || []).filter(p => p > n.tempo); const dur = (Math.min(prox ? prox.tempo : dados.total, ...pz) - n.tempo) * b;
         tocarNota(ini + n.tempo * b, som, n, dur, +pre.dataset.vol || 1);
         timers.push(setTimeout(() => { st.textContent = ''; acende(n.col); }, (ini - ctx.currentTime + n.tempo * b) * 1000)); });
-      timers.push(setTimeout(() => loop ? tocar(false) : parar(), (ini - ctx.currentTime + dados.total * b) * 1000));
+      const fimT = ini + dados.total * b, antes = Math.min(.4, dados.total * b / 2);
+      timers.push(setTimeout(() => { if (ativo !== parar) return; if (loop) tocar(false, fimT); else timers.push(setTimeout(parar, Math.max(0, fimT - ctx.currentTime) * 1000)); }, Math.max(0, fimT - antes - ctx.currentTime) * 1000));
     };
     btn.onclick = async () => {
       if (palco ? btn.classList.contains('on') : btn.textContent.includes('Parar')) return parar();
