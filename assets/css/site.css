@@ -1161,3 +1161,7 @@ details.resposta > summary { cursor: pointer; font-weight: 700; }
 .apr-trilhas .at-ops { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 8px 0 4px; } .apr-trilhas label { cursor: pointer; } .apr-trilhas small { opacity: .65; }
 .apr-trilhas .at-txt { margin: 4px 0 0; font-size: 14px; opacity: .8; }
 .apr-mod-esp.escolhida { outline: 2px solid var(--ouro, #E2B45E); outline-offset: 4px; border-radius: 6px; } .apr-mod-esp.fechada ol { opacity: .55; } .esp-abre { font-size: 13px; margin: 0 0 6px; opacity: .8; }
+
+/* P3-6 (11/12): espiral "você já viu isto em…" */
+.espiral { margin: 12px 0; padding: 10px 14px; border-radius: 8px; background: rgba(226,180,94,.13); font-size: 15px; max-width: 640px; }
+.espiral b { margin-right: 4px; }
