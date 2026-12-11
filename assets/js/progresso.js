@@ -150,16 +150,18 @@
     const quizOk = () => { if (minimo) { const pl = placar(); return pl.respondidas === perguntas.length && pl.acertos >= precisa; } const q = PGP.aula(k).quiz || []; return perguntas.every((_, i) => q[i]); };
     perguntas.forEach((q, i) => {
       const certa = +q.dataset.certa, expl = q.querySelector('.quiz-expl');
+      // P4-4 (11/12): cada alternativa errada traz o porquê (campo erradas no .md → data-por no botão)
+      const porQue = j => { const b = q.querySelectorAll('.quiz-ops button')[j]; return b && b.dataset.por ? b.dataset.por + ' ' : ''; };
       const marcar = (j, salvar) => {
         q.querySelectorAll('button').forEach((b, bi) => { b.classList.toggle('certa', bi === certa && j === certa); b.classList.toggle('errada', bi === j && j !== certa); });
-        expl.hidden = false; expl.innerHTML = j === certa ? '<strong>Certo!</strong> ' + expl.dataset.texto : '<strong>Ainda não.</strong> Releia o trecho da aula sobre isso e tente de novo.';
+        expl.hidden = false; expl.innerHTML = j === certa ? '<strong>Certo!</strong> ' + expl.dataset.texto : '<strong>Ainda não.</strong> ' + (porQue(j) ? porQue(j) + 'Tente outra.' : 'Releia o trecho da aula sobre isso e tente de novo.');
         expl.setAttribute('role', 'status');   // 09/12: anuncia o resultado ao leitor de tela
         if (salvar) { const a = PGP.aula(k), qq = (a.quiz || []).slice(); if (j === certa) qq[i] = 1; const er = Object.assign({}, a.erros || {}); if (j !== certa) er[i] = (er[i] || 0) + 1; PGP.atualizar(k, { quiz: qq, erros: er, comp }); ev('exercicio_resposta', { aula: k, pergunta: i + 1, acerto: j === certa ? 1 : 0 }); mostrar(); }
       };
       if (minimo) {
         const fixar = j => { q.querySelectorAll('button').forEach((b, bi) => { b.disabled = true; b.classList.toggle('certa', bi === certa); b.classList.toggle('errada', bi === j && j !== certa); });
           expl.hidden = false; expl.setAttribute('role', 'status');
-          expl.innerHTML = j === certa ? '<strong>Certo!</strong> ' + expl.dataset.texto : `<strong>Errou.</strong> ${expl.dataset.texto}${q.dataset.url ? ` Reveja <a href="${q.dataset.url}">${q.dataset.tit}</a>.` : ''}`; };
+          expl.innerHTML = j === certa ? '<strong>Certo!</strong> ' + expl.dataset.texto : `<strong>Errou.</strong> ${porQue(j)}${expl.dataset.texto}${q.dataset.url ? ` Reveja <a href="${q.dataset.url}">${q.dataset.tit}</a>.` : ''}`; };
         q.querySelectorAll('button').forEach((b, bi) => b.onclick = () => { const r = (PGP.aula(k).resp || []).slice(); if (r[i] != null) return; r[i] = bi; PGP.atualizar(k, { resp: r, comp }); ev('exercicio_resposta', { aula: k, pergunta: i + 1, acerto: bi === certa ? 1 : 0 }); fixar(bi); mostrar(); });
         const r0 = (PGP.aula(k).resp || [])[i]; if (r0 != null) fixar(r0);
         return;
