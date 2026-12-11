@@ -89,7 +89,11 @@
     ev('aula_aberta', { aula: k, comp, nivel }); PGP.dia();
     if (!PGP.estado(k)) PGP.atualizar(k, { estado: 'em-pratica', comp });
     const perguntas = [...document.querySelectorAll('.quiz-q')];
-    const quizOk = () => { const q = PGP.aula(k).quiz || []; return perguntas.every((_, i) => q[i]); };
+    // P2-8 (11/12): teste de módulo (data-minimo): vale a 1ª resposta de cada pergunta (resp = índice escolhido) e passa com 80%
+    const minimo = +aula.dataset.minimo || 0, idTeste = aula.dataset.teste || '', reforco = JSON.parse(aula.dataset.reforco || '{}');
+    const precisa = Math.ceil(minimo * perguntas.length - 1e-9);
+    const placar = () => { const r = PGP.aula(k).resp || []; return { respondidas: perguntas.filter((_, i) => r[i] != null).length, acertos: perguntas.filter((q, i) => r[i] === +q.dataset.certa).length }; };
+    const quizOk = () => { if (minimo) { const pl = placar(); return pl.respondidas === perguntas.length && pl.acertos >= precisa; } const q = PGP.aula(k).quiz || []; return perguntas.every((_, i) => q[i]); };
     perguntas.forEach((q, i) => {
       const certa = +q.dataset.certa, expl = q.querySelector('.quiz-expl');
       const marcar = (j, salvar) => {
@@ -98,6 +102,14 @@
         expl.setAttribute('role', 'status');   // 09/12: anuncia o resultado ao leitor de tela
         if (salvar) { const a = PGP.aula(k), qq = (a.quiz || []).slice(); if (j === certa) qq[i] = 1; const er = Object.assign({}, a.erros || {}); if (j !== certa) er[i] = (er[i] || 0) + 1; PGP.atualizar(k, { quiz: qq, erros: er, comp }); ev('exercicio_resposta', { aula: k, pergunta: i + 1, acerto: j === certa ? 1 : 0 }); mostrar(); }
       };
+      if (minimo) {
+        const fixar = j => { q.querySelectorAll('button').forEach((b, bi) => { b.disabled = true; b.classList.toggle('certa', bi === certa); b.classList.toggle('errada', bi === j && j !== certa); });
+          expl.hidden = false; expl.setAttribute('role', 'status');
+          expl.innerHTML = j === certa ? '<strong>Certo!</strong> ' + expl.dataset.texto : `<strong>Errou.</strong> ${expl.dataset.texto}${q.dataset.url ? ` Reveja <a href="${q.dataset.url}">${q.dataset.tit}</a>.` : ''}`; };
+        q.querySelectorAll('button').forEach((b, bi) => b.onclick = () => { const r = (PGP.aula(k).resp || []).slice(); if (r[i] != null) return; r[i] = bi; PGP.atualizar(k, { resp: r, comp }); ev('exercicio_resposta', { aula: k, pergunta: i + 1, acerto: bi === certa ? 1 : 0 }); fixar(bi); mostrar(); });
+        const r0 = (PGP.aula(k).resp || [])[i]; if (r0 != null) fixar(r0);
+        return;
+      }
       q.querySelectorAll('button').forEach((b, bi) => b.onclick = () => marcar(bi, true));
       if ((PGP.aula(k).quiz || [])[i]) marcar(certa, false);
     });
@@ -110,16 +122,28 @@
       if (dom) caixa.innerHTML = `<strong>✓ ${aula.dataset.rotulo || 'Lição dominada'}${a.bpm ? ` a ${a.bpm} BPM` : ''}.</strong> Quando quiser, siga para a próxima. <button type="button" class="aval-refazer">Refazer</button>`;
       else if (a.tentou) caixa.innerHTML = a.tentou;
       document.dispatchEvent(new CustomEvent('pg-progresso'));
-      const r = caixa.querySelector('.aval-refazer'); if (r) r.onclick = () => { PGP.atualizar(k, { estado: 'em-pratica', tentou: '' }); mostrar(); };
+      const r = caixa.querySelector('.aval-refazer'); if (r) r.onclick = () => { if (minimo) { PGP.atualizar(k, { estado: 'em-pratica', tentou: '', resp: [] }); location.reload(); return; } PGP.atualizar(k, { estado: 'em-pratica', tentou: '' }); mostrar(); };
     };
     // P2-7 (10/12): "dominada" = quiz + BPM meta + rubrica no mínimo do nível (+ confirmações da tarefa, ex.: "de memória" na prova)
     const registrar = (bpm, rubrica, conf) => {
       const falta = [];
-      if (!quizOk()) falta.push('acerte as perguntas acima');
+      if (minimo) { const pl = placar(); if (pl.respondidas < perguntas.length) falta.push(`responda as ${perguntas.length} perguntas`); else if (pl.acertos < precisa) falta.push(`você acertou ${pl.acertos} de ${perguntas.length} perguntas de primeira (o mínimo é ${precisa})`); }
+      else if (!quizOk()) falta.push('acerte as perguntas acima');
       if (meta && bpm < meta) falta.push(`chegue a ${meta} BPM (você tocou a ${bpm}; suba 5 BPM depois de 3 passadas sem erro)`);
       if (rubrica) PGP.rubricaFalta(nivel, rubrica).forEach(c => falta.push(DICA[c]));
       (conf || []).filter(c => !c.ok).forEach(c => falta.push(c.falta));
       const dados = { comp, ...(rubrica ? { rubrica } : {}) };
+      if (minimo) {   // P2-8: resultado gravado em testes; não passou → 1 ou 2 aulas para rever (perguntas erradas e critério fraco da rubrica)
+        const pl = placar(), r = PGP.aula(k).resp || [], rever = [];
+        perguntas.forEach((q, i) => { if (r[i] != null && r[i] !== +q.dataset.certa && q.dataset.url) rever.push({ url: q.dataset.url, tit: q.dataset.tit }); });
+        if (rubrica) PGP.rubricaFalta(nivel, rubrica).forEach(c => { if (reforco[c]) rever.unshift(reforco[c]); });
+        const dois = rever.filter((x, i) => rever.findIndex(y => y.url === x.url) === i).slice(0, 2);
+        PGP.teste(idTeste, { estado: falta.length ? 'nao-aprovado' : 'aprovado', acertos: pl.acertos, total: perguntas.length, bpm: bpm || 0, ...(rubrica ? { rubrica } : {}) });
+        ev('teste_modulo', { teste: idTeste, aprovado: falta.length ? 0 : 1, acertos: pl.acertos });
+        if (!falta.length) PGP.atualizar(k, { ...dados, estado: 'dominada', bpm: bpm || undefined, tentou: '', via: 'teste' });
+        else PGP.atualizar(k, { ...dados, estado: 'em-pratica', tentou: `<strong>Ainda não passou.</strong> Falta: ${falta.join('; ')}.${dois.length ? ` Antes de refazer, reveja ${dois.map(x => `<a href="${x.url}">${x.tit}</a>`).join(' e ')}.` : ''} <button type="button" class="aval-refazer">Refazer o teste</button>` });
+        return mostrar();
+      }
       if (!falta.length) { PGP.atualizar(k, { ...dados, estado: 'dominada', bpm: bpm || undefined, tentou: '' }); ev('competencia_dominada', { aula: k, comp, nivel, bpm: bpm || 0 }); }
       else PGP.atualizar(k, { ...dados, estado: 'em-pratica', tentou: `<strong>Quase lá.</strong> Para marcar como dominada: ${falta.join('; ')}. Continue praticando e registre de novo.` });
       mostrar();
