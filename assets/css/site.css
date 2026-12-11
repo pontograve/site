@@ -1165,3 +1165,10 @@ details.resposta > summary { cursor: pointer; font-weight: 700; }
 /* P3-6 (11/12): espiral "você já viu isto em…" */
 .espiral { margin: 12px 0; padding: 10px 14px; border-radius: 8px; background: rgba(226,180,94,.13); font-size: 15px; max-width: 640px; }
 .espiral b { margin-right: 4px; }
+
+/* P3-7 (11/12): "Toque esta nota" com o microfone */
+.nota-alvo { margin: 18px 0; padding: 16px; border-radius: 12px; border: 1.5px solid var(--ouro, #E2B45E); max-width: 560px; }
+.nota-alvo .na-tit { margin: 0 0 8px; font-weight: 700; }
+.na-alvo { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; } .na-rot { font-size: 13px; text-transform: uppercase; opacity: .7; } .na-nome { font-size: 40px; line-height: 1; } .na-onde { font-size: 16px; }
+.na-pontos { display: flex; gap: 6px; margin: 10px 0; } .na-pontos i { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid currentColor; opacity: .5; } .na-pontos i.agora { opacity: 1; border-color: var(--ouro, #E2B45E); } .na-pontos i.ok { opacity: 1; background: #2F7D4F; border-color: #2F7D4F; }
+.na-ouvida b.certa { color: #2F7D4F; } .na-ouvida b.errada { color: #B5462F; } .na-dica { font-size: 13px; opacity: .75; margin: 6px 0 0; } .na-msg:empty { display: none; }
