@@ -1080,6 +1080,10 @@ body.blog-claro .nav { background: rgba(14, 12, 10, .94); border-bottom-color: r
 .ouvido .ov-bts{display:flex;flex-wrap:wrap;gap:.5rem}
 .ouvido .ov-bts button[disabled]{opacity:.45;cursor:default}
 .ouvido .ov-placar{margin:.8rem 0 0;font-size:.95rem}
+/* P2-3 (11/12): ditado de 4 notas */
+.ouvido .ov-slots{display:flex;gap:.5rem;margin:0 0 .8rem}
+.ouvido .ov-slot{display:grid;place-items:center;width:2.8rem;height:2.8rem;border:1.5px solid rgba(201,162,74,.7);border-radius:10px;font-weight:700;font-size:1.15rem}
+.ouvido .ov-slot.fixo{background:rgba(201,162,74,.25)}
 .criar .cr-grade{display:grid;grid-template-columns:repeat(4,1fr);gap:.7rem}
 .criar .cr-comp{display:flex;flex-direction:column;gap:.35rem;font-size:.9rem}
 .criar .cr-comp strong{font-size:1.1rem}
