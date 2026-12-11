@@ -1145,3 +1145,9 @@ details.resposta > summary { cursor: pointer; font-weight: 700; }
 .aval-revisao { padding: 14px 16px; margin: 0 0 18px; border-radius: 10px; border: 1.5px dashed var(--ouro, #E2B45E); max-width: 560px; }
 .aval-revisao ol { margin: 8px 0 10px 1.2em; padding: 0; } .aval-revisao li { margin: 4px 0; }
 .aval-revisao .rev-bts { display: flex; gap: 8px; flex-wrap: wrap; } .aval-revisao .rev-msg:empty { display: none; }
+
+/* P3-2 (11/12): teste de nível por assunto e marcas na trilha */
+.tn-tag { display: block; font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; opacity: .65; margin-bottom: 2px; }
+.tn-toco { margin-top: 6px; padding: 8px 10px; border-radius: 8px; background: rgba(226,180,94,.12); font-size: 15px !important; }
+.tn-tab { width: 100%; border-collapse: collapse; margin: 10px 0 14px; font-size: 15px; } .tn-tab th, .tn-tab td { text-align: left; padding: 6px 8px; border-bottom: 1px solid rgba(0,0,0,.1); } .tn-rev { color: #B5462F; }
+.apr-mod li.diag > a::before { content: "✓ "; opacity: .45; } .apr-mod li.revise > a::after { content: " · revise antes"; font-size: 12px; color: #B5462F; font-weight: 600; }

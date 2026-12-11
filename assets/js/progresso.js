@@ -75,9 +75,17 @@
     aula: k => p.aulas[k] || {},
     estado: k => (p.aulas[k] || {}).estado || '',
     atualizar: (k, dados) => { const antes = (p.aulas[k] || {}).estado; p.aulas[k] = Object.assign(p.aulas[k] || {}, limpar(dados), { data: hoje() });
-      const a = p.aulas[k]; if (['dominada', 'concluida'].includes(a.estado) && !['dominada', 'concluida'].includes(antes) && !ehTeste(k, a)) Object.assign(a, { rev_n: 0, rev_falhas: 0, proxima_revisao: mais(hoje(), PASSOS[0]) });
+      const a = p.aulas[k]; if (['dominada', 'concluida'].includes(a.estado) && !['dominada', 'concluida'].includes(antes) && !ehTeste(k, a) && a.via !== 'diagnostico') Object.assign(a, { rev_n: 0, rev_falhas: 0, proxima_revisao: mais(hoje(), PASSOS[0]) });
       gravar(); return p.aulas[k]; },
     // P3-1: revisões vencidas (as mais atrasadas primeiro), no máximo 3 por dia; revisar(k, ok) registra o resultado
+    // P3-2 (11/12): resultado do teste de nível por assunto. Aulas puladas → 'concluida' com via 'diagnostico' (só as que o aluno nunca abriu;
+    // nada é rebaixado) e revisão a partir do dia 7, espalhada em até 3 por dia; 'revise antes' fica guardado em p.diagnostico.revise.
+    diagnosticar: r => { const porDia = {}; Object.values(p.aulas).forEach(a => { if (a.proxima_revisao) porDia[a.proxima_revisao] = (porDia[a.proxima_revisao] || 0) + 1; });
+      const livre = d => { while ((porDia[d] || 0) >= MAX_DIA) d = mais(d, 1); porDia[d] = (porDia[d] || 0) + 1; return d; };
+      (r.pular || []).forEach(k => { if (p.aulas[k] && p.aulas[k].estado) return; p.aulas[k] = { estado: 'concluida', via: 'diagnostico', data: hoje(), rev_n: 2, rev_falhas: 0, proxima_revisao: livre(mais(hoje(), 7)) }; });
+      p.diagnostico = { data: hoje(), dom: Object.assign({}, r.dom || {}), entrada: r.entrada || 0, revise: (r.revise || []).filter(k => (p.aulas[k] || {}).estado !== 'dominada') };
+      ev('diagnostico', { entrada: r.entrada || 0, pulou: (r.pular || []).length, revise: (r.revise || []).length }); gravar(); },
+    diagnostico: () => JSON.parse(JSON.stringify(p.diagnostico || {})),
     revisoesHoje: () => Object.entries(p.aulas).filter(([k, a]) => a.proxima_revisao && a.proxima_revisao <= hoje() && !ehTeste(k, a) && (a.revisoes || []).slice(-1)[0] !== hoje())
       .sort((x, y) => x[1].proxima_revisao.localeCompare(y[1].proxima_revisao)).slice(0, Math.max(0, MAX_DIA - Object.values(p.aulas).filter(a => (a.revisoes || []).includes(hoje())).length)).map(([k]) => k),
     revisar: (k, ok) => { const a = p.aulas[k]; if (!a) return; a.revisoes = (a.revisoes || []).filter(d => d !== hoje()).concat(hoje());

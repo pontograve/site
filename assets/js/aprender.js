@@ -18,6 +18,10 @@
     if (prox) prox.classList.add('agora');
     return { sec, nome: sec.dataset.nivel, feitas, total: itens.length, prox };
   });
+  // P3-2 (11/12): "revise antes" (assunto abaixo do nível de entrada) e "concluída por diagnóstico" (check claro)
+  const diag = PGP.diagnostico(), revise = (diag.revise || []).filter(k => PGP.estado(k) !== 'dominada');
+  document.querySelectorAll('li[data-chave]').forEach(li => { const a = PGP.aula(li.dataset.chave);
+    li.classList.toggle('diag', a.estado === 'concluida' && a.via === 'diagnostico'); li.classList.toggle('revise', revise.includes(li.dataset.chave)); });
   // nível atual: o do teste; senão o primeiro nível com alguma aula por fazer depois do último em que o aluno começou
   let atual = info.find(x => x.nome === nomeNv);
   if (!atual) { const comecou = [...info].reverse().find(x => x.feitas); atual = comecou && comecou.prox ? comecou : info.find(x => x.prox) || info[0]; }
@@ -28,10 +32,12 @@
     onde.querySelector('.apr-nv-dica').innerHTML = nomeNv ? `Pelo seu teste de nível. <a href="/aprender/teste/">Refazer o teste</a>` : `Pelas aulas que você já fez. <a href="/aprender/teste/">Fazer o teste de nível</a>`;
     atual.sec.classList.add('atual');
   }
-  const p = atual && atual.prox;
+  const rv = revise.map(k => document.querySelector(`li[data-chave="${CSS.escape(k)}"]`)).find(Boolean);
+  if (rv) rv.classList.add('agora');
+  const p = rv || (atual && atual.prox);
   if (p) { const a = p.querySelector('a');
     document.querySelector('.apr-prox strong').innerHTML = `<a href="${a.getAttribute('href')}">${a.textContent}</a>`;
-    document.querySelector('.apr-prox p').textContent = `Nível ${atual.nome} · ${p.closest('.apr-mod').querySelector('h3').textContent.trim()}`;
+    document.querySelector('.apr-prox p').textContent = `${rv ? 'Revise antes · ' : ''}Nível ${p.closest('.apr-nivel').dataset.nivel} · ${p.closest('.apr-mod').querySelector('h3').textContent.trim()}`;
     document.querySelector('.tr-aula').innerHTML = `<a href="${a.getAttribute('href')}">${a.textContent}</a>`;
   } else if (atual) {
     document.querySelector('.apr-prox strong').textContent = 'Você fez todas as aulas prontas!';
