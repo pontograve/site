@@ -4,6 +4,19 @@
   if (window.__pgTabOuvir) return; window.__pgTabOuvir = true;   // 03/12: a página pode incluir o script mais de uma vez
   const caixas = document.querySelectorAll('.tab-ouvir');
   if (!caixas.length) return;
+  // P4-3 (11/12): tela acesa enquanto toca (Wake Lock, onde existir) e barra de espaço = tocar/pausar o último player usado (ou o 1º visível)
+  let trava = null, ultimoBtn = null, tocando = 0;
+  const acesa = async liga => { tocando = Math.max(0, tocando + (liga ? 1 : -1));
+    try { if (tocando && !trava && navigator.wakeLock) { trava = await navigator.wakeLock.request('screen'); trava.addEventListener('release', () => { trava = null; }); }
+      else if (!tocando && trava) { await trava.release(); trava = null; } } catch (e) {} };
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && tocando && !trava) { tocando--; acesa(true); } });
+  document.addEventListener('keydown', e => {
+    if (e.code !== 'Space' && e.key !== ' ') return;
+    if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT|BUTTON|A|SUMMARY|AUDIO|VIDEO)$/.test((e.target || {}).tagName || '') || (e.target && e.target.isContentEditable)) return;
+    const bts = [...document.querySelectorAll('.tab-ouvir .tb-play')]; if (!bts.length) return;
+    const vis = b => { const r = b.closest('.tab-ouvir').getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; };
+    const b = ultimoBtn || bts.find(vis) || (bts.length === 1 && bts[0]); if (!b) return;
+    e.preventDefault(); b.click(); });
   const SONS = { eletrico: 'Elétrico (dedo)', jazz: 'Jazz Bass', flat: 'Flatwound', palheta: 'Palheta', palm: 'Palheta + palm mute' };
   const ABERTA = { B: 23, E: 28, A: 33, D: 38, G: 43 };
   const BASE = '/assets/audio/tab/';
@@ -115,7 +128,7 @@
     const comBat = cx.dataset.bateria === '1'; let som = cx.dataset.som || 'eletrico', bpm = +cx.dataset.bpm || 80, lento = true, loop = comBat, met = !comBat, bat = comBat, timers = [];
     const temSlap = dados.notas.some(n => n.slap);
     const barra = document.createElement('div'); barra.className = 'tab-barra';
-    barra.innerHTML = `<button class="tb-play" type="button">▶ Ouvir</button>
+    barra.innerHTML = `<button class="tb-play" type="button" title="Tocar ou parar (barra de espaço)">▶ Ouvir</button>
       <button class="tb-vel sel" type="button" data-l="1">Devagar · ${Math.round(bpm * .7)} BPM</button><button class="tb-vel" type="button" data-l="0">No tempo · ${bpm} BPM</button>
       <button class="tb-loop${loop ? ' sel' : ''}" type="button">Repetir</button>${comBat ? '<button class="tb-bat sel" type="button">Bateria</button>' : ''}${piano ? '<button class="tb-piano sel" type="button">Piano</button>' : ''}<button class="tb-met${met ? ' sel' : ''}" type="button">Metrônomo</button>
       <select class="tb-som" aria-label="Som do baixo">${Object.entries(SONS).map(([k, v]) => `<option value="${k}"${k === som ? ' selected' : ''}>${v}</option>`).join('')}</select>
@@ -187,7 +200,8 @@
       if (papel) { papel.querySelectorAll('.sn.on').forEach(x => x.classList.remove('on')); if (col == null) cursores.forEach(c => c.style.opacity = 0);
         else { dados.notas.forEach((n, i) => { if (n.col === col) { papel.querySelector(`[data-i="${i}"]`).classList.add('on'); cursores.forEach((c, r) => { if (r === sist(n.tempo)) { c.style.left = xT(n.tempo) + '%'; c.style.opacity = 1; } else c.style.opacity = 0; }); } }); } }
       pre.querySelectorAll('.on').forEach(x => x.classList.remove('on')); if (col == null) return; pre.querySelectorAll(`[data-c="${col}"]`).forEach(x => { if (/[\dxgTP]/.test(x.textContent)) x.classList.add('on'); }); };
-    const parar = () => { timers.forEach(clearTimeout); timers = []; cortar(); acende(null); st.textContent = ''; if (palco) btn.classList.remove('on'); else btn.textContent = '▶ Ouvir'; if (ativo === parar) ativo = null; };
+    let segura = false;
+    const parar = () => { if (segura) { segura = false; acesa(false); } timers.forEach(clearTimeout); timers = []; cortar(); acende(null); st.textContent = ''; if (palco) btn.classList.remove('on'); else btn.textContent = '▶ Ouvir'; if (ativo === parar) ativo = null; };
     // 11/12: o Repetir agenda a próxima volta pelo relógio do áudio, emendada no fim da anterior (antes recomeçava
     // por setTimeout no fim + 0,15 s e a volta engasgava); a próxima é agendada um pouco antes do fim desta
     const tocar = (contar, inicio) => {
@@ -203,12 +217,12 @@
       const fimT = ini + dados.total * b, antes = Math.min(.4, dados.total * b / 2);
       timers.push(setTimeout(() => { if (ativo !== parar) return; if (loop) tocar(false, fimT); else timers.push(setTimeout(parar, Math.max(0, fimT - ctx.currentTime) * 1000)); }, Math.max(0, fimT - antes - ctx.currentTime) * 1000));
     };
-    btn.onclick = async () => {
+    btn.onclick = async () => { ultimoBtn = btn;
       if (palco ? btn.classList.contains('on') : btn.textContent.includes('Parar')) return parar();
       ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume();
       if (ativo) ativo(); ativo = parar; if (palco) btn.classList.add('on'); else btn.textContent = '❚❚ Parar'; st.textContent = 'Carregando…';
       try { await mapa(); await Promise.all([...dados.notas.map(n => carregar(amostra(som, n)[1])), ...(piano && dados.cifras.length ? Object.values(PIANO).map(n => carregar(`/assets/audio/jazz/${n}.mp3`)) : [])]); } catch (e) { st.textContent = 'Não deu para carregar o som.'; return; }
-      tocar(true);
+      tocar(true); if (!segura) { segura = true; acesa(true); }
       if (window.gtag) gtag('event', 'tab_ouvir', { som, pagina: location.pathname });
     };
     const bts = [...cx.querySelectorAll('.troca-bt')];
