@@ -1,4 +1,9 @@
 /* Ponto Grave · página /aprender/ (Fase 3, 07/12/2026): progresso por nível, próxima aula, sequência de dias e treino do dia. Lê o pg-progresso (progresso.js). */
+// P3-4: cálculo do ponto fraco (separado para o teste em testes/ponto-fraco.test.js)
+window.PGFraco = todas => { const av = Object.values(todas).filter(a => a.rubrica && Object.keys(a.rubrica).length).sort((x, y) => (y.data || '').localeCompare(x.data || '')).slice(0, 5);
+  if (av.length < 2) return null; const C = ['precisao', 'pulsacao', 'ruido', 'dinamica', 'expressao'];
+  const st = C.map(c => { const v = av.map(a => a.rubrica[c]).filter(x => x >= 1); return { c, n: av.length, media: v.length ? v.reduce((a, b) => a + b) / v.length : 9, baixas: v.filter(x => x <= 2).length }; }).filter(x => x.media < 9);
+  const f = st.sort((x, y) => x.media - y.media || y.baixas - x.baixas)[0]; return f && (f.media < 3 || f.baixas >= 2) ? f : null; };
 (() => {
   if (!window.PGP) return;
   const niveis = [...document.querySelectorAll('.apr-nivel')];
@@ -44,6 +49,15 @@
     document.querySelector('.apr-prox p').textContent = 'Novas aulas entram toda semana.';
     document.querySelector('.tr-aula').textContent = 'repita a aula que achou mais difícil, 5 BPM mais rápido.';
   }
+  // P3-4 (11/12): ponto fraco = critério da rubrica com a menor média nas últimas 5 aulas avaliadas (fraco se média < 3 ou nota ≤ 2 em 2+ aulas)
+  const af = document.querySelector('.apr-fraco');
+  if (af) { const fr = window.PGFraco(PGP.todas()), lig = JSON.parse(af.dataset.ligadas);
+    if (fr) { const NOME = { precisao: 'Precisão', pulsacao: 'Pulsação', ruido: 'Som limpo', dinamica: 'Dinâmica', expressao: 'Expressão' };
+      const nv = (atual && atual.nome) || 'Iniciante', ks = ((lig[nv] || {})[fr.c] || []).slice(0, 3);
+      af.querySelector('.af-tit').textContent = `${NOME[fr.c]}: média ${fr.media.toFixed(1).replace('.', ',')} de 4`;
+      af.querySelector('.af-txt').textContent = `Nas suas últimas ${fr.n} aulas avaliadas, ${NOME[fr.c].toLowerCase()} foi a nota mais baixa${fr.baixas > 1 ? ` (2 ou menos em ${fr.baixas} delas)` : ''}. Antes de subir o andamento, reforce com:`;
+      af.querySelector('.af-aulas').innerHTML = ks.map(k => { const a = document.querySelector(`li[data-chave="${CSS.escape(k)}"] a`); return a ? `<a href="${a.getAttribute('href')}">${a.textContent}</a>` : ''; }).filter(Boolean).join(' · ');
+      af.hidden = !af.querySelector('.af-aulas').innerHTML; } }
   // sequência de dias: dias seguidos até hoje (ou até ontem, se ainda não estudou hoje)
   const dias = new Set(PGP.dias());
   let seq = 0, d = new Date(hoje);
