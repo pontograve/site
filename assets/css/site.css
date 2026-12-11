@@ -1140,3 +1140,8 @@ details.resposta > summary { cursor: pointer; font-weight: 700; }
 .apr-como h2 { margin-top: 0; }
 .apr-como .progresso-levar { margin-top: 28px; }
 @media (max-width: 600px) { .apr-como { padding: 52px 0 44px; } }
+
+/* P3-1 (11/12): caixa "Revisão de hoje" na aula */
+.aval-revisao { padding: 14px 16px; margin: 0 0 18px; border-radius: 10px; border: 1.5px dashed var(--ouro, #E2B45E); max-width: 560px; }
+.aval-revisao ol { margin: 8px 0 10px 1.2em; padding: 0; } .aval-revisao li { margin: 4px 0; }
+.aval-revisao .rev-bts { display: flex; gap: 8px; flex-wrap: wrap; } .aval-revisao .rev-msg:empty { display: none; }

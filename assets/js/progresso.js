@@ -8,7 +8,11 @@
      Objeto sem v = v1; ganha v: 2 na próxima gravação. Nenhum estado muda e nada é apagado: campos desconhecidos são mantidos.
      Cópia de segurança em pg-progresso-copia: se uma aba com o progresso.js antigo (que zerava tudo que não fosse v: 1)
      regravar a chave, as aulas são recuperadas da cópia na próxima visita. */
-  const CH = 'pg-progresso', COPIA = 'pg-progresso-copia', hoje = () => new Date().toISOString().slice(0, 10);
+  const CH = 'pg-progresso', COPIA = 'pg-progresso-copia', hoje = () => window.PG_HOJE_TESTE || new Date().toISOString().slice(0, 10);   // PG_HOJE_TESTE: só nos testes (data simulada)
+  // P3-1 (11/12): revisão espaçada. Aula dominada (ou concluída) volta para revisão em +1, +3, +7 e +21 dias (rev_n = degrau atual).
+  // Revisão feita: sobe um degrau; depois do 21 a aula sai da fila (proxima_revisao = ''). 2 falhas seguidas: dominada vira concluída e recomeça do +1.
+  const PASSOS = [1, 3, 7, 21], MAX_DIA = 3, mais = (d, n) => { const x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+  const ehTeste = (k, a) => /^(teste-|prova-)/.test(k) || (a || {}).via === 'teste';
   const lerJSON = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
   const obj = x => x && typeof x === 'object' && !Array.isArray(x);
   const VIAS = ['aula', 'teste', 'diagnostico'], CRIT = ['precisao', 'pulsacao', 'ruido', 'dinamica', 'expressao'];
@@ -45,6 +49,15 @@
     (lerJSON('pg-blog-feito') || []).forEach(sl => { p.aulas[sl] = p.aulas[sl] || { estado: 'concluida', data: hoje(), origem: 'antigo' }; });
     p.migrado = hoje();
   }
+  if (!p.revMigrado) {
+    const porDia = {}, livre = d => { while ((porDia[d] || 0) >= MAX_DIA) d = mais(d, 1); porDia[d] = (porDia[d] || 0) + 1; return d; };
+    Object.entries(p.aulas).filter(([k, a]) => ['dominada', 'concluida'].includes(a.estado) && !ehTeste(k, a) && !('proxima_revisao' in a))
+      .sort((x, y) => (x[1].data || '').localeCompare(y[1].data || '')).forEach(([k, a]) => {
+        // o primeiro degrau que ainda cai no futuro a partir da data da aula; se todos já passaram, o +21 a partir de amanhã
+        const base = /^\d{4}-\d{2}-\d{2}$/.test(a.data || '') ? a.data : hoje(); let n = PASSOS.findIndex(d => mais(base, d) > hoje());
+        if (n < 0) n = PASSOS.length - 1; a.rev_n = n; a.proxima_revisao = livre(n === PASSOS.length - 1 && mais(base, PASSOS[n]) <= hoje() ? mais(hoje(), 1) : mais(base, PASSOS[n])); });
+    p.revMigrado = hoje();
+  }
   const gravar = () => { p.v = 2; p.ultimoAcesso = hoje(); try { const s = JSON.stringify(p); localStorage.setItem(CH, s); localStorage.setItem(COPIA, s); } catch (e) {} };
   gravar();
   // limpa o que chega nos campos novos (nota 1–4, via conhecida, datas AAAA-MM-DD)
@@ -61,7 +74,16 @@
   window.PGP = {
     aula: k => p.aulas[k] || {},
     estado: k => (p.aulas[k] || {}).estado || '',
-    atualizar: (k, dados) => { p.aulas[k] = Object.assign(p.aulas[k] || {}, limpar(dados), { data: hoje() }); gravar(); return p.aulas[k]; },
+    atualizar: (k, dados) => { const antes = (p.aulas[k] || {}).estado; p.aulas[k] = Object.assign(p.aulas[k] || {}, limpar(dados), { data: hoje() });
+      const a = p.aulas[k]; if (['dominada', 'concluida'].includes(a.estado) && !['dominada', 'concluida'].includes(antes) && !ehTeste(k, a)) Object.assign(a, { rev_n: 0, rev_falhas: 0, proxima_revisao: mais(hoje(), PASSOS[0]) });
+      gravar(); return p.aulas[k]; },
+    // P3-1: revisões vencidas (as mais atrasadas primeiro), no máximo 3 por dia; revisar(k, ok) registra o resultado
+    revisoesHoje: () => Object.entries(p.aulas).filter(([k, a]) => a.proxima_revisao && a.proxima_revisao <= hoje() && !ehTeste(k, a) && (a.revisoes || []).slice(-1)[0] !== hoje())
+      .sort((x, y) => x[1].proxima_revisao.localeCompare(y[1].proxima_revisao)).slice(0, Math.max(0, MAX_DIA - Object.values(p.aulas).filter(a => (a.revisoes || []).includes(hoje())).length)).map(([k]) => k),
+    revisar: (k, ok) => { const a = p.aulas[k]; if (!a) return; a.revisoes = (a.revisoes || []).filter(d => d !== hoje()).concat(hoje());
+      if (ok) { a.rev_falhas = 0; a.rev_n = (a.rev_n || 0) + 1; a.proxima_revisao = a.rev_n < PASSOS.length ? mais(hoje(), PASSOS[a.rev_n]) : ''; }
+      else { a.rev_falhas = (a.rev_falhas || 0) + 1; if (a.rev_falhas >= 2) { if (a.estado === 'dominada') a.estado = 'concluida'; a.rev_n = 0; a.rev_falhas = 0; } a.proxima_revisao = mais(hoje(), 1); }
+      ev('revisao', { aula: k, ok: ok ? 1 : 0, degrau: a.rev_n || 0 }); gravar(); return Object.assign({}, a); },
     // v2 (10/12): testes de módulo/prova e trilhas (especializações) escolhidas
     teste: (id, dados) => { if (dados !== undefined) { p.testes[id] = Object.assign(p.testes[id] || {}, dados, { data: hoje() }); gravar(); } return Object.assign({}, p.testes[id] || {}); },
     testes: () => Object.assign({}, p.testes),
@@ -89,6 +111,17 @@
     ev('aula_aberta', { aula: k, comp, nivel }); PGP.dia();
     if (!PGP.estado(k)) PGP.atualizar(k, { estado: 'em-pratica', comp });
     const perguntas = [...document.querySelectorAll('.quiz-q')];
+    // P3-1: revisão vencida → caixa no topo da avaliação: a pergunta que você mais errou, o exercício 10 BPM abaixo da meta e a pulsação
+    if (PGP.revisoesHoje().includes(k) || (/[?&#]revisao/.test(location.href) && (PGP.aula(k).proxima_revisao || '') && PGP.aula(k).proxima_revisao <= hoje())) {
+      const a = PGP.aula(k), er = a.erros || {}, iq = Object.keys(er).sort((x, y) => er[y] - er[x])[0], q = perguntas[+iq || 0];
+      const bx = document.createElement('div'); bx.className = 'aval-revisao'; bx.setAttribute('role', 'region'); bx.setAttribute('aria-label', 'Revisão de hoje');
+      const alvo = meta ? Math.max(40, meta - 10) : 0;
+      bx.innerHTML = `<strong>Revisão de hoje</strong> (${['1 dia', '3 dias', '7 dias', '21 dias'][a.rev_n || 0]} depois)<ol>${q ? `<li>Responda de novo: <a href="#rev-q">${q.querySelector('.quiz-p').textContent.replace(/^\d+\.\s*/, '')}</a></li>` : ''}${alvo ? `<li>Toque o exercício a <b>${alvo} BPM</b> (10 abaixo da meta), 3 passadas seguidas.</li>` : '<li>Toque (ou refaça) o exercício principal da aula, 3 passadas seguidas.</li>'}<li>Pulsação: você ficou junto do clique do começo ao fim?</li></ol><div class="rev-bts"><button type="button" class="btn btn-ouro rev-ok">Sim, saiu firme</button> <button type="button" class="btn btn-linha rev-nao">Ainda não</button></div><p class="rev-msg" role="status"></p>`;
+      if (q) q.id = 'rev-q'; aula.prepend(bx);
+      const fim = ok => { const r = PGP.revisar(k, ok); bx.querySelector('.rev-bts').hidden = true;
+        bx.querySelector('.rev-msg').textContent = ok ? (r.proxima_revisao ? `Boa! Próxima revisão em ${r.proxima_revisao.split('-').reverse().join('/')}.` : 'Boa! Esta aula saiu da fila de revisões.') : (r.estado === 'concluida' && r.rev_n === 0 ? 'Duas revisões seguidas sem firmeza: a aula volta para prática. Toque o exercício e registre de novo quando estiver firme.' : 'Sem problema: ela volta amanhã.'); };
+      bx.querySelector('.rev-ok').onclick = () => fim(true); bx.querySelector('.rev-nao').onclick = () => fim(false);
+    }
     // P2-8 (11/12): teste de módulo (data-minimo): vale a 1ª resposta de cada pergunta (resp = índice escolhido) e passa com 80%
     const minimo = +aula.dataset.minimo || 0, idTeste = aula.dataset.teste || '', reforco = JSON.parse(aula.dataset.reforco || '{}');
     const precisa = Math.ceil(minimo * perguntas.length - 1e-9);

@@ -49,8 +49,11 @@
   const tr = document.querySelector('.apr-treino'), aq = JSON.parse(tr.dataset.aquec);
   const dn = Math.floor((hoje - new Date(hoje.getFullYear(), 0, 0)) / 864e5);
   tr.querySelector('.tr-aquec').textContent = aq[dn % aq.length];
-  const todas = PGP.todas(), titulo = k => { const li = document.querySelector(`li[data-chave="${CSS.escape(k)}"] a`); return li ? li : null; };
-  const rev = Object.entries(todas).filter(([k, v]) => v.estado === 'dominada' && titulo(k) && !document.querySelector(`li[data-chave="${CSS.escape(k)}"]`).classList.contains('teste'))
-    .sort((x, y) => (x[1].data || '').localeCompare(y[1].data || ''))[0];
-  if (rev) { const a = titulo(rev[0]); tr.querySelector('.tr-rev').innerHTML = `toque de novo o exercício de <a href="${a.getAttribute('href')}">${a.textContent}</a>${todas[rev[0]].bpm ? `, a ${todas[rev[0]].bpm + 5} BPM` : ''}.`; }
+  const todas = PGP.todas(), titulo = k => document.querySelector(`li[data-chave="${CSS.escape(k)}"] a`);
+  // P3-1 (11/12): ordem do treino = revisões vencidas (até 3) → aula em prática → aula nova
+  const revs = PGP.revisoesHoje().filter(titulo);
+  tr.querySelector('.tr-rev').innerHTML = revs.length ? `${revs.length === 1 ? 'revise' : 'revise estas aulas'}: ${revs.map(k => { const a = titulo(k); return `<a href="${a.getAttribute('href')}#revisao">${a.textContent}</a>`; }).join(' · ')}. Na aula, a caixa "Revisão de hoje" diz o que tocar.`
+    : 'nenhuma revisão vencida hoje. Toque de novo o exercício da última aula que você dominou, 5 BPM mais rápido.';
+  const pratica = Object.entries(todas).filter(([k, v]) => v.estado === 'em-pratica' && titulo(k) && !/^(teste-|prova-)/.test(k)).sort((x, y) => (y[1].data || '').localeCompare(x[1].data || ''))[0];
+  if (pratica) { const a = titulo(pratica[0]); tr.querySelector('.tr-aula').innerHTML = `continue <a href="${a.getAttribute('href')}">${a.textContent}</a> (em prática) até registrar como dominada.`; }
 })();
