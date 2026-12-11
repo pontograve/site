@@ -1120,6 +1120,8 @@ details.resposta > summary { cursor: pointer; font-weight: 700; }
 .tab-palco .sc-cont { position: relative; height: 22px; margin-top: 2px; }
 .tab-palco .sc-cont b { position: absolute; top: 0; transform: translateX(-30%); font: 700 14px var(--t-texto, sans-serif); color: #6B5A47; }
 .tab-palco .sc-cont b.pz { color: #C8432F; }
+/* P2-4 (11/12): linhas longas quebram em sistemas de 4 compassos */
+.tab-palco .sc-sist + .sc-sist { margin-top: 10px; padding-top: 8px; border-top: 1px dashed #D6CCBC; }
 /* P2-7 (10/12): rubrica de 1 a 4 no registro da aula */
 .rubrica { margin: 10px 0; }
 .rubrica > p { font-size: 15px; }

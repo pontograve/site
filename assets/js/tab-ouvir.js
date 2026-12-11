@@ -146,20 +146,31 @@
     }
     // 03/12: modo palco (trilha Comece no baixo), no visual da seção de tocar da home: cifras e tablatura em papel com
     // cursor vermelho, braço em madeira e barra escura com Play redondo e andamento
-    const xT = t => 3 + t / dados.total * 94;
+    // P2-4 (11/12): linha longa (ex.: blues de 12 compassos) quebra em sistemas de 4 compassos (2 no celular), como numa partitura
+    let POR = 16, cursores = [];
+    const varios = () => dados.total > POR, span = () => varios() ? POR : dados.total;
+    const sist = t => varios() ? Math.min(Math.floor(t / POR), Math.ceil(dados.total / POR) - 1) : 0;
+    const xT = t => 3 + (t - sist(t) * POR) / span() * 94;
     if (palco) {
       cx.classList.add('tab-palco'); pres.forEach(p => p.hidden = true);
       papel = document.createElement('div'); papel.className = 'ss-papel-l';
       pintar = () => {
-      const CORDAS = ['G', 'D', 'A', 'E'], yC = i => 18 + i * 26;
-      let svg = `<svg viewBox="0 0 1000 110" preserveAspectRatio="none" aria-hidden="true">`;
-      CORDAS.forEach((c, i) => svg += `<line class="lin" x1="0" y1="${yC(i)}" x2="1000" y2="${yC(i)}"/>`);
-      const comp = dados.total >= 8 ? 4 : dados.total;
-      for (let t = 0; t <= dados.total; t += comp) svg += `<line class="bar" x1="${t === 0 ? 4 : t >= dados.total ? 996 : xT(t) * 10 - 12}" y1="${yC(0)}" x2="${t === 0 ? 4 : t >= dados.total ? 996 : xT(t) * 10 - 12}" y2="${yC(3)}"/>`;
-      svg += '</svg>';
-      const notasHtml = dados.notas.map((n, i) => `<span class="sn${n.ghost || n.x ? ' g' : ''}" data-i="${i}" style="left:${xT(n.tempo)}%;top:${yC(CORDAS.indexOf(n.corda))}px">${n.x ? 'x' : n.casa}</span>`).join('');
-      papel.innerHTML = `${dados.cifras.length ? `<div class="sc-cifras">${dados.cifras.map(c => `<b style="left:${xT(c.tempo)}%">${c.nome}</b>`).join('')}</div>` : ''}<div class="sc-tab">${svg}${notasHtml}<i class="sc-cursor"></i></div>${dados.pausas && dados.pausas.length ? `<div class="sc-cont" aria-label="Contagem; entre parênteses, pausa">${dados.contagem.map(c => `<b class="${c.pausa ? 'pz' : ''}" style="left:${xT(c.tempo)}%">${c.t}</b>`).join('')}</div>` : ''}`;   // 10/12: com pausa, mostra a contagem embaixo
-      cursor = papel.querySelector('.sc-cursor'); };
+      POR = window.innerWidth < 600 ? 8 : 16;
+      const CORDAS = ['G', 'D', 'A', 'E'], yC = i => 18 + i * 26, comp = dados.total >= 8 ? 4 : dados.total, nS = varios() ? Math.ceil(dados.total / POR) : 1;
+      let html = '';
+      for (let r = 0; r < nS; r++) {
+        const t0 = r * POR * (nS > 1 ? 1 : 0), t1 = nS > 1 ? Math.min(dados.total, t0 + POR) : dados.total, den = t => sist(t) === r;
+        const xB = t => t === t0 ? 4 : t >= t0 + span() ? 996 : (3 + (t - t0) / span() * 94) * 10 - 12;
+        let svg = `<svg viewBox="0 0 1000 110" preserveAspectRatio="none" aria-hidden="true">`;
+        CORDAS.forEach((c, i) => svg += `<line class="lin" x1="0" y1="${yC(i)}" x2="${t1 - t0 < span() ? xB(t1) : 1000}" y2="${yC(i)}"/>`);
+        for (let t = t0; t <= t1; t += comp) svg += `<line class="bar" x1="${xB(t)}" y1="${yC(0)}" x2="${xB(t)}" y2="${yC(3)}"/>`;
+        svg += '</svg>';
+        const notasHtml = dados.notas.map((n, i) => den(n.tempo) ? `<span class="sn${n.ghost || n.x ? ' g' : ''}" data-i="${i}" style="left:${xT(n.tempo)}%;top:${yC(CORDAS.indexOf(n.corda))}px">${n.x ? 'x' : n.casa}</span>` : '').join('');
+        const cifs = dados.cifras.filter(c => den(c.tempo)), conts = dados.contagem.filter(c => den(c.tempo));
+        html += `<div class="sc-sist">${dados.cifras.length ? `<div class="sc-cifras">${cifs.map(c => `<b style="left:${xT(c.tempo)}%">${c.nome}</b>`).join('')}</div>` : ''}<div class="sc-tab">${svg}${notasHtml}<i class="sc-cursor"></i></div>${dados.pausas && dados.pausas.length ? `<div class="sc-cont" aria-label="Contagem; entre parênteses, pausa">${conts.map(c => `<b class="${c.pausa ? 'pz' : ''}" style="left:${xT(c.tempo)}%">${c.t}</b>`).join('')}</div>` : ''}</div>`;   // 10/12: com pausa, mostra a contagem embaixo
+      }
+      papel.innerHTML = html;
+      cursores = [...papel.querySelectorAll('.sc-cursor')]; cursor = cursores[0]; };
       pintar();
       cx.insertBefore(papel, braco || pre);
       if (braco) papel.after(braco);
@@ -173,8 +184,8 @@
       play.after(vel);
     }
     const acende = col => { if (braco) { braco.querySelectorAll('.bb-nota.on').forEach(x => x.classList.remove('on')); if (col != null) dados.notas.filter(n => n.col === col).forEach(n => braco.querySelector(`[data-k="${n.corda + n.casa}"]`)?.classList.add('on')); }
-      if (papel) { papel.querySelectorAll('.sn.on').forEach(x => x.classList.remove('on')); if (col == null) cursor.style.opacity = 0;
-        else { dados.notas.forEach((n, i) => { if (n.col === col) { papel.querySelector(`[data-i="${i}"]`).classList.add('on'); cursor.style.left = xT(n.tempo) + '%'; cursor.style.opacity = 1; } }); } }
+      if (papel) { papel.querySelectorAll('.sn.on').forEach(x => x.classList.remove('on')); if (col == null) cursores.forEach(c => c.style.opacity = 0);
+        else { dados.notas.forEach((n, i) => { if (n.col === col) { papel.querySelector(`[data-i="${i}"]`).classList.add('on'); cursores.forEach((c, r) => { if (r === sist(n.tempo)) { c.style.left = xT(n.tempo) + '%'; c.style.opacity = 1; } else c.style.opacity = 0; }); } }); } }
       pre.querySelectorAll('.on').forEach(x => x.classList.remove('on')); if (col == null) return; pre.querySelectorAll(`[data-c="${col}"]`).forEach(x => { if (/[\dxgTP]/.test(x.textContent)) x.classList.add('on'); }); };
     const parar = () => { timers.forEach(clearTimeout); timers = []; cortar(); acende(null); st.textContent = ''; if (palco) btn.classList.remove('on'); else btn.textContent = '▶ Ouvir'; if (ativo === parar) ativo = null; };
     // 11/12: o Repetir agenda a próxima volta pelo relógio do áudio, emendada no fim da anterior (antes recomeçava
