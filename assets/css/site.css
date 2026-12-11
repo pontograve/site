@@ -1172,3 +1172,8 @@ details.resposta > summary { cursor: pointer; font-weight: 700; }
 .na-alvo { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; } .na-rot { font-size: 13px; text-transform: uppercase; opacity: .7; } .na-nome { font-size: 40px; line-height: 1; } .na-onde { font-size: 16px; }
 .na-pontos { display: flex; gap: 6px; margin: 10px 0; } .na-pontos i { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid currentColor; opacity: .5; } .na-pontos i.agora { opacity: 1; border-color: var(--ouro, #E2B45E); } .na-pontos i.ok { opacity: 1; background: #2F7D4F; border-color: #2F7D4F; }
 .na-ouvida b.certa { color: #2F7D4F; } .na-ouvida b.errada { color: #B5462F; } .na-dica { font-size: 13px; opacity: .75; margin: 6px 0 0; } .na-msg:empty { display: none; }
+
+/* P4-2 (11/12): gravar você tocando */
+.gravar { margin: 10px 0 22px; padding: 12px 14px; border-radius: 10px; border: 1px dashed rgba(0,0,0,.2); }
+.gravar .gr-bts { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .gr-tempo { font-variant-numeric: tabular-nums; margin-left: 6px; } .gr-audio { width: 100%; margin: 8px 0; }
+.gr-dica { font-size: 13px; opacity: .75; margin: 6px 0 0; } .gr-msg:empty { display: none; } .gr-msg { margin: 6px 0 0; font-size: 15px; }
