@@ -52,6 +52,12 @@
       placar.innerHTML = `<strong>${certas} de ${RODADAS}.</strong> ${certas >= META ? 'Passou! Seu ouvido já reconhece a diferença.' : `Ainda não chegou em ${META}. Repita amanhã: o ouvido melhora com poucos minutos por dia.`}`;
       ouvir.textContent = '▶ Jogar de novo'; atual = null; rs.forEach(b => b.disabled = true); if (apagar) apagar.disabled = true;
       if (window.PGP) PGP.ev('treino_ouvido', { modo, certas }); else if (window.gtag) gtag('event', 'treino_ouvido', { modo, certas });
+      // P3-3: grava a nota na aula da página (todos os treinos da página passaram = aula dominada)
+      const av = document.querySelector('.aula-aval[data-aula]');
+      if (window.PGP && av) { const modos = [...caixas].map(c => c.dataset.modo), r = PGP.ouvido(av.dataset.aula, modo, certas, RODADAS, META, modos);
+        const falta = modos.filter(m => !(r.ouvido[m] || {}).passou).length;
+        placar.insertAdjacentHTML('beforeend', ` <span class="ov-reg">Registrado na aula${r.estado === 'dominada' ? ': <b>aula dominada</b>.' : falta ? ` (falta${falta > 1 ? 'm' : ''} ${falta} treino${falta > 1 ? 's' : ''} desta página).` : '.'}</span>`);
+        document.dispatchEvent(new CustomEvent('pg-progresso')); }
     };
     const nova = async () => {
       if (modo === 'dir') { raiz = 38 + Math.floor(Math.random() * 8); atual = Math.floor(Math.random() * 3);

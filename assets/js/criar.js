@@ -35,6 +35,8 @@ document.addEventListener('DOMContentLoaded', () => {
       localStorage.setItem(CH, JSON.stringify(esc));
       if (cx.pgAtualizar) cx.pgAtualizar(cfg.alvo, montar());
       if (ir && bt && !bt.classList.contains('on')) bt.click();
+      const av = document.querySelector('.aula-aval[data-aula]');   // P3-3: a linha criada fica gravada na aula
+      if (window.PGP && av) PGP.linha(av.dataset.aula, esc.map((e, i) => `${A[i].nome}: ${JEITOS[e.j]}${e.apx ? ' + aproximação' : ''}`).join(' | '));
       if (window.gtag) gtag('event', 'criar_linha', { pagina: location.pathname, linha: esc.map(e => e.j + (e.apx ? '+apx' : '')).join(',') });
     };
     sels.forEach((s, i) => s.onchange = () => { esc[i].j = s.value; aplicar(true); });

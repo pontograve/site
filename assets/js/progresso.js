@@ -86,6 +86,15 @@
       p.diagnostico = { data: hoje(), dom: Object.assign({}, r.dom || {}), entrada: r.entrada || 0, revise: (r.revise || []).filter(k => (p.aulas[k] || {}).estado !== 'dominada') };
       ev('diagnostico', { entrada: r.entrada || 0, pulou: (r.pular || []).length, revise: (r.revise || []).length }); gravar(); },
     diagnostico: () => JSON.parse(JSON.stringify(p.diagnostico || {})),
+    // P3-3 (11/12): resultado das ferramentas da aula. ouvido(k, modo, certas, de, meta, modos): guarda o melhor de cada modo em a.ouvido;
+    // a aula vira 'em-pratica' ao jogar e 'dominada' quando todos os modos da página passaram da meta. linha(k, txt): guarda a linha criada
+    // em a.linha (a aula de criar continua pedindo o registro do BPM para ficar dominada). Nada rebaixa uma aula já dominada.
+    ouvido: (k, modo, certas, de, meta, modos) => { const a = p.aulas[k] || {}, o = Object.assign({}, a.ouvido || {}), ant = o[modo] || {};
+      o[modo] = { certas: Math.max(certas, ant.certas || 0), de, meta, data: hoje(), passou: !!ant.passou || certas >= meta };
+      const tudo = (modos || [modo]).every(m => (o[m] || {}).passou), est = a.estado === 'dominada' ? 'dominada' : tudo ? 'dominada' : a.estado || 'em-pratica';
+      ev('ferramenta_aula', { aula: k, tipo: 'ouvido', modo, certas }); return PGP.atualizar(k, { ouvido: o, estado: est, via: 'aula' }); },
+    linha: (k, txt) => { const a = p.aulas[k] || {}; ev('ferramenta_aula', { aula: k, tipo: 'linha' });
+      return PGP.atualizar(k, { linha: { txt: String(txt).slice(0, 200), data: hoje() }, estado: a.estado || 'em-pratica' }); },
     revisoesHoje: () => Object.entries(p.aulas).filter(([k, a]) => a.proxima_revisao && a.proxima_revisao <= hoje() && !ehTeste(k, a) && (a.revisoes || []).slice(-1)[0] !== hoje())
       .sort((x, y) => x[1].proxima_revisao.localeCompare(y[1].proxima_revisao)).slice(0, Math.max(0, MAX_DIA - Object.values(p.aulas).filter(a => (a.revisoes || []).includes(hoje())).length)).map(([k]) => k),
     revisar: (k, ok) => { const a = p.aulas[k]; if (!a) return; a.revisoes = (a.revisoes || []).filter(d => d !== hoje()).concat(hoje());
