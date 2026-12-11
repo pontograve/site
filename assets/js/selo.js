@@ -4,6 +4,9 @@
   const cx = document.querySelector('.selo-caixa');
   if (!cx || !window.PGP) return;
   const testes = cx.dataset.testes.split(','), nomes = cx.dataset.nomes.split('|'), total = cx.dataset.total;
+  // P2-9 (11/12): o mesmo selo serve ao Intermediário (data-nivel, data-num, data-prova…); sem os campos, é o do Iniciante
+  const D = cx.dataset, NIVEL = D.nivel || 'Iniciante', NUM = D.num || '01', PROVA = D.prova || 'prova-iniciante', SELO = D.selo || 'CONCLUÍDO',
+    SUB = D.sub || `${total} lições · do zero à primeira música`, URL = D.url || 'pontograve.com.br/comece', LINK = D.link || '/comece/', ARQ = `selo-${PROVA.replace('prova-', '')}-ponto-grave.png`;
   const falta = cx.querySelector('.selo-falta'), pronto = cx.querySelector('.selo-pronto');
   const cv = cx.querySelector('.selo-canvas'), g = cv.getContext('2d'), campo = cx.querySelector('.selo-nome');
   const logo = new Image(); logo.src = '/assets/icones/logo-fundo-escuro.svg?v=4';
@@ -21,35 +24,35 @@
     // medalha
     g.beginPath(); g.arc(W / 2, 860, 230, 0, Math.PI * 2); g.fillStyle = OURO; g.fill();
     g.beginPath(); g.arc(W / 2, 860, 200, 0, Math.PI * 2); g.lineWidth = 6; g.strokeStyle = PRETO; g.stroke();
-    g.fillStyle = PRETO; g.font = '150px Anton, Impact, sans-serif'; g.fillText('01', W / 2, 920);
+    g.fillStyle = PRETO; g.font = '150px Anton, Impact, sans-serif'; g.fillText(NUM, W / 2, 920);
     g.font = '700 34px Arial, sans-serif'; g.fillText('NÍVEL', W / 2, 760);
-    g.fillStyle = MARFIM; g.font = '150px Anton, Impact, sans-serif'; g.fillText('INICIANTE', W / 2, 1270);
-    g.fillStyle = OURO; g.font = '80px Anton, Impact, sans-serif'; g.fillText('CONCLUÍDO', W / 2, 1370);
+    g.fillStyle = MARFIM; let tam = 150; do { g.font = `${tam}px Anton, Impact, sans-serif`; tam -= 6; } while (g.measureText(NIVEL.toUpperCase()).width > W - 220 && tam > 60); g.fillText(NIVEL.toUpperCase(), W / 2, 1270);
+    g.fillStyle = OURO; g.font = '80px Anton, Impact, sans-serif'; g.fillText(SELO, W / 2, 1370);
     const nome = (campo.value || '').trim();
     g.fillStyle = MARFIM; g.font = '600 56px Georgia, serif'; if (nome) g.fillText(nome, W / 2, 1500);
     g.font = '38px Georgia, serif'; g.fillStyle = 'rgba(243,235,221,.8)';
-    g.fillText(`${total} lições · do zero à primeira música`, W / 2, nome ? 1580 : 1520);
+    g.fillText(SUB, W / 2, nome ? 1580 : 1520);
     g.fillText(data(), W / 2, nome ? 1640 : 1580);
-    g.fillStyle = OURO; g.font = '700 40px Arial, sans-serif'; g.fillText('pontograve.com.br/comece', W / 2, 1760);
+    g.fillStyle = OURO; g.font = '700 40px Arial, sans-serif'; g.fillText(URL, W / 2, 1760);
   };
-  const arquivo = () => new Promise(r => cv.toBlob(b => r(new File([b], 'selo-iniciante-ponto-grave.png', { type: 'image/png' })), 'image/png'));
+  const arquivo = () => new Promise(r => cv.toBlob(b => r(new File([b], ARQ, { type: 'image/png' })), 'image/png'));
   cx.querySelector('.selo-baixar').onclick = async () => {
-    await desenhar(); const a = document.createElement('a'); a.href = cv.toDataURL('image/png'); a.download = 'selo-iniciante-ponto-grave.png'; a.click();
-    PGP.ev('selo_nivel', { nivel: 'Iniciante', acao: 'baixar' });
+    await desenhar(); const a = document.createElement('a'); a.href = cv.toDataURL('image/png'); a.download = ARQ; a.click();
+    PGP.ev('selo_nivel', { nivel: NIVEL, acao: 'baixar' });
   };
   cx.querySelector('.selo-compartilhar').onclick = async () => {
     await desenhar(); const f = await arquivo();
-    if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], title: 'Selo Ponto Grave', text: 'Concluí o nível Iniciante da Ponto Grave! pontograve.com.br/comece' }); PGP.ev('selo_nivel', { nivel: 'Iniciante', acao: 'compartilhar' }); } catch (e) {} }
+    if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], title: 'Selo Ponto Grave', text: `Concluí o nível ${NIVEL} da Ponto Grave! ${URL}` }); PGP.ev('selo_nivel', { nivel: NIVEL, acao: 'compartilhar' }); } catch (e) {} }
     else cx.querySelector('.selo-baixar').click();
   };
   campo.oninput = desenhar; logo.onload = desenhar;
   const atualizar = () => {
     const faltam = testes.map((t, i) => PGP.estado(t) === 'dominada' ? null : nomes[i]).filter(Boolean);
-    const prova = PGP.estado('prova-iniciante') === 'dominada';
+    const prova = PGP.estado(PROVA) === 'dominada';
     const ok = prova && !faltam.length;
     pronto.hidden = !ok;
-    falta.innerHTML = ok ? '<strong>Parabéns! Você concluiu o nível Iniciante.</strong> Este é o seu selo:'
-      : `Para liberar o selo, faltam: ${[prova ? '' : 'passar nesta prova', ...faltam.map(n => `o teste do módulo <a href="/comece/">${n}</a>`)].filter(Boolean).join('; ')}.`;
+    falta.innerHTML = ok ? `<strong>Parabéns! Você concluiu o nível ${NIVEL}.</strong> Este é o seu selo:`
+      : `Para liberar o selo, faltam: ${[prova ? '' : 'passar nesta prova', ...faltam.map(n => `o teste do módulo <a href="${LINK}">${n}</a>`)].filter(Boolean).join('; ')}.`;
     if (ok) desenhar();
   };
   document.addEventListener('pg-progresso', atualizar);

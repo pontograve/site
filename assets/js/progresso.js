@@ -130,18 +130,20 @@
       if (minimo) { const pl = placar(); if (pl.respondidas < perguntas.length) falta.push(`responda as ${perguntas.length} perguntas`); else if (pl.acertos < precisa) falta.push(`você acertou ${pl.acertos} de ${perguntas.length} perguntas de primeira (o mínimo é ${precisa})`); }
       else if (!quizOk()) falta.push('acerte as perguntas acima');
       if (meta && bpm < meta) falta.push(`chegue a ${meta} BPM (você tocou a ${bpm}; suba 5 BPM depois de 3 passadas sem erro)`);
-      if (rubrica) PGP.rubricaFalta(nivel, rubrica).forEach(c => falta.push(DICA[c]));
+      // P2-9 (11/12): data-rubmin (prova do nível) = nota mínima igual em todos os critérios, mais exigente que o mínimo da aula
+      const rubMin = +aula.dataset.rubmin || 0, fracos = rubrica ? (rubMin ? PGP.criterios(nivel).filter(c => !(+rubrica[c] >= rubMin)) : PGP.rubricaFalta(nivel, rubrica)) : [];
+      fracos.forEach(c => falta.push(rubMin ? DICA[c].replace(':', ` (nota ${rubMin} ou mais):`) : DICA[c]));
       (conf || []).filter(c => !c.ok).forEach(c => falta.push(c.falta));
       const dados = { comp, ...(rubrica ? { rubrica } : {}) };
       if (minimo) {   // P2-8: resultado gravado em testes; não passou → 1 ou 2 aulas para rever (perguntas erradas e critério fraco da rubrica)
         const pl = placar(), r = PGP.aula(k).resp || [], rever = [];
         perguntas.forEach((q, i) => { if (r[i] != null && r[i] !== +q.dataset.certa && q.dataset.url) rever.push({ url: q.dataset.url, tit: q.dataset.tit }); });
-        if (rubrica) PGP.rubricaFalta(nivel, rubrica).forEach(c => { if (reforco[c]) rever.unshift(reforco[c]); });
+        fracos.forEach(c => { if (reforco[c]) rever.unshift(reforco[c]); });
         const dois = rever.filter((x, i) => rever.findIndex(y => y.url === x.url) === i).slice(0, 2);
         PGP.teste(idTeste, { estado: falta.length ? 'nao-aprovado' : 'aprovado', acertos: pl.acertos, total: perguntas.length, bpm: bpm || 0, ...(rubrica ? { rubrica } : {}) });
         ev('teste_modulo', { teste: idTeste, aprovado: falta.length ? 0 : 1, acertos: pl.acertos });
         if (!falta.length) PGP.atualizar(k, { ...dados, estado: 'dominada', bpm: bpm || undefined, tentou: '', via: 'teste' });
-        else PGP.atualizar(k, { ...dados, estado: 'em-pratica', tentou: `<strong>Ainda não passou.</strong> Falta: ${falta.join('; ')}.${dois.length ? ` Antes de refazer, reveja ${dois.map(x => `<a href="${x.url}">${x.tit}</a>`).join(' e ')}.` : ''} <button type="button" class="aval-refazer">Refazer o teste</button>` });
+        else PGP.atualizar(k, { ...dados, estado: 'em-pratica', tentou: `<strong>Ainda não passou.</strong> Falta: ${falta.join('; ')}.${dois.length ? ` Antes de refazer, reveja ${dois.map(x => `<a href="${x.url}">${x.tit}</a>`).join(' e ')}.` : ''} <button type="button" class="aval-refazer">${aula.dataset.refazer || 'Refazer o teste'}</button>` });
         return mostrar();
       }
       if (!falta.length) { PGP.atualizar(k, { ...dados, estado: 'dominada', bpm: bpm || undefined, tentou: '' }); ev('competencia_dominada', { aula: k, comp, nivel, bpm: bpm || 0 }); }
