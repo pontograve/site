@@ -1215,3 +1215,13 @@ body.pag-mapa h1, body.pag-mapa h2{font-family:var(--cond);font-weight:400;text-
 .pb-busca-res a{display:block;padding:12px 4px;border-bottom:1px solid rgba(26,22,18,.15);text-decoration:none;color:inherit}
 .pb-busca-res small{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#8A5A0B}.pb-busca-res b{font-weight:600}
 @media (hover:hover){.pb-busca-res a:hover b{text-decoration:underline}}
+
+/* 15/12: formulário de contato (Web3Forms) */
+.form-contato{display:grid;gap:16px;margin:26px 0 30px;padding:26px;border:1px solid rgba(26,22,18,.18);border-radius:14px;background:#FFFDF8}
+.form-contato label{display:grid;gap:6px;font-weight:600;font-size:15px;color:#1A1612}
+.form-contato input,.form-contato select,.form-contato textarea{font:400 17px inherit;font-family:inherit;padding:12px 14px;border:1.5px solid rgba(26,22,18,.3);border-radius:10px;background:#fff;color:#1A1612;width:100%;box-sizing:border-box}
+.form-contato input:focus,.form-contato select:focus,.form-contato textarea:focus{outline:2px solid #8A5A0B;outline-offset:1px}
+.form-contato .fc-duas{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media (max-width:600px){.form-contato .fc-duas{grid-template-columns:1fr}.form-contato{padding:18px}}
+.form-contato button{justify-self:start}.form-contato button:disabled{opacity:.6}
+.fc-robo{position:absolute!important;left:-9999px}
+.fc-msg{margin:0!important;font-weight:600}.fc-msg.ok{color:#2E6B2E}.fc-msg.erro{color:#A3301F}

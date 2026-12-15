@@ -14,7 +14,7 @@
 <link rel="icon" href="/assets/icones/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/icones/icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;500;600;700&family=JetBrains+Mono&display=swap&family=Anton&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400">
-<link rel="stylesheet" href="/assets/css/site.css?v=872fbfb3">
+<link rel="stylesheet" href="/assets/css/site.css?v=ae6b8553">
 <!-- Meta Pixel Code -->
 <script>
 !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};
@@ -51,8 +51,29 @@ gtag('js',new Date());gtag('config','G-DQKNDTQTC2',pgI?{traffic_type:'internal'}
 
 <section class="artigo-topo"><div class="wrap"><span class="rot">Contato</span><h1 class="titulo-letras">Fale com a <span class="o">Ponto Grave.</span></h1></div></section>
 <div class="wrap"><div class="prosa revelar">
-  <p>Quem responde é a própria equipe da Ponto Grave, por e-mail.</p>
-  <p style="font-size:22px"><strong>E-mail:</strong> <a href="mailto:suporte@pontograve.com.br">suporte@pontograve.com.br</a></p>
+  <p>Quem responde é a própria equipe da Ponto Grave, por e-mail. Escreva aqui embaixo ou mande direto para o nosso e-mail.</p>
+  <form class="form-contato" id="form-contato" action="https://api.web3forms.com/submit" method="POST" novalidate>
+    <input type="hidden" name="access_key" value="b0cc5d3f-06f5-4eb1-ad9e-e052ea6c3748">
+    <input type="hidden" name="from_name" value="Site Ponto Grave">
+    <input type="hidden" name="subject" value="Contato pelo site">
+    <input type="checkbox" name="botcheck" class="fc-robo" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <div class="fc-duas"><label>Seu nome<input name="nome" required autocomplete="name" maxlength="80"></label>
+    <label>Seu e-mail<input type="email" name="email" required autocomplete="email" maxlength="120"></label></div>
+    <label>Assunto<select name="assunto"><option>Livros</option><option>Compras e acesso</option><option>Mapa da pentatônica</option><option>App Afinador</option><option>Aulas do site</option><option>Outro</option></select></label>
+    <label>Mensagem<textarea name="mensagem" rows="6" required maxlength="4000"></textarea></label>
+    <button class="btn btn-ouro" type="submit">Enviar mensagem</button>
+    <p class="fc-msg" role="status" aria-live="polite"></p>
+  </form>
+  <script>(function(){var f=document.getElementById('form-contato'),m=f.querySelector('.fc-msg'),b=f.querySelector('button');
+  f.addEventListener('submit',async function(e){e.preventDefault();m.className='fc-msg';
+    if(!f.checkValidity()){m.textContent='Preencha nome, e-mail válido e a mensagem.';m.classList.add('erro');return}
+    var d=new FormData(f);d.set('subject','Contato pelo site · '+d.get('assunto'));d.set('replyto',d.get('email'));
+    b.disabled=true;m.textContent='Enviando…';
+    try{var r=await fetch(f.action,{method:'POST',headers:{Accept:'application/json'},body:d});var j=await r.json();
+      if(j.success){f.reset();m.textContent='Mensagem enviada. Respondemos no seu e-mail, em geral em até 2 dias úteis.';m.classList.add('ok');if(window.gtag)gtag('event','contato_enviado')}
+      else throw 0}catch(x){m.textContent='Não deu para enviar agora. Tente de novo ou escreva para suporte@pontograve.com.br.';m.classList.add('erro')}
+    b.disabled=false})})()</script>
+  <p style="font-size:20px"><strong>Prefere e-mail?</strong> <a href="mailto:suporte@pontograve.com.br">suporte@pontograve.com.br</a></p>
   <h2>Sobre o que você pode escrever</h2>
   <ul><li><strong>Livros:</strong> dúvidas sobre o conteúdo do Cinco Notas, erros que você encontrou numa tablatura ou sugestões para os próximos livros.</li><li><strong>Compras e acesso:</strong> problemas com o pagamento, o acesso à área de membros ou o reembolso (garantia de 7 dias pela Hotmart).</li><li><strong>Mapa da pentatônica:</strong> não recebeu o PDF ou quer sair da lista de e-mails.</li><li><strong>App Afinador:</strong> o app não capta o seu baixo ou você encontrou um problema.</li><li><strong>Blog:</strong> um tema que você quer ver explicado, uma correção ou uma dúvida sobre um artigo.</li><li><strong>Parcerias:</strong> escolas, lojas, igrejas e outros músicos.</li></ul>
   <h2>Nas redes</h2>
@@ -77,6 +98,6 @@ gtag('js',new Date());gtag('config','G-DQKNDTQTC2',pgI?{traffic_type:'internal'}
 <script>(function(){var a=document.getElementById('aviso-cookies'),v=null;try{v=localStorage.getItem('pg-cookies')}catch(e){}
 if(!v)a.hidden=false;a.addEventListener('click',function(e){var b=e.target.closest('[data-cookies]');if(!b)return;var r=b.dataset.cookies;
 try{localStorage.setItem('pg-cookies',r)}catch(e){}if(r==='sim'){gtag('consent','update',{analytics_storage:'granted',ad_storage:'granted',ad_user_data:'granted',ad_personalization:'granted'});if(window.fbq)fbq('consent','grant');}a.hidden=true;});})()</script>
-<script src="/assets/js/site.js?v=872fbfb3" defer></script>
+<script src="/assets/js/site.js?v=ae6b8553" defer></script>
 </body>
 </html>
