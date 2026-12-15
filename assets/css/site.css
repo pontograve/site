@@ -1239,3 +1239,4 @@ body.pag-mapa h1, body.pag-mapa h2{font-family:var(--cond);font-weight:400;text-
 .redes-contato svg{width:21px;height:21px;color:currentColor}
 @media (hover:hover){.redes-contato a:hover{color:#8A5A0B;border-color:#8A5A0B}}
 .prosa .redes-contato a{color:#4A433A!important}@media (hover:hover){.prosa .redes-contato a:hover{color:#8A5A0B!important}}
+.brilho-cursor{display:none!important}

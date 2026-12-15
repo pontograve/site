@@ -107,7 +107,7 @@
 
   /* ---------- Brilho que segue o cursor ---------- */
   const brilho = $('.brilho-cursor');
-  if (brilho && !toque && !reduz) {
+  if (brilho && false) {   // 15/12: efeito de luz que seguia o mouse desligado (pedido do usuário)
     let bx = innerWidth / 2, by = innerHeight / 2, cx = bx, cy = by;
     addEventListener('pointermove', e => { bx = e.clientX; by = e.clientY; });
     (function seguir() { cx += (bx - cx) * 0.12; cy += (by - cy) * 0.12; brilho.style.transform = `translate(${cx}px, ${cy}px)`; requestAnimationFrame(seguir); })();
