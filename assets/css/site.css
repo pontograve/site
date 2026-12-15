@@ -1183,3 +1183,21 @@ details.resposta > summary { cursor: pointer; font-weight: 700; }
 .tr-tempo span { margin-right: 4px; }
 .tr-tempo button { border: 1px solid currentColor; background: none; color: inherit; border-radius: 999px; padding: 4px 12px; font: inherit; cursor: pointer; opacity: .7; }
 .tr-tempo button.sel { opacity: 1; background: var(--ouro, #c9a227); border-color: var(--ouro, #c9a227); color: #111; font-weight: 700; }
+
+/* Auditoria 15/12: contraste do "Cordas", foto do baixo sem roubar cliques, letras com folga */
+.baixo-partes .bp-info{color:#F2ECE2}.baixo-partes .bp-info strong{color:#E2B45E!important}
+.bp-svg image{pointer-events:none}
+pre{line-height:1.5}
+@media (max-width:600px){.pb-topo h1,.pb-abre h1,h1.pb-tit{line-height:1.02!important}}
+
+.titulo-letras{opacity:0;transform:translateY(.25em);transition:opacity .7s,transform .7s cubic-bezier(.2,.8,.2,1)}.titulo-letras.visivel{opacity:1;transform:none}
+.revelar{transform:translateY(16px)}
+@media (prefers-reduced-motion:reduce){.titulo-letras{opacity:1;transform:none}}
+
+/* Auditoria 15/12: cookies num cartão no canto (não cobre os botões do topo) */
+@media (min-width:700px){.aviso-cookies{left:auto;right:20px;bottom:20px;max-width:340px;margin:0;gap:10px 12px;padding:16px 18px;font-size:14px}}
+/* /mapa/: destaque mais escuro no papel e títulos na letra da marca */
+.tema-claro .brinde-topo .o, .tema-claro .mapa-pag .o, body.pag-mapa .o{color:#8A5A0B}
+body.pag-mapa h1, body.pag-mapa h2{font-family:var(--cond);font-weight:400;text-transform:uppercase;letter-spacing:.005em}
+.secao > .wrap > .brinde .o, .secao > .wrap > .brinde .rot{color:#8A5A0B!important}
+.secao > .wrap > .brinde h2{font-family:var(--cond);font-weight:400;text-transform:uppercase;letter-spacing:.005em;line-height:.98}

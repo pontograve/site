@@ -127,17 +127,15 @@
   menu && menu.addEventListener('click', () => $('.nav ul').classList.toggle('aberto'));
 
   /* ---------- Revelar ao rolar e títulos letra a letra ---------- */
-  $$('.titulo-letras').forEach(t => {
-    let i = 0;
-    const partir = n => { [...n.childNodes].forEach(c => {
-      if (c.nodeType === 3) { const frag = document.createDocumentFragment();
-        c.textContent.split(/(\s+)/).forEach(p => { if (/^\s+$/.test(p)) frag.append(p); else if (p) { const w = document.createElement('span'); w.style.whiteSpace = 'nowrap';
-          [...p].forEach(ch => { const s = document.createElement('span'); s.className = 'l'; s.textContent = ch; s.style.transitionDelay = (i++ * 0.025) + 's'; w.append(s); }); frag.append(w); } });
-        c.replaceWith(frag); } else partir(c); }); };
-    partir(t);
-  });
-  const obs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visivel'); obs.unobserve(e.target); } }), { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
-  $$('.revelar, .titulo-letras').forEach(el => obs.observe(el));
+  // Auditoria 15/12: o título fica inteiro no HTML (entra suave, sem partir em letras); o que já está na tela,
+  // acima dela ou no alvo de um link (#produtos) aparece na hora, e tudo aparece em 2,5 s mesmo sem rolar
+  const mostrar = el => el.classList.add('visivel');
+  const obs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { mostrar(e.target); obs.unobserve(e.target); } }), { threshold: 0.01, rootMargin: '0px 0px 15% 0px' });
+  const els = $$('.revelar, .titulo-letras');
+  els.forEach(el => { if (el.getBoundingClientRect().top < innerHeight) mostrar(el); else obs.observe(el); });
+  const doHash = () => { const a = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1))); if (a) a.querySelectorAll('.revelar, .titulo-letras').forEach(mostrar); };
+  doHash(); addEventListener('hashchange', doHash);
+  setTimeout(() => els.forEach(mostrar), 2500);
 
   /* ---------- Contadores ---------- */
   const obsN = new IntersectionObserver(es => es.forEach(e => {
