@@ -124,7 +124,11 @@
     if (barra) barra.style.width = Math.min(100, y / (document.body.scrollHeight - innerHeight) * 100) + '%';
   }, { passive: true });
   const menu = $('.menu-btn');
-  menu && menu.addEventListener('click', () => $('.nav ul').classList.toggle('aberto'));
+  // auditoria 15/12: o botão vira × com o menu aberto; Esc e tocar num link fecham
+  const fechaMenu = () => { $('.nav ul').classList.remove('aberto'); menu.classList.remove('aberto'); menu.setAttribute('aria-label', 'Abrir o menu'); menu.setAttribute('aria-expanded', 'false'); };
+  menu && menu.addEventListener('click', () => { const ab = $('.nav ul').classList.toggle('aberto'); menu.classList.toggle('aberto', ab); menu.setAttribute('aria-label', ab ? 'Fechar menu' : 'Abrir o menu'); menu.setAttribute('aria-expanded', ab); });
+  menu && addEventListener('keydown', e => { if (e.key === 'Escape' && $('.nav ul.aberto')) { fechaMenu(); menu.focus(); } });
+  menu && $('.nav ul').addEventListener('click', e => { if (e.target.closest('a')) fechaMenu(); });
 
   /* ---------- Revelar ao rolar e títulos letra a letra ---------- */
   // Auditoria 15/12: o título fica inteiro no HTML (entra suave, sem partir em letras); o que já está na tela,

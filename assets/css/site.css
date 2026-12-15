@@ -1201,3 +1201,17 @@ pre{line-height:1.5}
 body.pag-mapa h1, body.pag-mapa h2{font-family:var(--cond);font-weight:400;text-transform:uppercase;letter-spacing:.005em}
 .secao > .wrap > .brinde .o, .secao > .wrap > .brinde .rot{color:#8A5A0B!important}
 .secao > .wrap > .brinde h2{font-family:var(--cond);font-weight:400;text-transform:uppercase;letter-spacing:.005em;line-height:.98}
+
+/* Auditoria 15/12 (lote 2): menu do celular com fundo sólido e o botão vira × */
+@media (max-width:960px){.nav ul{background:#0E0C0A;box-shadow:0 24px 40px rgba(0,0,0,.6)}}
+.menu-btn .x{display:none}.menu-btn.aberto .tres{display:none}.menu-btn.aberto .x{display:block}
+
+/* Auditoria 15/12 (lote 2): busca no blog */
+.pb-busca{margin-top:26px;max-width:620px}.pb-busca label{display:block;margin-bottom:8px}
+.pb-busca input{width:100%;padding:14px 18px;border-radius:999px;border:1.5px solid rgba(26,22,18,.35);background:#FFFDF8;font:500 17px var(--t-texto,Archivo),sans-serif;color:#1A1612}
+.pb-busca input:focus{outline:2px solid #8A5A0B;outline-offset:2px}
+.pb-busca-msg{margin:10px 4px 0;font-size:14px;color:#4A433A}
+.pb-busca-res{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:2px}
+.pb-busca-res a{display:block;padding:12px 4px;border-bottom:1px solid rgba(26,22,18,.15);text-decoration:none;color:inherit}
+.pb-busca-res small{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#8A5A0B}.pb-busca-res b{font-weight:600}
+@media (hover:hover){.pb-busca-res a:hover b{text-decoration:underline}}

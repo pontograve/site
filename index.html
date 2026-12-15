@@ -761,6 +761,11 @@ a{color:inherit} img{max-width:100%;display:block} button{font:inherit;color:inh
 @media (hover:hover){a.prod:hover{border-color:var(--ouro);transform:translateY(-3px)}}
 @media (max-width:980px){.prod-grid{grid-template-columns:1fr 1fr}}
 @media (max-width:620px){.prod-grid{grid-template-columns:1fr}}
+
+/* auditoria 15/12: menu do celular com fundo sólido, × para fechar e Esc */
+.nav.aberto ul{background:#0E0C0A!important;box-shadow:0 24px 40px rgba(0,0,0,.6)}
+.nav.aberto .menu-cel span:nth-child(1){transform:translateY(6px) rotate(45deg)}.nav.aberto .menu-cel span:nth-child(2){opacity:0}.nav.aberto .menu-cel span:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
+.menu-cel span{transition:transform .25s,opacity .2s}
 </style>
 <!-- Meta Pixel Code -->
 <script>
@@ -782,12 +787,18 @@ var pgI=null;try{var q=location.search;if(/[?&]interno=1/.test(q))localStorage.s
 gtag('js',new Date());gtag('config','G-DQKNDTQTC2',pgI?{traffic_type:'internal'}:{});</script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8083446003723195" crossorigin="anonymous"></script>
 <style>.nav-btns{display:flex;gap:8px;align-items:center}.nav-comece{display:inline-flex}@media (max-width:820px){.nav .btn{padding:11px 14px;font-size:11px}}</style>
+<style>.rodape-site{border-top:1px solid rgba(242,236,226,.14);padding:80px 0 40px;margin-top:0;color:#A39A8E;font-size:15px}.rodape-site .wrap{display:block}
+.rodape-site .grande{font:400 clamp(48px,9vw,130px) Anton,'Archivo Black',sans-serif;text-transform:uppercase;line-height:.9;color:transparent;-webkit-text-stroke:1px rgba(242,236,226,.2);margin-bottom:60px}
+.rodape-site .cols{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:40px}.rodape-site h4{font:700 12px Archivo,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#E2B45E;margin:0 0 16px}
+.rodape-site ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}.rodape-site a{text-decoration:none;color:#A39A8E}.rodape-site a:hover{color:#F2ECE2}
+.rodape-site .base{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-top:60px;padding-top:26px;border-top:1px solid rgba(242,236,226,.14);font-size:13px}.rodape-site .rod-cred{margin-top:18px}
+@media (max-width:960px){.rodape-site .cols{grid-template-columns:1fr 1fr}}@media (max-width:600px){.rodape-site .cols{grid-template-columns:1fr}}</style>
 </head>
 <body>
 
 <header class="nav" onclick="if(event.target.closest('ul a')){this.classList.remove('aberto');this.querySelector('.menu-cel').setAttribute('aria-expanded','false')}"><div class="wrap">
   <a class="marca" href="/" aria-label="Ponto Grave, página inicial"><img src="/assets/icones/logo-fundo-escuro.svg?v=5" alt="Ponto Grave" width="150" height="32" style="display:block;height:32px;width:auto"></a>
-  <ul><li><a href="/aprender/">Aulas</a></li><li><a href="#estilos">Estilos</a></li><li><a href="#anatomia">O baixo</a></li><li><a href="#produtos">Produtos</a></li><li><a href="#blog">Blog</a></li><li><a href="https://afinador.pontograve.com.br/" target="_blank" rel="noopener">Afinador</a></li><li><a href="/sobre/">Sobre</a></li></ul>
+  <ul><li><a href="/aprender/">Aulas</a></li><li><a href="/blog/">Blog</a></li><li><a href="#produtos">Produtos</a></li><li><a href="https://afinador.pontograve.com.br/" target="_blank" rel="noopener">Afinador</a></li><li><a href="/sobre/">Sobre</a></li></ul>
   <button class="menu-cel" type="button" aria-label="Abrir o menu" aria-expanded="false" onclick="var n=this.closest('.nav');n.classList.toggle('aberto');this.setAttribute('aria-expanded',n.classList.contains('aberto'))"><span></span><span></span><span></span></button>
   <a class="btn btn-ouro" href="/comece/">Comece do zero</a>
 </div></header>
@@ -939,11 +950,17 @@ gtag('js',new Date());gtag('config','G-DQKNDTQTC2',pgI?{traffic_type:'internal'}
   </div>
 </div></section>
 
-<footer class="rodape"><div class="wrap">
-  <a href="/" class="rod-logo"><img src="/assets/icones/logo-fundo-escuro.svg?v=5" alt="Ponto Grave" width="150" height="32"></a>
-  <nav class="rod-links"><a href="/comece/">Comece aqui</a><a href="/blog/">Blog</a><a href="/livros/cinco-notas/">Livro</a><a href="/sobre/">Sobre</a><a href="/contato/">Contato</a><a href="/privacidade/">Privacidade</a></nav>
-  <details class="rod-cred"><summary>Créditos das fotos</summary><p>Wikimedia Commons: Precision Bass, Nimbus227 (domínio público) · StingRay, Roadside Guitars (CC BY-SA 2.0) · palheta, Geezer Butler (CC BY-SA 3.0) · baixista, Mostafameraji (CC BY-SA 4.0) · Lakland 5 cordas, Dale Cruse (CC BY 4.0) · flatwound, jd (CC BY-SA 3.0) · Jazz Bass, Sebastiaan ter Burg (CC BY 2.0).</p></details>
-</div></footer>
+<footer class="rodape rodape-site"><div class="wrap">
+  <div class="grande" aria-hidden="true">O baixo é o chão.</div>
+  <div class="cols">
+    <div><img src="/assets/icones/logo-fundo-escuro.svg?v=5" alt="Ponto Grave" width="170" height="36" style="margin-bottom:18px"><p style="color:var(--cinza);max-width:340px;margin:0">Aulas de contrabaixo do iniciante ao avançado: lições grátis, blog com tablaturas e sons reais, livros e ferramentas.</p></div>
+    <div><h4>Aulas</h4><ul><li><a href="/comece/">Comece do zero</a></li><li><a href="/blog/nivel/iniciante/">Iniciante</a></li><li><a href="/blog/nivel/intermediario/">Intermediário</a></li><li><a href="/blog/nivel/avancado/">Avançado</a></li><li><a href="/blog/nivel/profissional/">Profissional</a></li></ul></div>
+    <div><h4>Livros</h4><ul><li><a href="/livros/cinco-notas/">Cinco Notas</a></li><li><a href="/livros/sete-acordes/">Sete Acordes</a></li><li><a href="/livros/sete-modos/">Sete Modos</a></li></ul></div>
+    <div><h4>Conteúdo</h4><ul><li><a href="/blog/">Blog</a></li><li><a href="https://lista.pontograve.com.br/brinde">Mapa da pentatônica</a></li><li><a href="https://afinador.pontograve.com.br/" target="_blank" rel="noopener">App Afinador</a></li></ul></div>
+    <div><h4>Ponto Grave</h4><ul><li><a href="/sobre/">Sobre</a></li><li><a href="https://www.instagram.com/pontograve/">Instagram</a></li><li><a href="https://www.youtube.com/@pontograve">YouTube</a></li><li><a href="https://br.pinterest.com/pontograve/">Pinterest</a></li><li><a href="/contato/">Contato</a></li><li><a href="/privacidade/">Privacidade</a></li></ul></div>
+  </div>
+  <div class="base"><span>© 2026 Ponto Grave. Todos os direitos reservados. Som de baixo do braço interativo: FluidR3 GM (Frank Wen), licença <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. Som das tablaturas: Karoryfer Samples (CC0) e, no slap, "BMC slap bass samples", Bruce H. McCosar, licença <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>.</span><span>pontograve.com.br</span></div>
+<details class="rod-cred"><summary>Créditos das fotos</summary><p>Wikimedia Commons: Precision Bass, Nimbus227 (domínio público) · StingRay, Roadside Guitars (CC BY-SA 2.0) · palheta, Geezer Butler (CC BY-SA 3.0) · baixista, Mostafameraji (CC BY-SA 4.0) · Lakland 5 cordas, Dale Cruse (CC BY 4.0) · flatwound, jd (CC BY-SA 3.0) · Jazz Bass, Sebastiaan ter Burg (CC BY 2.0).</p></details></div></footer>
 
 <script>
 /* ===================== Áudio: amostras reais do site + bateria sintetizada ===================== */
@@ -1600,6 +1617,8 @@ document.querySelectorAll('a[href^="https://afinador.pontograve.com.br"]').forEa
   if (jan) { e.preventDefault(); jan.focus(); }
 }));
 </script>
+<script>addEventListener('keydown',e=>{if(e.key==='Escape'){const n=document.querySelector('.nav.aberto');if(n){n.classList.remove('aberto');const b=n.querySelector('.menu-cel');b.setAttribute('aria-expanded','false');b.setAttribute('aria-label','Abrir o menu');b.focus()}}});
+document.querySelector('.menu-cel')&&document.querySelector('.menu-cel').addEventListener('click',function(){this.setAttribute('aria-label',this.closest('.nav').classList.contains('aberto')?'Fechar menu':'Abrir o menu')});</script>
 <style>.aviso-cookies{position:fixed;left:16px;right:16px;bottom:16px;z-index:99;max-width:560px;margin:0 auto;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:14px 18px;border-radius:14px;background:#1A1714;color:#F2ECE2;font:500 14px Archivo,sans-serif;box-shadow:0 18px 40px rgba(0,0,0,.5)}@media (min-width:700px){.aviso-cookies{left:auto;right:20px;bottom:20px;max-width:340px;margin:0}}.aviso-cookies[hidden]{display:none}.aviso-cookies p{margin:0}.aviso-cookies a{color:#E2B45E}.aviso-cookies div{display:flex;gap:8px}.aviso-cookies button{cursor:pointer;border-radius:40px;padding:9px 16px;font:700 12px Archivo,sans-serif;letter-spacing:.06em;text-transform:uppercase;border:1px solid rgba(242,236,226,.4);background:transparent;color:#F2ECE2}.aviso-cookies .btn-ouro{background:#E2B45E;border-color:#E2B45E;color:#0E0C0A}</style>
 <div class="aviso-cookies" id="aviso-cookies" hidden role="dialog" aria-label="Aviso de cookies"><p>Usamos cookies para medir as visitas e melhorar o site. <a href="/privacidade/">Saiba mais</a></p>
 <div><button type="button" class="btn btn-linha" data-cookies="nao">Recusar</button><button type="button" class="btn btn-ouro" data-cookies="sim">Aceitar</button></div></div>

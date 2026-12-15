@@ -201,7 +201,7 @@
         else { dados.notas.forEach((n, i) => { if (n.col === col) { papel.querySelector(`[data-i="${i}"]`).classList.add('on'); cursores.forEach((c, r) => { if (r === sist(n.tempo)) { c.style.left = xT(n.tempo) + '%'; c.style.opacity = 1; } else c.style.opacity = 0; }); } }); } }
       pre.querySelectorAll('.on').forEach(x => x.classList.remove('on')); if (col == null) return; pre.querySelectorAll(`[data-c="${col}"]`).forEach(x => { if (/[\dxgTP]/.test(x.textContent)) x.classList.add('on'); }); };
     let segura = false;
-    const parar = () => { if (segura) { segura = false; acesa(false); } timers.forEach(clearTimeout); timers = []; cortar(); acende(null); st.textContent = ''; if (palco) btn.classList.remove('on'); else btn.textContent = '▶ Ouvir'; if (ativo === parar) ativo = null; };
+    const parar = () => { if (segura) { segura = false; acesa(false); } timers.forEach(clearTimeout); timers = []; cortar(); acende(null); st.textContent = ''; if (palco) { btn.classList.remove('on'); btn.setAttribute('aria-label', 'Tocar'); btn.setAttribute('aria-pressed', 'false'); } else btn.textContent = '▶ Ouvir'; if (ativo === parar) ativo = null; };
     // 11/12: o Repetir agenda a próxima volta pelo relógio do áudio, emendada no fim da anterior (antes recomeçava
     // por setTimeout no fim + 0,15 s e a volta engasgava); a próxima é agendada um pouco antes do fim desta
     const tocar = (contar, inicio) => {
@@ -220,7 +220,7 @@
     btn.onclick = async () => { ultimoBtn = btn;
       if (palco ? btn.classList.contains('on') : btn.textContent.includes('Parar')) return parar();
       ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume();
-      if (ativo) ativo(); ativo = parar; if (palco) btn.classList.add('on'); else btn.textContent = '❚❚ Parar'; st.textContent = 'Carregando…';
+      if (ativo) ativo(); ativo = parar; if (palco) { btn.classList.add('on'); btn.setAttribute('aria-label', 'Parar'); btn.setAttribute('aria-pressed', 'true'); } else btn.textContent = '❚❚ Parar'; st.textContent = 'Carregando…';
       try { await mapa(); await Promise.all([...dados.notas.map(n => carregar(amostra(som, n)[1])), ...(piano && dados.cifras.length ? Object.values(PIANO).map(n => carregar(`/assets/audio/jazz/${n}.mp3`)) : [])]); } catch (e) { st.textContent = 'Não deu para carregar o som.'; return; }
       tocar(true); if (!segura) { segura = true; acesa(true); }
       if (window.gtag) gtag('event', 'tab_ouvir', { som, pagina: location.pathname });
