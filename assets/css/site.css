@@ -1225,3 +1225,11 @@ body.pag-mapa h1, body.pag-mapa h2{font-family:var(--cond);font-weight:400;text-
 .form-contato button{justify-self:start}.form-contato button:disabled{opacity:.6}
 .fc-robo{position:absolute!important;left:-9999px}
 .fc-msg{margin:0!important;font-weight:600}.fc-msg.ok{color:#2E6B2E}.fc-msg.erro{color:#A3301F}
+
+/* 15/12: ícones das redes no Contato */
+.prosa .redes-contato{list-style:none;padding:0;margin:18px 0 22px;display:flex;flex-wrap:wrap;gap:12px}
+.prosa .redes-contato li{margin:0;padding:0}.prosa .redes-contato li::before{content:none}
+.redes-contato a{display:flex;align-items:center;gap:12px;padding:12px 18px 12px 14px;border:1px solid rgba(26,22,18,.2);border-radius:12px;background:#FFFDF8;text-decoration:none!important;color:#1A1612;transition:border-color .2s,transform .2s}
+.redes-contato svg{width:30px;height:30px;flex:none;color:#8A5A0B}
+.redes-contato span{display:grid;line-height:1.2}.redes-contato b{font-size:16px}.redes-contato small{font-size:13px;color:#5A5248}
+@media (hover:hover){.redes-contato a:hover{border-color:#8A5A0B;transform:translateY(-2px)}}
