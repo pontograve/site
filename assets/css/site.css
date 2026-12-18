@@ -1240,3 +1240,8 @@ body.pag-mapa h1, body.pag-mapa h2{font-family:var(--cond);font-weight:400;text-
 @media (hover:hover){.redes-contato a:hover{color:#8A5A0B;border-color:#8A5A0B}}
 .prosa .redes-contato a{color:#4A433A!important}@media (hover:hover){.prosa .redes-contato a:hover{color:#8A5A0B!important}}
 .brilho-cursor{display:none!important}
+
+/* 18/12: logo novo: duas linhas no computador, uma linha no celular */
+.marca .marca-1l{display:none}
+.nav .marca img.marca-2l{height:46px;width:auto;display:block}
+@media (max-width:760px){.marca .marca-2l{display:none!important}.marca .marca-1l{display:block!important;height:26px;width:auto}}
