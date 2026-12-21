@@ -1245,3 +1245,7 @@ body.pag-mapa h1, body.pag-mapa h2{font-family:var(--cond);font-weight:400;text-
 .marca .marca-1l{display:none}
 .nav .marca img.marca-2l{height:46px;width:auto;display:block}
 @media (max-width:760px){.marca .marca-2l{display:none!important}.marca .marca-1l{display:block!important;height:26px;width:auto}}
+
+/* 21/12: convite do Mapa no topo do /comece/ (sem a caixa da .prosa em volta) */
+.prosa.comece-mapa { background: none; padding: 0; max-width: 760px; margin: 28px auto 8px; }
+.prosa.comece-mapa .convite-mapa { margin: 0; }
