@@ -18,7 +18,8 @@
     const b = ultimoBtn || bts.find(vis) || (bts.length === 1 && bts[0]); if (!b) return;
     e.preventDefault(); b.click(); });
   const SONS = { eletrico: 'Elétrico (dedo)', jazz: 'Jazz Bass', flat: 'Flatwound', palheta: 'Palheta', palm: 'Palheta + palm mute' };
-  const ABERTA = { B: 23, E: 28, A: 33, D: 38, G: 43 };
+  const ABERTA = { B: 23, E: 28, A: 33, D: 38, G: 43, C: 48 };
+  const cordasDe = ns => 'CGDAEB'.split('').filter(c => 'GDAE'.includes(c) || ns.some(n => n.corda === c || (c === 'B' && n.corda === 'C')));   // P5-2 (22/12): 5 e 6 cordas só quando a tablatura usa (corda Dó = baixo de 6, mostra a Si também)
   const BASE = '/assets/audio/tab/';
   let ctx, MAPA = null, ativo = null, bus = null;
   // 03/12: todo som passa por um 'bus'; ao parar, o bus é cortado e as notas já agendadas somem na hora
@@ -55,7 +56,7 @@
   // Lê a tablatura: linhas de corda (G|, D|, A|, E|, B|), contagem opcional (1 e 2 e…) e linha de slap (T/P)
   function ler(texto) {
     const L = texto.replace(/\r/g, '').split('\n');
-    const cordas = L.map((l, i) => [l, i]).filter(([l]) => /^[GDAEB]\|/.test(l));
+    const cordas = L.map((l, i) => [l, i]).filter(([l]) => /^[CGDAEB]\|/.test(l));
     const cont = L.find(l => /^[\s|]+\(?1\)?(\s|\||$)/.test(l) && !/\((?![1-9e&a]\))/.test(l));   // P2-2: '(e)', '(&)', '(a)' também são pausa; 03/12: '1 2 3 4 (dedos)' não é contagem; 09/12: aceita '|' na contagem; 10/12: '(3)' = pausa no tempo 3
     const slapL = L.find(l => /^\s+[TP](\s+[TP])+\s*$/.test(l));
     const notas = [], pausas = [];
@@ -145,11 +146,11 @@
     // 03/12: braço desenhado com as notas da tablatura; a nota que toca acende (trilha Comece no baixo)
     let braco = null;
     if (cx.dataset.braco === '1') {
-      const TODAS = todos.flatMap(d => d.notas), CORD = ['G', 'D', 'A', 'E'], maxC = Math.max(4, ...TODAS.map(n => n.casa || 0)) + 1;
-      const W = 640, H = 150, x0 = 46, dx = (W - x0 - 12) / maxC, y = i => 24 + i * 32, cx_ = c => c === 0 ? x0 - 20 : x0 + (c - .5) * dx;
+      const TODAS = todos.flatMap(d => d.notas), CORD = cordasDe(TODAS), maxC = Math.max(4, ...TODAS.map(n => n.casa || 0)) + 1;
+      const W = 640, H = 22 + CORD.length * 32, x0 = 46, dx = (W - x0 - 12) / maxC, y = i => 24 + i * 32, cx_ = c => c === 0 ? x0 - 20 : x0 + (c - .5) * dx;
       let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Braço do baixo com as notas do exercício"><rect x="${x0}" y="10" width="${W - x0 - 12}" height="${H - 32}" rx="4" class="bb-madeira"/>`;
       for (let c = 0; c <= maxC; c++) svg += `<line x1="${x0 + c * dx}" y1="10" x2="${x0 + c * dx}" y2="${H - 22}" class="${c ? 'bb-traste' : 'bb-pestana'}"/>`;
-      [3, 5, 7, 9].filter(c => c <= maxC).forEach(c => svg += `<circle cx="${x0 + (c - .5) * dx}" cy="${(y(1) + y(2)) / 2}" r="4" class="bb-marca"/>`);
+      [3, 5, 7, 9].filter(c => c <= maxC).forEach(c => svg += `<circle cx="${x0 + (c - .5) * dx}" cy="${(y(0) + y(CORD.length - 1)) / 2}" r="4" class="bb-marca"/>`);
       CORD.forEach((c, i) => svg += `<line x1="${x0 - 30}" y1="${y(i)}" x2="${W - 12}" y2="${y(i)}" class="bb-corda" style="stroke-width:${1 + i * .5}"/><text x="8" y="${y(i) + 4}" class="bb-nome">${c}</text>`);
       for (let c = 1; c <= maxC; c++) svg += `<text x="${x0 + (c - .5) * dx}" y="${H - 6}" class="bb-num">${c}</text>`;
       const vistos = new Set();
@@ -169,18 +170,18 @@
       papel = document.createElement('div'); papel.className = 'ss-papel-l';
       pintar = () => {
       POR = window.innerWidth < 600 ? 8 : 16;
-      const CORDAS = ['G', 'D', 'A', 'E'], yC = i => 18 + i * 26, comp = dados.total >= 8 ? 4 : dados.total, nS = varios() ? Math.ceil(dados.total / POR) : 1;
+      const CORDAS = cordasDe(todos.flatMap(d => d.notas)), ALT = 6 + CORDAS.length * 26, yC = i => 18 + i * 26, comp = dados.total >= 8 ? 4 : dados.total, nS = varios() ? Math.ceil(dados.total / POR) : 1;
       let html = '';
       for (let r = 0; r < nS; r++) {
         const t0 = r * POR * (nS > 1 ? 1 : 0), t1 = nS > 1 ? Math.min(dados.total, t0 + POR) : dados.total, den = t => sist(t) === r;
         const xB = t => t === t0 ? 4 : t >= t0 + span() ? 996 : (3 + (t - t0) / span() * 94) * 10 - 12;
-        let svg = `<svg viewBox="0 0 1000 110" preserveAspectRatio="none" aria-hidden="true">`;
+        let svg = `<svg viewBox="0 0 1000 ${ALT}" preserveAspectRatio="none" aria-hidden="true">`;
         CORDAS.forEach((c, i) => svg += `<line class="lin" x1="0" y1="${yC(i)}" x2="${t1 - t0 < span() ? xB(t1) : 1000}" y2="${yC(i)}"/>`);
-        for (let t = t0; t <= t1; t += comp) svg += `<line class="bar" x1="${xB(t)}" y1="${yC(0)}" x2="${xB(t)}" y2="${yC(3)}"/>`;
+        for (let t = t0; t <= t1; t += comp) svg += `<line class="bar" x1="${xB(t)}" y1="${yC(0)}" x2="${xB(t)}" y2="${yC(CORDAS.length - 1)}"/>`;
         svg += '</svg>';
         const notasHtml = dados.notas.map((n, i) => den(n.tempo) ? `<span class="sn${n.ghost || n.x ? ' g' : ''}" data-i="${i}" style="left:${xT(n.tempo)}%;top:${yC(CORDAS.indexOf(n.corda))}px">${n.x ? 'x' : n.casa}</span>` : '').join('');
         const cifs = dados.cifras.filter(c => den(c.tempo)), conts = dados.contagem.filter(c => den(c.tempo));
-        html += `<div class="sc-sist">${dados.cifras.length ? `<div class="sc-cifras">${cifs.map(c => `<b style="left:${xT(c.tempo)}%">${c.nome}</b>`).join('')}</div>` : ''}<div class="sc-tab">${svg}${notasHtml}<i class="sc-cursor"></i></div>${dados.pausas && dados.pausas.length ? `<div class="sc-cont" aria-label="Contagem; entre parênteses, pausa">${conts.map(c => `<b class="${c.pausa ? 'pz' : ''}" style="left:${xT(c.tempo)}%">${c.t}</b>`).join('')}</div>` : ''}</div>`;   // 10/12: com pausa, mostra a contagem embaixo
+        html += `<div class="sc-sist">${dados.cifras.length ? `<div class="sc-cifras">${cifs.map(c => `<b style="left:${xT(c.tempo)}%">${c.nome}</b>`).join('')}</div>` : ''}<div class="sc-tab"${CORDAS.length > 4 ? ` style="height:${ALT}px"` : ''}>${svg}${notasHtml}<i class="sc-cursor"></i></div>${dados.pausas && dados.pausas.length ? `<div class="sc-cont" aria-label="Contagem; entre parênteses, pausa">${conts.map(c => `<b class="${c.pausa ? 'pz' : ''}" style="left:${xT(c.tempo)}%">${c.t}</b>`).join('')}</div>` : ''}</div>`;   // 10/12: com pausa, mostra a contagem embaixo
       }
       papel.innerHTML = html;
       cursores = [...papel.querySelectorAll('.sc-cursor')]; cursor = cursores[0]; };
