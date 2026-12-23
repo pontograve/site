@@ -160,8 +160,13 @@
     // B2-1 (23/12): resp guarda o índice da opção no texto da aula (data-o), não a posição na tela (resp_v: 2). Respostas de antes são convertidas
     // pelo giro antigo; testes do Iniciante (que não guardavam a 1ª resposta) aproveitam as perguntas já acertadas. Nada é zerado.
     const opcoes = q => [...q.querySelectorAll('.quiz-ops button')], certaO = q => +opcoes(q)[+q.dataset.certa].dataset.o;
-    if (minimo && PGP.aula(k).resp_v !== 2) { const a = PGP.aula(k), v = a.resp || [];
-      PGP.converter(k, { resp_v: 2, resp: perguntas.map((q, i) => v[i] != null ? (v[i] + (+q.dataset.giro || 0)) % opcoes(q).length : !v.length && (a.quiz || [])[i] ? certaO(q) : null) }); }
+    // Fase 4 (24/12): cada resposta pertence a uma pergunta (data-q), não a uma posição. resp_ids guarda a ordem em que foram dadas; quando a lista
+    // do teste muda, a resposta vai junto com a pergunta e a pergunta nova fica livre. Sem resp_ids, vale a ordem publicada até 23/12 (data-antes).
+    const ids = perguntas.map(q => q.dataset.q || '');
+    if (minimo && (PGP.aula(k).resp_v !== 2 || (PGP.aula(k).resp_ids || []).join() !== ids.join())) { const a = PGP.aula(k), v = a.resp || [], antes = JSON.parse(aula.dataset.antes || 'null') || perguntas.map(q => [q.dataset.q, +q.dataset.giro || 0, certaO(q)]);
+      const ordem = a.resp_ids || antes.map(x => x[0]);
+      PGP.converter(k, { resp_v: 2, resp_ids: ids, resp: perguntas.map(q => { const i = ordem.indexOf(q.dataset.q); if (i < 0) return null; if (a.resp_v === 2) return v[i] != null ? v[i] : null;
+        return v[i] != null ? (v[i] + antes[i][1]) % opcoes(q).length : !v.length && (a.quiz || [])[i] ? certaO(q) : null; }) }); }
     const precisa = Math.ceil(minimo * perguntas.length - 1e-9);
     const placar = () => { const r = PGP.aula(k).resp || []; return { respondidas: perguntas.filter((_, i) => r[i] != null).length, acertos: perguntas.filter((q, i) => r[i] === certaO(q)).length }; };
     const quizOk = () => { if (minimo) { const pl = placar(); return pl.respondidas === perguntas.length && pl.acertos >= precisa; } const q = PGP.aula(k).quiz || []; return perguntas.every((_, i) => q[i]); };
@@ -179,7 +184,7 @@
         const fixar = j => { q.querySelectorAll('button').forEach((b, bi) => { b.disabled = true; b.classList.toggle('certa', bi === certa); b.classList.toggle('errada', bi === j && j !== certa); });
           expl.hidden = false; expl.setAttribute('role', 'status');
           expl.innerHTML = j === certa ? '<strong>Certo!</strong> ' + expl.dataset.texto : `<strong>Errou.</strong> ${porQue(j)}${expl.dataset.texto}${q.dataset.url ? ` Reveja <a href="${q.dataset.url}">${q.dataset.tit}</a>.` : ''}`; };
-        q.querySelectorAll('button').forEach((b, bi) => b.onclick = () => { const r = (PGP.aula(k).resp || []).slice(); if (r[i] != null) return; r[i] = +b.dataset.o; PGP.atualizar(k, { resp: r, resp_v: 2, comp }); ev('exercicio_resposta', { aula: k, pergunta: i + 1, acerto: bi === certa ? 1 : 0 }); fixar(bi); mostrar(); });
+        q.querySelectorAll('button').forEach((b, bi) => b.onclick = () => { const r = (PGP.aula(k).resp || []).slice(); if (r[i] != null) return; r[i] = +b.dataset.o; PGP.atualizar(k, { resp: r, resp_v: 2, resp_ids: ids, comp }); ev('exercicio_resposta', { aula: k, pergunta: i + 1, acerto: bi === certa ? 1 : 0 }); fixar(bi); mostrar(); });
         const r0 = (PGP.aula(k).resp || [])[i]; if (r0 != null) fixar(opcoes(q).findIndex(b => +b.dataset.o === r0));
         return;
       }
@@ -205,7 +210,7 @@
       if (dom) caixa.innerHTML = `<strong>✓ ${aula.dataset.rotulo || 'Lição dominada'}${a.bpm ? ` a ${a.bpm} BPM` : ''}.</strong> Quando quiser, siga para a próxima.${treino ? '' : ' <button type="button" class="aval-refazer">Refazer</button>'}`;
       else if (a.tentou) caixa.innerHTML = a.tentou;
       document.dispatchEvent(new CustomEvent('pg-progresso'));
-      const r = caixa.querySelector('.aval-refazer'); if (r) r.onclick = () => { if (minimo) { PGP.atualizar(k, { estado: 'em-pratica', tentou: '', resp: [], resp_v: 2, quiz: [] }); location.reload(); return; } PGP.atualizar(k, { estado: 'em-pratica', tentou: '' }); mostrar(); };
+      const r = caixa.querySelector('.aval-refazer'); if (r) r.onclick = () => { if (minimo) { PGP.atualizar(k, { estado: 'em-pratica', tentou: '', resp: [], resp_v: 2, resp_ids: ids, quiz: [] }); location.reload(); return; } PGP.atualizar(k, { estado: 'em-pratica', tentou: '' }); mostrar(); };
     };
     // P2-7 (10/12): "dominada" = quiz + BPM meta + rubrica no mínimo do nível (+ confirmações da tarefa, ex.: "de memória" na prova)
     const registrar = (bpm, rubrica, conf) => {
