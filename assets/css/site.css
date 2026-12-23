@@ -1298,3 +1298,6 @@ g.pn.on { stroke: none; }
 .caixa-ler > b { display: block; margin-bottom: 6px; }
 .caixa-ler ul { margin: 0; padding-left: 18px; }
 .caixa-ler li { margin: 4px 0; }
+
+/* 23/12: no celular o aviso de cookies vira uma faixa baixa, para não cobrir os botões (comprar, lição 1, Mapa) */
+@media (max-width:699px){.aviso-cookies{left:0!important;right:0!important;bottom:0!important;max-width:none!important;border-radius:0!important;flex-wrap:nowrap!important;gap:10px!important;padding:7px 12px!important;font-size:12px!important;line-height:1.3!important}.aviso-cookies p{flex:1 1 auto!important;min-width:0}.aviso-cookies div{flex:none;gap:6px!important}.aviso-cookies button{min-height:40px;padding:6px 11px!important;font-size:11px!important;letter-spacing:.02em!important}}

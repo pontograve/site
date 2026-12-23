@@ -14,7 +14,7 @@
 <link rel="icon" href="/favicon.ico?v=6" sizes="16x16 24x24 32x32 48x48 64x64"><link rel="icon" href="/assets/marca/favicon.svg?v=6" type="image/svg+xml" sizes="any"><link rel="apple-touch-icon" sizes="180x180" href="/assets/marca/apple-touch-icon.png?v=5">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;500;600;700&family=JetBrains+Mono&display=swap&family=Anton&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400">
-<link rel="stylesheet" href="/assets/css/site.css?v=65518415">
+<link rel="stylesheet" href="/assets/css/site.css?v=bb17b0c1">
 <!-- Meta Pixel Code -->
 <script>
 !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};
@@ -32,7 +32,9 @@ fbq('track', 'PageView');}
 var pgC=null;try{pgC=localStorage.getItem('pg-cookies')}catch(e){}
 gtag('consent','default',{analytics_storage:pgC==='sim'?'granted':'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
 var pgI=null;try{var q=location.search;if(/[?&]interno=1/.test(q))localStorage.setItem('pg-interno','1');if(/[?&]interno=0/.test(q))localStorage.removeItem('pg-interno');pgI=localStorage.getItem('pg-interno')}catch(e){}
-gtag('js',new Date());gtag('config','G-DQKNDTQTC2',pgI?{traffic_type:'internal'}:{});</script>
+gtag('js',new Date());gtag('config','G-DQKNDTQTC2',pgI?{traffic_type:'internal'}:{});
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var h=a.href,n=/pay\.hotmart\.com/.test(h)?'comprar_clique':/\/livros\/cinco-notas/.test(h)&&location.pathname!==a.pathname?'livro_clique':/\/brinde/.test(h)?'mapa_clique':'';
+if(n)gtag('event',n,{origem:location.pathname,botao:(a.textContent||'').replace(/\s+/g,' ').trim().slice(0,60)});},true);</script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8083446003723195" crossorigin="anonymous"></script>
 
 </head>
@@ -60,7 +62,7 @@ gtag('js',new Date());gtag('config','G-DQKNDTQTC2',pgI?{traffic_type:'internal'}
 G|----------------|----------------|
 D|----------------|----------------|
 A|5-------5-------|0-------0-------|
-E|----------------|----------------|</code></pre></div><script src="/assets/js/tab-ouvir.js?v=65518415" defer></script>
+E|----------------|----------------|</code></pre></div><script src="/assets/js/tab-ouvir.js?v=bb17b0c1" defer></script>
   
   <h3>Toque junto com a banda</h3><div class="tab-ouvir tab-troca" data-som="eletrico" data-bateria="1" data-braco="1" data-piano="1" data-bpm="60"><p class="troca-tit">Toca no 1 e no 3, cala no 2 e no 4</p><div class="troca-bts" role="group" aria-label="Escolha a linha"><button type="button" class="troca-bt on" data-i="0" aria-pressed="true">Nota presa (casa 5)</button><button type="button" class="troca-bt" data-i="1" aria-pressed="false">Corda solta</button><button type="button" class="troca-bt" data-i="2" aria-pressed="false">As duas, alternando</button></div><pre role="img" aria-label="Tablatura, 4 notas: corda Lá casa 5, corda Lá casa 5, corda Lá casa 5, corda Lá casa 5."><code>  1   (2) 3   (4)  1   (2) 3   (4)
 G|----------------|----------------|
@@ -74,7 +76,7 @@ E|----------------|----------------|</code></pre><pre role="img" aria-label="Tab
 G|----------------|----------------|
 D|----------------|----------------|
 A|5-------5-------|0-------0-------|
-E|----------------|----------------|</code></pre></div><script src="/assets/js/tab-ouvir.js?v=65518415" defer></script><script src="/assets/js/gravar.js?v=65518415" defer></script>
+E|----------------|----------------|</code></pre></div><script src="/assets/js/tab-ouvir.js?v=bb17b0c1" defer></script><script src="/assets/js/gravar.js?v=bb17b0c1" defer></script>
   <h2>Exercício</h2><p>A 60 BPM, toque o Ré (casa 5 da corda Lá) no tempo 1 e no 3 e faça a corda calar no 2 e no 4, aliviando o dedo. Depois faça o mesmo com a corda Lá solta: para calar, encoste um dedo da mão esquerda de leve na corda. O polegar da mão direita fica apoiado na corda Mi.</p>
   <p class="pronto-quando"><strong>Pronto quando:</strong> Entre uma nota e outra não sobra nenhum som: só a nota que você está tocando.</p>
   <section class="aula-aval" data-aula="abafar-as-cordas" data-comp="TEC-I-3" data-nivel="Iniciante" data-bpm="60" data-rotulo="Lição dominada" data-rubex="{&quot;ruido&quot;:3}">
@@ -88,7 +90,7 @@ E|----------------|----------------|</code></pre></div><script src="/assets/js/t
   
   
 </article>
-  <script src="/assets/js/progresso.js?v=65518415" defer></script><script src="/assets/js/comece.js?v=65518415" defer></script><div class="fim-artigo"><a class="btn btn-ouro" href="/comece/licao-5/">Lição 7: Ritmo: o seu trabalho principal <span class="seta">→</span></a></div></div>
+  <script src="/assets/js/progresso.js?v=bb17b0c1" defer></script><script src="/assets/js/comece.js?v=bb17b0c1" defer></script><div class="fim-artigo"><a class="btn btn-ouro" href="/comece/licao-5/">Lição 7: Ritmo: o seu trabalho principal <span class="seta">→</span></a></div></div>
 </main>
 <footer class="rodape"><div class="wrap">
   <div class="grande" aria-hidden="true">O baixo é o chão.</div>
@@ -107,6 +109,6 @@ E|----------------|----------------|</code></pre></div><script src="/assets/js/t
 <script>(function(){var a=document.getElementById('aviso-cookies'),v=null;try{v=localStorage.getItem('pg-cookies')}catch(e){}
 if(!v)a.hidden=false;a.addEventListener('click',function(e){var b=e.target.closest('[data-cookies]');if(!b)return;var r=b.dataset.cookies;
 try{localStorage.setItem('pg-cookies',r)}catch(e){}if(r==='sim'){gtag('consent','update',{analytics_storage:'granted',ad_storage:'granted',ad_user_data:'granted',ad_personalization:'granted'});if(window.fbq)fbq('consent','grant');}a.hidden=true;});})()</script>
-<script src="/assets/js/site.js?v=65518415" defer></script>
+<script src="/assets/js/site.js?v=bb17b0c1" defer></script>
 </body>
 </html>

@@ -14,7 +14,7 @@
 <link rel="icon" href="/favicon.ico?v=6" sizes="16x16 24x24 32x32 48x48 64x64"><link rel="icon" href="/assets/marca/favicon.svg?v=6" type="image/svg+xml" sizes="any"><link rel="apple-touch-icon" sizes="180x180" href="/assets/marca/apple-touch-icon.png?v=5">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;500;600;700&family=JetBrains+Mono&display=swap&family=Anton&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400">
-<link rel="stylesheet" href="/assets/css/site.css?v=65518415">
+<link rel="stylesheet" href="/assets/css/site.css?v=bb17b0c1">
 <!-- Meta Pixel Code -->
 <script>
 !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};
@@ -32,7 +32,9 @@ fbq('track', 'PageView');}
 var pgC=null;try{pgC=localStorage.getItem('pg-cookies')}catch(e){}
 gtag('consent','default',{analytics_storage:pgC==='sim'?'granted':'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
 var pgI=null;try{var q=location.search;if(/[?&]interno=1/.test(q))localStorage.setItem('pg-interno','1');if(/[?&]interno=0/.test(q))localStorage.removeItem('pg-interno');pgI=localStorage.getItem('pg-interno')}catch(e){}
-gtag('js',new Date());gtag('config','G-DQKNDTQTC2',pgI?{traffic_type:'internal'}:{});</script>
+gtag('js',new Date());gtag('config','G-DQKNDTQTC2',pgI?{traffic_type:'internal'}:{});
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var h=a.href,n=/pay\.hotmart\.com/.test(h)?'comprar_clique':/\/livros\/cinco-notas/.test(h)&&location.pathname!==a.pathname?'livro_clique':/\/brinde/.test(h)?'mapa_clique':'';
+if(n)gtag('event',n,{origem:location.pathname,botao:(a.textContent||'').replace(/\s+/g,' ').trim().slice(0,60)});},true);</script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8083446003723195" crossorigin="anonymous"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Desafio de 30 dias no baixo: do 'só a tônica' à sua primeira linha","description":"20 minutos por dia, uma tarefa por dia. Em 30 dias você sai do \"só a tônica\" e cria a sua própria linha de baixo. Com tabela e tablaturas.","datePublished":"2026-10-26","image":"https://pontograve.com.br/assets/img/blog-desafio.jpg?v=3d0cdb11","author":{"@type":"Organization","name":"Ponto Grave"},"publisher":{"@type":"Organization","name":"Ponto Grave"}}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Preciso saber ler tablatura?","acceptedAnswer":{"@type":"Answer","text":"Ajuda. Em tablatura, cada linha é uma corda e o número é a casa. Em dois dias você se acostuma."}},{"@type":"Question","name":"Serve para baixo de 5 cordas?","acceptedAnswer":{"@type":"Answer","text":"Serve igual. É só ignorar a corda Si, ou usar ela quando quiser uma nota mais grave."}},{"@type":"Question","name":"E depois dos 30 dias?","acceptedAnswer":{"@type":"Answer","text":"Repita a semana 4 com outras músicas e outros tons. Cada música nova é uma nova linha sua."}}]}</script>
 </head>
@@ -230,7 +232,7 @@ Repita a semana 4 com outras músicas e outros tons. Cada música nova é uma no
 <p>Grave o seu <strong>dia 14</strong> e o seu <strong>dia 30</strong> e poste no Instagram marcando <a href="https://www.instagram.com/pontograve/">@pontograve</a>.</p>
 <aside class="pronto-art"><strong>✓ Pronto para seguir</strong><p>Pronto quando você gravar a sua linha do dia 27 do começo ao fim, sem parar e com a tônica no tempo 1 de cada acorde.</p></aside><aside class="livro-cap"><img src="/assets/img/capa-cinco-notas.jpg?v=e3ef6b7d" alt="Livro Cinco Notas" loading="lazy"><div><span>Vai mais fundo no livro</span><strong>Cinco Notas · Capítulo 29: Plano de estudos</strong><p>Com tablaturas, diagramas do braço e exercícios para tocar, mais 6 bônus.</p><a class="btn btn-ouro" href="/livros/cinco-notas/?utm_source=blog&amp;utm_medium=artigo&amp;utm_campaign=capitulo">Conhecer o livro <span class="seta">→</span></a></div></aside><h2 id="para-ir-alem">Para ir além</h2>
 <p>Quer continuar depois dos 30 dias? O livro <strong>Cinco Notas</strong> leva a pentatônica para os 5 desenhos e os 12 tons, com planos de 30, 60 e 90 dias. <a href="/livros/cinco-notas/">Conheça o livro</a>.</p>
-<script src="/assets/js/tab-ouvir.js?v=65518415" defer></script><aside class="proximo-art"><span class="rot">Especialização Repertório e história · comece pela aula</span><a class="prox" href="/blog/linhas-e-baixistas-para-conhecer/"><b>Linhas e baixistas para conhecer</b><small>Quatro jeitos de fazer uma linha de baixo, quatro baixistas para ouvir e um método para levar a ideia deles para o seu groove, sem copiar nota por nota.</small><span class="seta">→</span></a></aside></article>
+<script src="/assets/js/tab-ouvir.js?v=bb17b0c1" defer></script><aside class="proximo-art"><span class="rot">Especialização Repertório e história · comece pela aula</span><a class="prox" href="/blog/linhas-e-baixistas-para-conhecer/"><b>Linhas e baixistas para conhecer</b><small>Quatro jeitos de fazer uma linha de baixo, quatro baixistas para ouvir e um método para levar a ideia deles para o seu groove, sem copiar nota por nota.</small><span class="seta">→</span></a></aside></article>
   <div class="fim-artigo revelar"><a class="btn btn-ouro" href="https://lista.pontograve.com.br/brinde">Baixar o Mapa da pentatônica <span class="seta">→</span></a></div></div>
 <section class="secao"><div class="wrap"><div class="cab-secao"><div><span class="rot">Continue lendo</span><h2>Leia <span class="o">também</span></h2></div></div><div class="posts"><a class="post-card revelar" style="--atraso:0s" href="/blog/criar-sua-linha-de-baixo/">
   <div class="img"><img src="/assets/img/blog-criar-linha.jpg?v=166847ed" alt="Como criar a sua linha de baixo a partir da cifra" loading="lazy"></div>
@@ -257,6 +259,6 @@ Repita a semana 4 com outras músicas e outros tons. Cada música nova é uma no
 <script>(function(){var a=document.getElementById('aviso-cookies'),v=null;try{v=localStorage.getItem('pg-cookies')}catch(e){}
 if(!v)a.hidden=false;a.addEventListener('click',function(e){var b=e.target.closest('[data-cookies]');if(!b)return;var r=b.dataset.cookies;
 try{localStorage.setItem('pg-cookies',r)}catch(e){}if(r==='sim'){gtag('consent','update',{analytics_storage:'granted',ad_storage:'granted',ad_user_data:'granted',ad_personalization:'granted'});if(window.fbq)fbq('consent','grant');}a.hidden=true;});})()</script>
-<script src="/assets/js/site.js?v=65518415" defer></script>
+<script src="/assets/js/site.js?v=bb17b0c1" defer></script>
 </body>
 </html>

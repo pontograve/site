@@ -14,7 +14,7 @@
 <link rel="icon" href="/favicon.ico?v=6" sizes="16x16 24x24 32x32 48x48 64x64"><link rel="icon" href="/assets/marca/favicon.svg?v=6" type="image/svg+xml" sizes="any"><link rel="apple-touch-icon" sizes="180x180" href="/assets/marca/apple-touch-icon.png?v=5">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;500;600;700&family=JetBrains+Mono&display=swap&family=Anton&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400">
-<link rel="stylesheet" href="/assets/css/site.css?v=65518415">
+<link rel="stylesheet" href="/assets/css/site.css?v=bb17b0c1">
 <!-- Meta Pixel Code -->
 <script>
 !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};
@@ -32,7 +32,9 @@ fbq('track', 'PageView');}
 var pgC=null;try{pgC=localStorage.getItem('pg-cookies')}catch(e){}
 gtag('consent','default',{analytics_storage:pgC==='sim'?'granted':'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
 var pgI=null;try{var q=location.search;if(/[?&]interno=1/.test(q))localStorage.setItem('pg-interno','1');if(/[?&]interno=0/.test(q))localStorage.removeItem('pg-interno');pgI=localStorage.getItem('pg-interno')}catch(e){}
-gtag('js',new Date());gtag('config','G-DQKNDTQTC2',pgI?{traffic_type:'internal'}:{});</script>
+gtag('js',new Date());gtag('config','G-DQKNDTQTC2',pgI?{traffic_type:'internal'}:{});
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var h=a.href,n=/pay\.hotmart\.com/.test(h)?'comprar_clique':/\/livros\/cinco-notas/.test(h)&&location.pathname!==a.pathname?'livro_clique':/\/brinde/.test(h)?'mapa_clique':'';
+if(n)gtag('event',n,{origem:location.pathname,botao:(a.textContent||'').replace(/\s+/g,' ').trim().slice(0,60)});},true);</script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8083446003723195" crossorigin="anonymous"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Mão esquerda no baixo: um dedo por casa, sem trastejar e sem dor","description":"Técnica de mão esquerda no contrabaixo para iniciantes: posição do polegar, um dedo por casa, apertar sem trastejar e exercícios com tablatura.","datePublished":"2026-12-07","image":"https://pontograve.com.br/assets/img/blog-mao-esquerda.jpg?v=5f49f630","author":{"@type":"Organization","name":"Ponto Grave"},"publisher":{"@type":"Organization","name":"Ponto Grave"}}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Meu dedo mínimo não alcança. O que faço?","acceptedAnswer":{"@type":"Answer","text":"Use 1, 2 e 4 nas primeiras casas, com o anelar ajudando o mínimo. Nas casas de cima, a partir da 5, as casas são menores e o mínimo alcança. Ele fica mais forte com algumas semanas de prática."}},{"@type":"Question","name":"A ponta do dedo dói. É normal?","acceptedAnswer":{"@type":"Answer","text":"Nas primeiras semanas, sim, até formar calo. Dor no punho ou no antebraço, não: é força demais. Pare, relaxe e volte com menos pressão."}},{"@type":"Question","name":"Trasteja mesmo apertando certo.","acceptedAnswer":{"@type":"Answer","text":"Confira se o dedo está logo atrás do traste e na ponta. Se ainda assim trastejar numa casa só, pode ser a regulagem do baixo (altura das cordas ou um traste mais alto): vale levar a um luthier."}},{"@type":"Question","name":"Preciso tirar o dedo da corda entre uma nota e outra?","acceptedAnswer":{"@type":"Answer","text":"Não. Na mesma corda, deixe os dedos de trás apoiados. Para a nota parar, alivie a pressão sem tirar o dedo: isso também abafa a corda."}}]}</script>
 </head>
@@ -130,7 +132,7 @@ Confira se o dedo está logo atrás do traste e na ponta. Se ainda assim trastej
 Não. Na mesma corda, deixe os dedos de trás apoiados. Para a nota parar, alivie a pressão sem tirar o dedo: isso também abafa a corda.</p>
 <aside class="pronto-art"><strong>✓ Pronto para seguir</strong><p>Pronto quando você tocar o exercício 3 a 70 BPM em colcheias, com as 16 notas limpas e sem tirar os dedos de cima do braço.</p></aside><h2 id="para-ir-alem">Para ir além</h2>
 <p>Com as duas mãos trabalhando juntas, o próximo passo é o tempo: tocar essas notas junto do metrônomo, em semínimas e colcheias.</p>
-<script src="/assets/js/tab-ouvir.js?v=65518415" defer></script><aside class="proximo-art"><span class="rot">Este artigo aprofunda a lição 5 · Comece no baixo</span><a class="prox" href="/comece/licao-4/"><b>Lição 5: Mão esquerda: um dedo por casa</b><small>Apertar as notas limpas, sem trastejar, com a mão no lugar certo.</small><span class="seta">→</span></a><a class="prox" href="/comece/abafar-as-cordas/"><b>Seguir na trilha · Lição 6: Abafar as cordas: o som limpo</b><small>Fazer a nota parar na hora certa e não deixar as outras cordas soando junto.</small><span class="seta">→</span></a></aside></article>
+<script src="/assets/js/tab-ouvir.js?v=bb17b0c1" defer></script><aside class="proximo-art"><span class="rot">Este artigo aprofunda a lição 5 · Comece no baixo</span><a class="prox" href="/comece/licao-4/"><b>Lição 5: Mão esquerda: um dedo por casa</b><small>Apertar as notas limpas, sem trastejar, com a mão no lugar certo.</small><span class="seta">→</span></a><a class="prox" href="/comece/abafar-as-cordas/"><b>Seguir na trilha · Lição 6: Abafar as cordas: o som limpo</b><small>Fazer a nota parar na hora certa e não deixar as outras cordas soando junto.</small><span class="seta">→</span></a></aside></article>
   <div class="fim-artigo revelar"><a class="btn btn-ouro" href="https://lista.pontograve.com.br/brinde">Baixar o Mapa da pentatônica <span class="seta">→</span></a></div></div>
 <section class="secao"><div class="wrap"><div class="cab-secao"><div><span class="rot">Continue lendo</span><h2>Leia <span class="o">também</span></h2></div></div><div class="posts"><a class="post-card revelar" style="--atraso:0s" href="/blog/mao-direita-no-baixo/">
   <div class="img"><img src="/assets/img/blog-mao-direita.jpg?v=5b4ed5f7" alt="Mão direita no baixo: alternar os dedos e abafar as cordas" loading="lazy"></div>
@@ -157,6 +159,6 @@ Não. Na mesma corda, deixe os dedos de trás apoiados. Para a nota parar, alivi
 <script>(function(){var a=document.getElementById('aviso-cookies'),v=null;try{v=localStorage.getItem('pg-cookies')}catch(e){}
 if(!v)a.hidden=false;a.addEventListener('click',function(e){var b=e.target.closest('[data-cookies]');if(!b)return;var r=b.dataset.cookies;
 try{localStorage.setItem('pg-cookies',r)}catch(e){}if(r==='sim'){gtag('consent','update',{analytics_storage:'granted',ad_storage:'granted',ad_user_data:'granted',ad_personalization:'granted'});if(window.fbq)fbq('consent','grant');}a.hidden=true;});})()</script>
-<script src="/assets/js/site.js?v=65518415" defer></script>
+<script src="/assets/js/site.js?v=bb17b0c1" defer></script>
 </body>
 </html>

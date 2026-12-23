@@ -14,7 +14,7 @@
 <link rel="icon" href="/favicon.ico?v=6" sizes="16x16 24x24 32x32 48x48 64x64"><link rel="icon" href="/assets/marca/favicon.svg?v=6" type="image/svg+xml" sizes="any"><link rel="apple-touch-icon" sizes="180x180" href="/assets/marca/apple-touch-icon.png?v=5">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;500;600;700&family=JetBrains+Mono&display=swap&family=Anton&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400">
-<link rel="stylesheet" href="/assets/css/site.css?v=65518415">
+<link rel="stylesheet" href="/assets/css/site.css?v=bb17b0c1">
 <!-- Meta Pixel Code -->
 <script>
 !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};
@@ -32,7 +32,9 @@ fbq('track', 'PageView');}
 var pgC=null;try{pgC=localStorage.getItem('pg-cookies')}catch(e){}
 gtag('consent','default',{analytics_storage:pgC==='sim'?'granted':'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
 var pgI=null;try{var q=location.search;if(/[?&]interno=1/.test(q))localStorage.setItem('pg-interno','1');if(/[?&]interno=0/.test(q))localStorage.removeItem('pg-interno');pgI=localStorage.getItem('pg-interno')}catch(e){}
-gtag('js',new Date());gtag('config','G-DQKNDTQTC2',pgI?{traffic_type:'internal'}:{});</script>
+gtag('js',new Date());gtag('config','G-DQKNDTQTC2',pgI?{traffic_type:'internal'}:{});
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var h=a.href,n=/pay\.hotmart\.com/.test(h)?'comprar_clique':/\/livros\/cinco-notas/.test(h)&&location.pathname!==a.pathname?'livro_clique':/\/brinde/.test(h)?'mapa_clique':'';
+if(n)gtag('event',n,{origem:location.pathname,botao:(a.textContent||'').replace(/\s+/g,' ').trim().slice(0,60)});},true);</script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8083446003723195" crossorigin="anonymous"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Tônica, quinta e oitava: a primeira forma que todo baixista usa","description":"Aprenda o desenho de tônica, quinta e oitava no contrabaixo: funciona em qualquer acorde e tom. Exercício em tablatura sobre G–D–Em–C.","datePublished":"2026-12-07","image":"https://pontograve.com.br/assets/img/blog-tonica-quinta.jpg?v=5e3cf6de","author":{"@type":"Organization","name":"Ponto Grave"},"publisher":{"@type":"Organization","name":"Ponto Grave"}}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Funciona em acorde menor?","acceptedAnswer":{"@type":"Answer","text":"Sim. A quinta e a oitava são iguais no maior e no menor. O que muda é a terça, que este desenho não usa."}},{"@type":"Question","name":"Dá para fazer na corda Ré?","acceptedAnswer":{"@type":"Answer","text":"Dá a quinta, mas a oitava não cabe (falta corda). Tônicas nas cordas Mi e Lá são o lugar natural deste desenho."}},{"@type":"Question","name":"E a quinta abaixo da tônica?","acceptedAnswer":{"@type":"Answer","text":"Existe também: mesma casa da tônica, na corda vizinha mais grossa. Com o Dó na corda Lá casa 3, a quinta grave é o Sol na corda Mi casa 3. É muito usada no country e no louvor."}}]}</script>
 </head>
@@ -118,7 +120,7 @@ Dá a quinta, mas a oitava não cabe (falta corda). Tônicas nas cordas Mi e Lá
 Existe também: mesma casa da tônica, na corda vizinha mais grossa. Com o Dó na corda Lá casa 3, a quinta grave é o Sol na corda Mi casa 3. É muito usada no country e no louvor.</p>
 <aside class="pronto-art"><strong>✓ Pronto para seguir</strong><p>Pronto quando você tocar a linha do exercício 4 vezes seguidas a 80 BPM e repetir o desenho sobre outra música, só sabendo os acordes.</p></aside><h2 id="para-ir-alem">Para ir além</h2>
 <p>O próximo passo é saber <strong>por que</strong> essas notas funcionam e quais outras estão dentro do acorde: é o assunto do <strong><a href="/blog/arpejos-de-triade-e-setima/">arpejo de tríade</a> e de sétima</strong>, no nível intermediário. Antes dele, o artigo <strong>só toco a tônica</strong> mostra outras formas de sair da nota única.</p>
-<script src="/assets/js/tab-ouvir.js?v=65518415" defer></script><aside class="proximo-art"><span class="rot">Este artigo aprofunda a lição 12 · Comece no baixo</span><a class="prox" href="/comece/licao-7/"><b>Lição 12: Tônica, quinta e oitava</b><small>O &quot;kit básico&quot; do baixista: três notas que funcionam em quase qualquer música.</small><span class="seta">→</span></a><a class="prox" href="/comece/licao-8/"><b>Seguir na trilha · Lição 13: Lendo tablatura</b><small>Ler qualquer linha de baixo escrita em tablatura.</small><span class="seta">→</span></a></aside></article>
+<script src="/assets/js/tab-ouvir.js?v=bb17b0c1" defer></script><aside class="proximo-art"><span class="rot">Este artigo aprofunda a lição 12 · Comece no baixo</span><a class="prox" href="/comece/licao-7/"><b>Lição 12: Tônica, quinta e oitava</b><small>O &quot;kit básico&quot; do baixista: três notas que funcionam em quase qualquer música.</small><span class="seta">→</span></a><a class="prox" href="/comece/licao-8/"><b>Seguir na trilha · Lição 13: Lendo tablatura</b><small>Ler qualquer linha de baixo escrita em tablatura.</small><span class="seta">→</span></a></aside></article>
   <div class="fim-artigo revelar"><a class="btn btn-ouro" href="https://lista.pontograve.com.br/brinde">Baixar o Mapa da pentatônica <span class="seta">→</span></a></div></div>
 <section class="secao"><div class="wrap"><div class="cab-secao"><div><span class="rot">Continue lendo</span><h2>Leia <span class="o">também</span></h2></div></div><div class="posts"><a class="post-card revelar" style="--atraso:0s" href="/blog/arpejos-de-triade-e-setima/">
   <div class="img"><img src="/assets/img/blog-arpejos.jpg?v=be6ab6bf" alt="Arpejos de tríade e de sétima no baixo: as notas de dentro do acorde" loading="lazy"></div>
@@ -145,6 +147,6 @@ Existe também: mesma casa da tônica, na corda vizinha mais grossa. Com o Dó n
 <script>(function(){var a=document.getElementById('aviso-cookies'),v=null;try{v=localStorage.getItem('pg-cookies')}catch(e){}
 if(!v)a.hidden=false;a.addEventListener('click',function(e){var b=e.target.closest('[data-cookies]');if(!b)return;var r=b.dataset.cookies;
 try{localStorage.setItem('pg-cookies',r)}catch(e){}if(r==='sim'){gtag('consent','update',{analytics_storage:'granted',ad_storage:'granted',ad_user_data:'granted',ad_personalization:'granted'});if(window.fbq)fbq('consent','grant');}a.hidden=true;});})()</script>
-<script src="/assets/js/site.js?v=65518415" defer></script>
+<script src="/assets/js/site.js?v=bb17b0c1" defer></script>
 </body>
 </html>
