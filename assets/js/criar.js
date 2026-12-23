@@ -1,9 +1,30 @@
 /* Ponto Grave · "Monte sua linha" (Fase 5, 07/12/2026). <div class="criar" data-cfg='{"alvo":N,"acordes":[{"nome","t","q","o","3","apx"}]}'>
    O aluno escolhe um jeito por compasso (e a aproximação); a tablatura é montada aqui e vai para a linha N do player
    da mesma página (tab-ouvir.js, cx.pgAtualizar). A escolha fica guardada no navegador. */
+/* P5-5 (23/12): data-cfg='{"alvo":N,"compassos":[{"nome":"C","mel":"Mi","op":[["C","A3"],["C/E","D2"]]}]}' = rearmonizar: em cada compasso
+   o aluno escolhe a cifra (e a nota do baixo dela); a cifra nova também muda o piano da banda. */
+function rearmonizar(el, cfg) {
+  const A = cfg.compassos, cx = document.querySelector('.tab-troca'); if (!cx) return;
+  const CH = 'pg-rearm:' + location.pathname; let esc = []; try { esc = JSON.parse(localStorage.getItem(CH)) || []; } catch (e) {}
+  A.forEach((a, i) => { if (!(esc[i] >= 0 && esc[i] < a.op.length)) esc[i] = 0; });
+  el.innerHTML = `<p class="cr-tit">Rearmonize: escolha a cifra de cada compasso</p><div class="cr-grade">${A.map((a, i) => `
+    <div class="cr-comp"><strong>${i + 1} · melodia: ${a.mel}</strong><select data-i="${i}" aria-label="Cifra do compasso ${i + 1} (melodia em ${a.mel})">${a.op.map(([n], k) => `<option value="${k}">${n}${k ? '' : ' (original)'}</option>`).join('')}</select></div>`).join('')}</div>
+    <p class="cr-dica">A sua versão vai para o botão <strong>Minha versão</strong> do player acima, com o piano na cifra nova.</p>`;
+  const montar = () => { let cif = '  ', cont = '  '; const L = { G: 'G|', D: 'D|', A: 'A|', E: 'E|' };
+    A.forEach((a, i) => { const [n, nota] = a.op[esc[i]]; cif += n.padEnd(17); cont += '1 e 2 e 3 e 4 e  ';
+      Object.keys(L).forEach(c => L[c] += (c === nota[0] ? [0, 1, 2, 3].map(() => nota.slice(1).padEnd(4, '-')).join('') : '-'.repeat(16)) + '|'); });
+    return [cif.trimEnd(), cont.trimEnd(), L.G, L.D, L.A, L.E].join('\n'); };
+  const bt = cx.querySelector(`.troca-bt[data-i="${cfg.alvo}"]`), sels = [...el.querySelectorAll('select')];
+  sels.forEach((s, i) => { s.value = esc[i]; s.onchange = () => { esc[i] = +s.value; localStorage.setItem(CH, JSON.stringify(esc));
+    if (cx.pgAtualizar) cx.pgAtualizar(cfg.alvo, montar()); if (bt && !bt.classList.contains('on')) bt.click();
+    const av = document.querySelector('.aula-aval[data-aula]'); if (window.PGP && av) PGP.linha(av.dataset.aula, A.map((a, k) => a.op[esc[k]][0]).join(' | '));
+    if (window.gtag) gtag('event', 'criar_linha', { pagina: location.pathname, linha: A.map((a, k) => a.op[esc[k]][0]).join(',') }); }; });
+  if (cx.pgAtualizar) cx.pgAtualizar(cfg.alvo, montar());
+}
 document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('.criar').forEach(el => {
-    const cfg = JSON.parse(el.dataset.cfg), A = cfg.acordes;
+    const cfg = JSON.parse(el.dataset.cfg), A = cfg.acordes || cfg.compassos;
+    if (cfg.compassos) return rearmonizar(el, cfg);   // P5-5 (23/12)
     const cx = el.previousElementSibling && el.previousElementSibling.classList.contains('tab-ouvir') ? el.previousElementSibling : document.querySelector('.tab-troca');
     if (!cx) return;
     const JEITOS = { tonica: 'Só a tônica', quinta: 'Tônica e quinta', oitava: 'Tônica e oitava', arpejo: 'Arpejo (1-3-5-3)' };
