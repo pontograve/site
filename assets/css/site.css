@@ -1150,6 +1150,8 @@ details.resposta > summary { cursor: pointer; font-weight: 700; }
 /* P3-1 (11/12): caixa "Revisão de hoje" na aula */
 .aval-revisao { padding: 14px 16px; margin: 0 0 18px; border-radius: 10px; border: 1.5px dashed var(--ouro, #E2B45E); max-width: 560px; }
 .aval-revisao ol { margin: 8px 0 10px 1.2em; padding: 0; } .aval-revisao li { margin: 4px 0; }
+.tab-troca { scroll-margin-top: 90px; }
+.aval-revisao .rev-tom { font: inherit; font-weight: 700; background: none; border: 0; border-bottom: 2px solid var(--ouro, #E2B45E); color: inherit; padding: 6px 0; min-height: 40px; cursor: pointer; } .aval-revisao .rev-acordes { display: inline-block; margin: 4px 0; }
 .aval-revisao .rev-bts { display: flex; gap: 8px; flex-wrap: wrap; } .aval-revisao .rev-msg:empty { display: none; }
 
 /* P3-2 (11/12): teste de nível por assunto e marcas na trilha */

@@ -137,6 +137,20 @@
     todas: () => Object.assign({}, p.aulas),
   };
 
+  // B5-8 (23/12/2026): da 2ª revisão em diante (3, 7 e 21 dias), a mesma linha em outro tom, um tom diferente em cada vez.
+  // O aluno tenta sozinho; o botão mostra a resposta no player e volta ao tom da aula. Quem pulou a aula pelo teste de nível revê no tom original.
+  function outroTom(aula, a, alvo) {
+    const c = JSON.parse(aula.dataset.revtom || 'null'), n = a.rev_n || 0, T = window.PGTom; if (!c || !T || n < 1 || a.via === 'diagnostico') return null;
+    const cx = document.querySelectorAll('.tab-troca')[c.p], pre = cx && cx.querySelectorAll('pre')[c.s], bt = cx && cx.querySelectorAll('.troca-bt')[c.s], k = c.k[Math.min(n, 3) - 1]; if (!pre || !bt) return null;
+    const antes = pre.textContent, max = Math.max(14, ...antes.split('\n').filter(l => /^[A-G]\|/.test(l)).flatMap(l => (l.match(/\d+/g) || []).map(Number))) + 2, novo = T.transpor(antes, k, max); if (!novo) return null;
+    const de = T.cifras(antes), para = T.cifras(novo), bonito = s => s.replace(/#/g, '♯').replace(/([A-G(\/\d])b/g, '$1♭'), pares = [...new Set(de.map((x, i) => `${bonito(x)} → <b>${bonito(para[i])}</b>`))];
+    const abre = +(cx.dataset || {}).bpm || 0; if (abre && (!alvo || abre < alvo)) alvo = abre;   // linha mais lenta que a meta da aula (ex.: groove do gospel, 70; shout, 120)
+    const quanto = { 1: 'meio tom acima', 2: 'um tom acima', 3: 'um tom e meio acima', 4: 'dois tons acima', 5: 'dois tons e meio acima', '-1': 'meio tom abaixo', '-2': 'um tom abaixo', '-3': 'um tom e meio abaixo' }[k];
+    return { li: `<li>Hoje, <b>em outro tom</b>: toque a linha “${bt.textContent}” <b>${quanto}</b>, ${alvo ? `a <b>${alvo} BPM</b>` : 'devagar e no clique'}, 3 passadas seguidas.<br><span class="rev-acordes">${pares.join(' · ')}</span><br>Tente achar sozinho primeiro. <button type="button" class="rev-tom" aria-pressed="false">Conferir no player</button></li>`,
+      ligar: b => { const tit = cx.querySelector('.troca-tit'), t0 = tit ? tit.textContent : ''; let on = false;
+        b.onclick = async () => { if (!cx.pgAtualizar) return; on = !on; b.textContent = on ? 'Voltar ao tom da aula' : 'Conferir no player'; b.setAttribute('aria-pressed', on);
+          if (!bt.classList.contains('on')) bt.click(); if (tit) tit.textContent = on ? `Revisão · ${quanto}` : t0; await cx.pgAtualizar(c.s, on ? novo : antes); if (on) { cx.scrollIntoView({ block: 'start' }); ev('revisao_tom', { aula: aula.dataset.aula, casas: k }); } }; } };
+  }
   // ----- página da aula: quiz + autoavaliação -----
   const aula = document.querySelector('.aula-aval');
   if (aula) {
@@ -148,9 +162,10 @@
     if (PGP.revisoesHoje().includes(k) || (/[?&#]revisao/.test(location.href) && (PGP.aula(k).proxima_revisao || '') && PGP.aula(k).proxima_revisao <= hoje())) {
       const a = PGP.aula(k), er = a.erros || {}, iq = Object.keys(er).sort((x, y) => er[y] - er[x])[0], q = perguntas[+iq || 0];
       const bx = document.createElement('div'); bx.className = 'aval-revisao'; bx.setAttribute('role', 'region'); bx.setAttribute('aria-label', 'Revisão de hoje');
-      const alvo = meta ? Math.max(40, meta - 10) : 0;
-      bx.innerHTML = `<strong>Revisão de hoje</strong> (${['1 dia', '3 dias', '7 dias', '21 dias'][a.rev_n || 0]} depois)<ol>${q ? `<li>Responda de novo: <a href="#rev-q">${q.querySelector('.quiz-p').textContent.replace(/^\d+\.\s*/, '')}</a></li>` : ''}${alvo ? `<li>Toque o exercício a <b>${alvo} BPM</b> (10 abaixo da meta), 3 passadas seguidas.</li>` : '<li>Toque (ou refaça) o exercício principal da aula, 3 passadas seguidas.</li>'}<li>Pulsação: você ficou junto do clique do começo ao fim?</li></ol><div class="rev-bts"><button type="button" class="btn btn-ouro rev-ok">Sim, saiu firme</button> <button type="button" class="btn btn-linha rev-nao">Ainda não</button></div><p class="rev-msg" role="status"></p>`;
+      const alvo = meta ? Math.max(40, meta - 10) : 0, tom = outroTom(aula, a, alvo);
+      bx.innerHTML = `<strong>Revisão de hoje</strong> (${['1 dia', '3 dias', '7 dias', '21 dias'][a.rev_n || 0]} depois)<ol>${q ? `<li>Responda de novo: <a href="#rev-q">${q.querySelector('.quiz-p').textContent.replace(/^\d+\.\s*/, '')}</a></li>` : ''}${tom ? tom.li : alvo ? `<li>Toque o exercício a <b>${alvo} BPM</b> (10 abaixo da meta), 3 passadas seguidas.</li>` : '<li>Toque (ou refaça) o exercício principal da aula, 3 passadas seguidas.</li>'}<li>Pulsação: você ficou junto do clique do começo ao fim?</li></ol><div class="rev-bts"><button type="button" class="btn btn-ouro rev-ok">Sim, saiu firme</button> <button type="button" class="btn btn-linha rev-nao">Ainda não</button></div><p class="rev-msg" role="status"></p>`;
       if (q) q.id = 'rev-q'; aula.prepend(bx);
+      if (tom) tom.ligar(bx.querySelector('.rev-tom'));
       const fim = ok => { const r = PGP.revisar(k, ok); bx.querySelector('.rev-bts').hidden = true;
         bx.querySelector('.rev-msg').textContent = ok ? (r.proxima_revisao ? `Boa! Próxima revisão em ${r.proxima_revisao.split('-').reverse().join('/')}.` : 'Boa! Esta aula saiu da fila de revisões.') : (r.estado === 'concluida' && r.rev_n === 0 ? 'Duas revisões seguidas sem firmeza: a aula volta para prática. Toque o exercício e registre de novo quando estiver firme.' : 'Sem problema: ela volta amanhã.'); };
       bx.querySelector('.rev-ok').onclick = () => fim(true); bx.querySelector('.rev-nao').onclick = () => fim(false);

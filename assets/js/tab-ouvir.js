@@ -64,11 +64,11 @@
     for (const [l, li] of cordas) for (let c = 2; c < l.length; c++) {
       const ch = l[c];
       if (/\d/.test(ch) && !/\d/.test(l[c - 1])) { const n = /\d/.test(l[c + 1]) ? +(ch + l[c + 1]) : +ch; notas.push({ col: c, linha: li, corda: l[0], casa: n, midi: ABERTA[l[0]] + n }); }
-      else if (ch === 'x' || ch === 'g') { let p = 0; for (let k = c - 1; k > 1; k--) if (/\d/.test(l[k])) { p = +l[k]; break; } notas.push({ col: c, linha: li, corda: l[0], casa: p, midi: ABERTA[l[0]] + p, x: ch === 'x', ghost: ch === 'g' }); }
+      else if (ch === 'x' || ch === 'g') { let p = 0; for (let k = c - 1; k > 1; k--) if (/\d/.test(l[k])) { p = +(/\d/.test(l[k - 1]) ? l[k - 1] + l[k] : l[k]); break; } notas.push({ col: c, linha: li, corda: l[0], casa: p, midi: ABERTA[l[0]] + p, x: ch === 'x', ghost: ch === 'g' }); }
     }
     // slap: T = polegar, P = pop, tocados com as gravações reais de slap (BMC, CC BY 3.0)
     if (slapL) notas.forEach(n => { const k = slapL[n.col] || slapL[n.col - 1] || slapL[n.col + 1]; if (k === 'T') n.slap = 'thumb'; else if (k === 'P') n.slap = 'pop'; });
-    let tempos, contagem;   // tempo (em batidas) de cada coluna
+    let tempos, contagem, tempoCifra;   // tempo (em batidas) de cada coluna
     if (cont) {
       const toks = []; for (const m of cont.matchAll(/[^\s|]+/g)) toks.push({ col: m.index, t: m[0] });
       let batida = -1, dentro = [];
@@ -87,6 +87,9 @@
         mapa.set(c, pos[melhor].tempo); ult = melhor;
       });
       tempos = col => mapa.has(col) ? mapa.get(col) : pos.reduce((a, p) => Math.abs(p.col - col) < Math.abs(a.col - col) ? p : a, pos[0]).tempo;
+      // B5-1 (23/12): acorde em cima de um tempo em pausa, '(1)', entra nesse tempo (antes ia para a contagem tocada mais próxima)
+      const tds = grupos.flatMap((g, bi) => g.map((k, j) => ({ col: k.col, tempo: bi + j / g.length })));
+      tempoCifra = col => mapa.has(col) ? mapa.get(col) : tds.reduce((a, p) => Math.abs(p.col - col) < Math.abs(a.col - col) ? p : a, tds[0]).tempo;
       var total = grupos.length; contagem = grupos.map((g, bi) => ({ tempo: bi, t: g[0].t, pausa: g[0].pausa }));
     } else {
       // sem contagem: uma nota por colcheia, da esquerda para a direita; se duas cordas dividem a mesma coluna
@@ -102,7 +105,7 @@
     notas.forEach(n => n.tempo = tempos(n.col));
     // cifras (linha com nomes de acorde, sem barras) viram rótulos no tempo certo
     const cifL = L.find(l => /^\s+[A-G][#b]?/.test(l) && !/\|/.test(l) && !/^\s+1(\s|$)/.test(l));
-    const cifras = []; if (cifL) for (const m of cifL.matchAll(/\S+/g)) cifras.push({ nome: m[0], tempo: tempos(m.index) });
+    const cifras = []; if (cifL) for (const m of cifL.matchAll(/\S+/g)) cifras.push({ nome: m[0], tempo: (tempoCifra || tempos)(m.index) });
     return { notas, total: Math.ceil(total), cifras, pausas, contagem: contagem || [], linhas: cordas.map(([, i]) => i) };
   }
 

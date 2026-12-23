@@ -34,9 +34,27 @@
       ant = um(ops); return [LUGAR[ant], x.d]; }) }));
     return montar(comps);
   }
+  /* B5-7 (23/12): 'cifra' = 16 compassos (verso e refrão) em um de 8 tons, com um acorde de fora em quase todas; 'tom' = a mesma sequência em outro tom.
+     Graus em passos do ciclo das quintas a partir do 1, para o nome do acorde sair certo (sustenido ou bemol). A base toca só a tônica. */
+  const GRAU = { 1: [0, ''], '2m': [2, 'm'], '3m': [4, 'm'], 4: [-1, ''], 5: [1, ''], '6m': [3, 'm'], '4m': [-1, 'm'], b7: [-2, ''], 27: [2, '7'], 37: [4, '7'], 67: [3, '7'], 17: [0, '7'] };
+  const TONS = { Eb: -3, Bb: -2, F: -1, C: 0, G: 1, D: 2, A: 3, E: 4 }, LT = 'FCGDAEB', PCQ = q => ((q * 7) % 12 + 12) % 12;
+  const nomeQ = q => { const o = Math.floor((q + 1) / 7); return LT[((q + 1) % 7 + 7) % 7] + (o === 1 ? '#' : o === -1 ? 'b' : ''); };
+  const VERSOS = ['1 5 6m 4 1 5 4 5', '1 1 4 4 1 6m 2m 5', '1 3m 4 5 1 3m 4 5', '6m 4 1 5 6m 4 2m 5', '1 4 1 5 6m 4 2m 5', '1 6m 4 5 1 6m 2m 5'];
+  const REFROES = ['4 5 3m 6m 4 4m 1 5', '6m 4 1 5 6m 37 4 5', '1 5 b7 4 1 5 4 5', '4 1 5 6m 4 1 27 5', '4 5 1 67 2m 5 1 1', '1 17 4 4m 1 6m 2m 5', '4 5 1 6m 4 5 1 1', '1 37 6m 4 1 27 4 5'], FIXA = '1 5 6m 4 1 2m 5 1';
+  let ultTom = 'G';
+  function gerarCifra(modo, rnd = Math.random) {
+    const um = l => l[Math.floor(rnd() * l.length)]; let tom; do tom = um(Object.keys(TONS)); while (tom === ultTom); ultTom = tom; let ant = null;
+    const graus = (modo === 'tom' ? FIXA : um(VERSOS) + ' ' + um(REFROES)).split(' ');
+    return montar(graus.map(g => { const [d, tipo] = GRAU[g], q = TONS[tom] + d, pc = PCQ(q);
+      // tônica nas cordas Mi e Lá, da casa 1 à 10 (ou solta), a mais perto da anterior
+      const ops = [['E', 28], ['A', 33]].map(([c, m]) => { const f = ((pc - m) % 12 + 12) % 12; return { c, f, m: m + f }; }).filter(o => o.f <= 10 && (modo !== 'tom' || o.f > 0));
+      const alvo = ant == null ? 34 : ant; const o = ops.sort((a, b) => Math.abs(a.m - alvo) - Math.abs(b.m - alvo) || a.f - b.f)[0]; ant = o.m;
+      return { cifra: nomeQ(q) + tipo, ev: modo === 'tom' ? [[o.c + o.f, 1.5], [o.c + o.f, .5], [o.c + o.f, 2]] : [[o.c + o.f, 4]] }; }));
+  }
+  const ROT = { cifra: '↻ Cifra nova', tom: '↻ Outro tom' };
   const ligar = () => { const go = () => document.querySelectorAll('.tab-ouvir[data-gera]').forEach(cx => { const bts = cx.querySelector('.troca-bts'), alvo = [...cx.querySelectorAll('.troca-bt')].pop(); if (!alvo) return;
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'cp-novo'; b.textContent = '↻ 8 compassos novos'; bts.appendChild(b);
-      b.onclick = async () => { if (!cx.pgAtualizar) return; if (!alvo.classList.contains('on')) alvo.click(); await cx.pgAtualizar(+alvo.dataset.i, gerar(cx.dataset.gera)); if (window.gtag) gtag('event', 'compassos_novos', { modo: cx.dataset.gera, pagina: location.pathname }); }; });
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'cp-novo'; b.textContent = ROT[cx.dataset.gera] || '↻ 8 compassos novos'; bts.appendChild(b);
+      b.onclick = async () => { if (!cx.pgAtualizar) return; if (!alvo.classList.contains('on')) alvo.click(); await cx.pgAtualizar(+alvo.dataset.i, (ROT[cx.dataset.gera] ? gerarCifra : gerar)(cx.dataset.gera)); if (window.gtag) gtag('event', 'compassos_novos', { modo: cx.dataset.gera, pagina: location.pathname }); }; });
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go(); };
-  return { montar, gerar, ligar, NOTA };
+  return { montar, gerar, gerarCifra, ligar, NOTA };
 });
