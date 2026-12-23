@@ -89,9 +89,17 @@
     // P3-3 (11/12): resultado das ferramentas da aula. ouvido(k, modo, certas, de, meta, modos): guarda o melhor de cada modo em a.ouvido;
     // a aula vira 'em-pratica' ao jogar e 'dominada' quando todos os modos da página passaram da meta. linha(k, txt): guarda a linha criada
     // em a.linha (a aula de criar continua pedindo o registro do BPM para ficar dominada). Nada rebaixa uma aula já dominada.
-    ouvido: (k, modo, certas, de, meta, modos) => { const a = p.aulas[k] || {}, o = Object.assign({}, a.ouvido || {}), ant = o[modo] || {};
-      o[modo] = { certas: Math.max(certas, ant.certas || 0), de, meta, data: hoje(), passou: !!ant.passou || certas >= meta };
-      const tudo = (modos || [modo]).every(m => (o[m] || {}).passou), est = a.estado === 'dominada' ? 'dominada' : tudo ? 'dominada' : a.estado || 'em-pratica';
+    // B2-5 (23/12): req = { dias, perguntas } nas aulas que se registram pelo treino: exige também o quiz certo e, com dias: 2, passar em 2 datas.
+    // Registro de antes (passou sem datas) conta como 1 dia. treino() devolve o que falta.
+    treino: (k, modos, req) => { const a = p.aulas[k] || {}, o = a.ouvido || {}, dias = (req || {}).dias || 1, q = a.quiz || [];
+      const lista = modos.map(m => { const x = o[m] || {}, d = x.datas ? x.datas.length : x.passou ? 1 : 0; return { modo: m, dias: Math.min(d, dias), ok: d >= dias, hoje: (x.datas || []).includes(hoje()) }; });
+      const quiz = Array.from({ length: (req || {}).perguntas || 0 }, (_, i) => q[i]).every(Boolean);
+      return { quiz, lista, ok: quiz && lista.every(x => x.ok) }; },
+    ouvido: (k, modo, certas, de, meta, modos, req) => { const a = p.aulas[k] || {}, o = Object.assign({}, a.ouvido || {}), ant = o[modo] || {};
+      o[modo] = { certas: Math.max(certas, ant.certas || 0), de, meta, data: hoje(), passou: !!ant.passou || certas >= meta,
+        datas: [...new Set([...(ant.datas || (ant.passou && ant.data ? [ant.data] : [])), ...(certas >= meta ? [hoje()] : [])])].slice(-10) };
+      if (req) PGP.atualizar(k, { ouvido: o });
+      const tudo = req ? PGP.treino(k, modos || [modo], req).ok : (modos || [modo]).every(m => (o[m] || {}).passou), est = a.estado === 'dominada' ? 'dominada' : tudo ? 'dominada' : a.estado || 'em-pratica';
       ev('ferramenta_aula', { aula: k, tipo: 'ouvido', modo, certas }); return PGP.atualizar(k, { ouvido: o, estado: est, via: 'aula' }); },
     linha: (k, txt) => { const a = p.aulas[k] || {}; ev('ferramenta_aula', { aula: k, tipo: 'linha' });
       return PGP.atualizar(k, { linha: { txt: String(txt).slice(0, 200), data: hoje() }, estado: a.estado || 'em-pratica' }); },
@@ -99,7 +107,7 @@
       .sort((x, y) => x[1].proxima_revisao.localeCompare(y[1].proxima_revisao)).slice(0, Math.max(0, MAX_DIA - Object.values(p.aulas).filter(a => (a.revisoes || []).includes(hoje())).length)).map(([k]) => k),
     revisar: (k, ok) => { const a = p.aulas[k]; if (!a) return; a.revisoes = (a.revisoes || []).filter(d => d !== hoje()).concat(hoje());
       if (ok) { a.rev_falhas = 0; a.rev_n = (a.rev_n || 0) + 1; a.proxima_revisao = a.rev_n < PASSOS.length ? mais(hoje(), PASSOS[a.rev_n]) : ''; }
-      else { a.rev_falhas = (a.rev_falhas || 0) + 1; if (a.rev_falhas >= 2) { if (a.estado === 'dominada') a.estado = 'concluida'; a.rev_n = 0; a.rev_falhas = 0; } a.proxima_revisao = mais(hoje(), 1); }
+      else { a.rev_falhas = (a.rev_falhas || 0) + 1; if (a.rev_falhas >= 2) { if (a.estado === 'dominada') a.estado = 'concluida'; a.rev_n = 0; a.rev_falhas = 0; Object.values(a.ouvido || {}).forEach(o => { o.passou = false; o.datas = []; }); } a.proxima_revisao = mais(hoje(), 1); }
       ev('revisao', { aula: k, ok: ok ? 1 : 0, degrau: a.rev_n || 0 }); gravar(); return Object.assign({}, a); },
     // v2 (10/12): testes de módulo/prova e trilhas (especializações) escolhidas
     teste: (id, dados) => { if (dados !== undefined) { p.testes[id] = Object.assign(p.testes[id] || {}, dados, { data: hoje() }); gravar(); } return Object.assign({}, p.testes[id] || {}); },
@@ -110,6 +118,10 @@
     dominadas: lista => lista.filter(k => (p.aulas[k] || {}).estado === 'dominada'),
     // P2-7 (10/12): mínimo da rubrica por nível (assessment-framework §2). Devolve os critérios abaixo do mínimo.
     rubricaFalta: (nivel, r) => { const m = MINIMO[nivel] || MINIMO.Iniciante; return Object.keys(m).filter(c => !(+((r || {})[c]) >= m[c])); },
+    // B2-3/B2-6 (23/12): vale a nota mais alta entre a do nível, a da prova (rubMin) e a da própria aula (extra, ex.: ruído 3 em "abafar")
+    exigida: (nivel, c, rubMin, extra) => Math.max((MINIMO[nivel] || MINIMO.Iniciante)[c] || 0, +rubMin || 0, +((extra || {})[c]) || 0),
+    // troca campos sem mexer na data da aula (usado só para ler o formato antigo)
+    converter: (k, dados) => { if (p.aulas[k]) { Object.assign(p.aulas[k], dados); gravar(); } },
     criterios: nivel => Object.keys(MINIMO[nivel] || MINIMO.Iniciante),
     todasBruto: () => JSON.parse(JSON.stringify(p)),
     exportar: () => btoa(unescape(encodeURIComponent(JSON.stringify(p)))),
@@ -145,8 +157,13 @@
     }
     // P2-8 (11/12): teste de módulo (data-minimo): vale a 1ª resposta de cada pergunta (resp = índice escolhido) e passa com 80%
     const minimo = +aula.dataset.minimo || 0, idTeste = aula.dataset.teste || '', reforco = JSON.parse(aula.dataset.reforco || '{}');
+    // B2-1 (23/12): resp guarda o índice da opção no texto da aula (data-o), não a posição na tela (resp_v: 2). Respostas de antes são convertidas
+    // pelo giro antigo; testes do Iniciante (que não guardavam a 1ª resposta) aproveitam as perguntas já acertadas. Nada é zerado.
+    const opcoes = q => [...q.querySelectorAll('.quiz-ops button')], certaO = q => +opcoes(q)[+q.dataset.certa].dataset.o;
+    if (minimo && PGP.aula(k).resp_v !== 2) { const a = PGP.aula(k), v = a.resp || [];
+      PGP.converter(k, { resp_v: 2, resp: perguntas.map((q, i) => v[i] != null ? (v[i] + (+q.dataset.giro || 0)) % opcoes(q).length : !v.length && (a.quiz || [])[i] ? certaO(q) : null) }); }
     const precisa = Math.ceil(minimo * perguntas.length - 1e-9);
-    const placar = () => { const r = PGP.aula(k).resp || []; return { respondidas: perguntas.filter((_, i) => r[i] != null).length, acertos: perguntas.filter((q, i) => r[i] === +q.dataset.certa).length }; };
+    const placar = () => { const r = PGP.aula(k).resp || []; return { respondidas: perguntas.filter((_, i) => r[i] != null).length, acertos: perguntas.filter((q, i) => r[i] === certaO(q)).length }; };
     const quizOk = () => { if (minimo) { const pl = placar(); return pl.respondidas === perguntas.length && pl.acertos >= precisa; } const q = PGP.aula(k).quiz || []; return perguntas.every((_, i) => q[i]); };
     perguntas.forEach((q, i) => {
       const certa = +q.dataset.certa, expl = q.querySelector('.quiz-expl');
@@ -162,23 +179,33 @@
         const fixar = j => { q.querySelectorAll('button').forEach((b, bi) => { b.disabled = true; b.classList.toggle('certa', bi === certa); b.classList.toggle('errada', bi === j && j !== certa); });
           expl.hidden = false; expl.setAttribute('role', 'status');
           expl.innerHTML = j === certa ? '<strong>Certo!</strong> ' + expl.dataset.texto : `<strong>Errou.</strong> ${porQue(j)}${expl.dataset.texto}${q.dataset.url ? ` Reveja <a href="${q.dataset.url}">${q.dataset.tit}</a>.` : ''}`; };
-        q.querySelectorAll('button').forEach((b, bi) => b.onclick = () => { const r = (PGP.aula(k).resp || []).slice(); if (r[i] != null) return; r[i] = bi; PGP.atualizar(k, { resp: r, comp }); ev('exercicio_resposta', { aula: k, pergunta: i + 1, acerto: bi === certa ? 1 : 0 }); fixar(bi); mostrar(); });
-        const r0 = (PGP.aula(k).resp || [])[i]; if (r0 != null) fixar(r0);
+        q.querySelectorAll('button').forEach((b, bi) => b.onclick = () => { const r = (PGP.aula(k).resp || []).slice(); if (r[i] != null) return; r[i] = +b.dataset.o; PGP.atualizar(k, { resp: r, resp_v: 2, comp }); ev('exercicio_resposta', { aula: k, pergunta: i + 1, acerto: bi === certa ? 1 : 0 }); fixar(bi); mostrar(); });
+        const r0 = (PGP.aula(k).resp || [])[i]; if (r0 != null) fixar(opcoes(q).findIndex(b => +b.dataset.o === r0));
         return;
       }
       q.querySelectorAll('button').forEach((b, bi) => b.onclick = () => marcar(bi, true));
       if ((PGP.aula(k).quiz || [])[i]) marcar(certa, false);
     });
     const caixa = aula.querySelector('.aval-res'), form = aula.querySelector('.aval-form');
-    const mostrar = () => {
+    // B2-5: aula que se registra pelo treino de ouvido + quiz (data-treino)
+    const treino = aula.dataset.treino ? { ...JSON.parse(aula.dataset.treino), perguntas: perguntas.length } : null, atl = aula.querySelector('.at-lista');
+    const modosPag = () => [...document.querySelectorAll('.ouvido, .cifrar')].map(c => c.dataset.modo || 'cifra');
+    const NOME_T = { mm: 'Maior ou menor', grau: 'IV ou V', dir: 'Sobe, desce ou igual', int: 'Terça, quinta ou oitava', linha: 'Ditado de 4 notas', func: 'Função do acorde', grau4: 'I, IV, V ou vi', cad: 'Como a frase termina', cifra: 'Escreva a cifra' };
+    const verTreino = () => { const t = PGP.treino(k, modosPag(), treino);
+      if (atl) atl.innerHTML = `<li class="${t.quiz ? 'ok' : ''}">${t.quiz ? '✓' : '○'} Perguntas da aula: ${t.quiz ? 'certas' : 'faltam acertar'}</li>` + t.lista.map(x => `<li class="${x.ok ? 'ok' : ''}">${x.ok ? '✓' : '○'} Treino "${NOME_T[x.modo] || x.modo}": ${x.ok ? 'passou' : treino.dias > 1 && x.dias ? `passou em ${x.dias} de ${treino.dias} dias${x.hoje ? ' (volte outro dia)' : ''}` : 'falta passar'}</li>`).join('');
+      if (t.ok && PGP.estado(k) !== 'dominada') { PGP.atualizar(k, { estado: 'dominada', comp, tentou: '' }); ev('competencia_dominada', { aula: k, comp, nivel, bpm: 0 }); } };
+    let pintando = false;
+    if (treino) document.addEventListener('pg-progresso', () => { if (!pintando) mostrar(); });
+    const mostrar = () => { pintando = true; if (treino) verTreino(); pintar(); pintando = false; };
+    const pintar = () => {
       const a = PGP.aula(k), dom = a.estado === 'dominada';
       aula.classList.toggle('dominada', dom);
       if (form) form.hidden = dom;
       caixa.hidden = !dom && !a.tentou;
-      if (dom) caixa.innerHTML = `<strong>✓ ${aula.dataset.rotulo || 'Lição dominada'}${a.bpm ? ` a ${a.bpm} BPM` : ''}.</strong> Quando quiser, siga para a próxima. <button type="button" class="aval-refazer">Refazer</button>`;
+      if (dom) caixa.innerHTML = `<strong>✓ ${aula.dataset.rotulo || 'Lição dominada'}${a.bpm ? ` a ${a.bpm} BPM` : ''}.</strong> Quando quiser, siga para a próxima.${treino ? '' : ' <button type="button" class="aval-refazer">Refazer</button>'}`;
       else if (a.tentou) caixa.innerHTML = a.tentou;
       document.dispatchEvent(new CustomEvent('pg-progresso'));
-      const r = caixa.querySelector('.aval-refazer'); if (r) r.onclick = () => { if (minimo) { PGP.atualizar(k, { estado: 'em-pratica', tentou: '', resp: [] }); location.reload(); return; } PGP.atualizar(k, { estado: 'em-pratica', tentou: '' }); mostrar(); };
+      const r = caixa.querySelector('.aval-refazer'); if (r) r.onclick = () => { if (minimo) { PGP.atualizar(k, { estado: 'em-pratica', tentou: '', resp: [], resp_v: 2, quiz: [] }); location.reload(); return; } PGP.atualizar(k, { estado: 'em-pratica', tentou: '' }); mostrar(); };
     };
     // P2-7 (10/12): "dominada" = quiz + BPM meta + rubrica no mínimo do nível (+ confirmações da tarefa, ex.: "de memória" na prova)
     const registrar = (bpm, rubrica, conf) => {
@@ -187,13 +214,13 @@
       else if (!quizOk()) falta.push('acerte as perguntas acima');
       if (meta && bpm < meta) falta.push(`chegue a ${meta} BPM (você tocou a ${bpm}; suba 5 BPM depois de 3 passadas sem erro)`);
       // P2-9 (11/12): data-rubmin (prova do nível) = nota mínima igual em todos os critérios, mais exigente que o mínimo da aula
-      const rubMin = +aula.dataset.rubmin || 0, fracos = rubrica ? (rubMin ? PGP.criterios(nivel).filter(c => !(+rubrica[c] >= rubMin)) : PGP.rubricaFalta(nivel, rubrica)) : [];
-      fracos.forEach(c => falta.push(rubMin ? DICA[c].replace(':', rubMin === 4 ? ' (nota 4):' : ` (nota ${rubMin} ou mais):`) : DICA[c]));
+      const rubEx = JSON.parse(aula.dataset.rubex || '{}'), pede = c => PGP.exigida(nivel, c, aula.dataset.rubmin, rubEx), fracos = rubrica ? PGP.criterios(nivel).filter(c => !(+rubrica[c] >= pede(c))) : [];
+      fracos.forEach(c => falta.push(DICA[c].replace(':', pede(c) === 4 ? ' (nota 4):' : ` (nota ${pede(c)} ou mais):`)));
       (conf || []).filter(c => !c.ok).forEach(c => falta.push(c.falta));
       const dados = { comp, ...(rubrica ? { rubrica } : {}) };
       if (minimo) {   // P2-8: resultado gravado em testes; não passou → 1 ou 2 aulas para rever (perguntas erradas e critério fraco da rubrica)
         const pl = placar(), r = PGP.aula(k).resp || [], rever = [];
-        perguntas.forEach((q, i) => { if (r[i] != null && r[i] !== +q.dataset.certa && q.dataset.url) rever.push({ url: q.dataset.url, tit: q.dataset.tit }); });
+        perguntas.forEach((q, i) => { if (r[i] != null && r[i] !== certaO(q) && q.dataset.url) rever.push({ url: q.dataset.url, tit: q.dataset.tit }); });
         fracos.forEach(c => { if (reforco[c]) rever.unshift(reforco[c]); });
         const dois = rever.filter((x, i) => rever.findIndex(y => y.url === x.url) === i).slice(0, 2);
         PGP.teste(idTeste, { estado: falta.length ? 'nao-aprovado' : 'aprovado', acertos: pl.acertos, total: perguntas.length, bpm: bpm || 0, ...(rubrica ? { rubrica } : {}) });

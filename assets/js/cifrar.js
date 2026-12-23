@@ -17,7 +17,7 @@
       msg.textContent = `${n} de ${de} certos. ${n === de ? 'Cifra completa!' : n >= cfg.meta ? 'Passou da meta. Corrija o que falta.' : 'Ouça de novo só os compassos marcados.'}`;
       if (n < de && vezes > 1) ver.hidden = false;
       if (vezes === 1) { const av = document.querySelector('.aula-aval[data-aula]');
-        if (window.PGP && av) { PGP.ouvido(av.dataset.aula, cx.dataset.modo || 'cifra', n, de, cfg.meta, [...document.querySelectorAll('.ouvido, .cifrar')].map(c => c.dataset.modo).concat(cx.dataset.tocar ? ['tocar'] : [])); document.dispatchEvent(new CustomEvent('pg-progresso')); }
+        if (window.PGP && av) { PGP.ouvido(av.dataset.aula, cx.dataset.modo || 'cifra', n, de, cfg.meta, [...document.querySelectorAll('.ouvido, .cifrar')].map(c => c.dataset.modo).concat(cx.dataset.tocar ? ['tocar'] : []), av.dataset.treino ? { ...JSON.parse(av.dataset.treino), perguntas: document.querySelectorAll('.quiz-q').length } : null); document.dispatchEvent(new CustomEvent('pg-progresso')); }
         else if (window.gtag) gtag('event', 'cifra_de_ouvido', { certas: n, de }); } };
     ver.onclick = () => { ss.forEach((s, i) => { s.value = certo[i]; limpar(ls[i]); }); ver.hidden = true; msg.textContent = 'Resposta na tela. Ouça mais uma vez acompanhando com o dedo.'; };
   });

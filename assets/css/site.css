@@ -1281,3 +1281,13 @@ g.pn.on { stroke: none; }
 @media (max-width: 600px) { .leitura .le-bts { grid-template-columns: repeat(4, 1fr); } }
 .tab-palco .cp-novo { background: none; border: 1px dashed #E2B45E; color: #E2B45E; border-radius: 99px; padding: 8px 14px; min-height: 40px; font: 700 14px var(--t-texto, sans-serif); cursor: pointer; }
 .tab-palco .cp-novo:hover { background: rgba(226,180,94,.15); }
+/* Fase 2 da banca (23/12): as 4 notas da rubrica com a descrição escrita; lista do que falta nas aulas de ouvido */
+.rub-notas { display: grid; gap: 6px; margin-bottom: 18px; }
+.rub-notas label { display: block; margin: 0; }
+.rub-notas span { display: block; padding: 9px 14px; border-radius: 10px; border-color: rgba(128,118,104,.45); font-size: 15px; line-height: 1.35; opacity: 1; }
+.rub-notas small { opacity: .85; font-size: 14px; }
+.rub-notas input:checked + span small { opacity: 1; }
+@media (min-width: 760px) { .rub-notas { grid-template-columns: 1fr 1fr; } }
+.at-lista { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
+.at-lista li { margin: 0; }
+.at-lista li.ok { color: #2F7D4F; font-weight: 700; }

@@ -9,6 +9,11 @@ window.PGFraco = todas => { const av = Object.values(todas).filter(a => a.rubric
 window.PGTrilha = {
   aberta: (t, modFeito) => !t.abre || t.abre.some(m => modFeito(m)),
   proxima: (ultimaFoiEsp, essencial, daTrilha) => (!ultimaFoiEsp && daTrilha) ? daTrilha : (essencial || daTrilha || null) };
+// B2-7 (23/12): nível em que o aluno está. Nível terminado → o próximo nível com aula por fazer DEPOIS dele (não volta às aulas puladas
+// pelo teste de nível); só no fim de tudo procura o que ficou para trás. niveis = [{ nome, feitas, prox }] na ordem da trilha.
+window.PGNivel = (niveis, nome) => { let i = niveis.findIndex(x => x.nome === nome);
+  if (i < 0) { i = niveis.length - 1; while (i > 0 && !niveis[i].feitas) i--; }
+  return niveis.slice(i).find(x => x.prox) || niveis.find(x => x.prox) || niveis[i]; };
 (() => {
   if (!window.PGP) return;
   const niveis = [...document.querySelectorAll('.apr-nivel')];
@@ -33,13 +38,11 @@ window.PGTrilha = {
   document.querySelectorAll('li[data-chave]').forEach(li => { const a = PGP.aula(li.dataset.chave);
     li.classList.toggle('diag', a.estado === 'concluida' && a.via === 'diagnostico'); li.classList.toggle('revise', revise.includes(li.dataset.chave)); });
   // nível atual: o do teste; senão o primeiro nível com alguma aula por fazer depois do último em que o aluno começou
-  let atual = info.find(x => x.nome === nomeNv);
-  if (!atual) { const comecou = [...info].reverse().find(x => x.feitas); atual = comecou && comecou.prox ? comecou : info.find(x => x.prox) || info[0]; }
-  if (atual && atual.feitas === atual.total) atual = info.find(x => x.prox) || atual;
+  const atual = window.PGNivel(info, nomeNv);
   const onde = document.querySelector('.apr-onde');
   if (nomeNv || info.some(x => x.feitas)) {
     onde.querySelector('.apr-nv-nome').textContent = atual.nome;
-    onde.querySelector('.apr-nv-dica').innerHTML = nomeNv ? `Pelo seu teste de nível. <a href="/aprender/teste/">Refazer o teste</a>` : `Pelas aulas que você já fez. <a href="/aprender/teste/">Fazer o teste de nível</a>`;
+    onde.querySelector('.apr-nv-dica').innerHTML = nomeNv === atual.nome ? `Pelo seu teste de nível. <a href="/aprender/teste/">Refazer o teste</a>` : `Pelas aulas que você já fez. <a href="/aprender/teste/">Fazer o teste de nível</a>`;
     atual.sec.classList.add('atual');
   }
   // P3-5: especializações escolhidas, ponto de abertura e alternância
