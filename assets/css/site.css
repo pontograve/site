@@ -1100,6 +1100,12 @@ body.blog-claro .nav { background: rgba(14, 12, 10, .94); border-bottom-color: r
 
 /* 09/12: aula de transcrição: o player toca sem mostrar tablatura e braço; resposta num <details> */
 .transcrever .sc-tab, .transcrever .tab-braco { display: none; }
+.sem-cifra .sc-cifras, .sem-cifra .sc-parte { display: none; }   /* P5-5: cifra de ouvido */
+.cifrar { border: 1px solid #D9A94E; border-radius: 12px; padding: 1rem 1.1rem; margin: 1.4rem 0; } .cifrar .cf-parte { font-weight: 700; margin: .8rem 0 .4rem; }
+.cifrar .cf-grade { display: grid; grid-template-columns: repeat(4, 1fr); gap: .55rem; } .cifrar label { display: flex; flex-direction: column; gap: .2rem; font-size: .85rem; }
+.cifrar select { font: inherit; font-size: 1rem; padding: .4rem .3rem; border: 2px solid #8a7a62; border-radius: 6px; background: #fff; color: #191816; min-width: 0; } .cifrar .certa select { border-color: #2E7D32; } .cifrar .errada select { border-color: #B3261E; }
+.cifrar label small { min-height: 1.2em; } .cifrar .certa small { color: #2E7D32; } .cifrar .errada small { color: #B3261E; } .cifrar .cf-bts { display: flex; gap: .6rem; flex-wrap: wrap; margin: 1rem 0 .4rem; }
+@media (max-width: 480px) { .cifrar .cf-grade { grid-template-columns: repeat(2, 1fr); } }
 .transcrever .ss-papel-l::after { content: "Tablatura escondida: ouça e escreva"; display: block; padding: 18px; text-align: center; font-style: italic; opacity: .7; }
 details.resposta { margin: 24px 0; border: 1px solid rgba(200,160,80,.5); border-radius: 10px; padding: 12px 18px; }
 details.resposta > summary { cursor: pointer; font-weight: 700; }

@@ -5,13 +5,14 @@
   const NOTA = { E0: 28, E1: 29, E3: 31, A0: 33, A2: 35, A3: 36, D0: 38, D2: 40, D3: 41, G0: 43, G2: 45, G4: 47, G5: 48 }, ESC = Object.values(NOTA), LUGAR = Object.fromEntries(Object.entries(NOTA).map(([k, m]) => [m, k]));
   const perto = (a, b) => Math.abs(a - b) < .02;
   /* comps: [{ cifra, ev: [[lugar|'r', duração], ...] }] → tablatura com contagem. Cada tempo usa 2, 3 ou 4 divisões, conforme o que cai nele. */
-  function montar(comps, tempos = 4) {
+  /* P5-5 (23/12): nomes = números da contagem por tempo (7/8 em 2+2+3: '1 2 1 2 1 2 3'); colcheia = true usa uma divisão só por tempo */
+  function montar(comps, tempos = 4, { nomes: NM, colcheia } = {}) {
     const L = { G: 'G|', D: 'D|', A: 'A|', E: 'E|' }; let cif = '  ', cont = '  ';
     comps.forEach((c, ci) => {
       let t = 0; const ps = c.ev.map(([k, d]) => { const p = { t, k }; t += d; return p; }); if (!perto(t, tempos)) throw new Error(`compasso ${ci + 1} soma ${t}`);
       const linhas = { G: '', D: '', A: '', E: '' }; let ct = '';
-      for (let b = 0; b < tempos; b++) { const nb = ps.filter(p => p.t >= b - .02 && p.t < b + .98), div = nb.some(p => perto(p.t - b, 1 / 3) || perto(p.t - b, 2 / 3)) ? 3 : nb.some(p => perto(p.t - b, .25) || perto(p.t - b, .75)) ? 4 : 2;
-        const nomes = { 2: [b + 1, 'e'], 3: [b + 1, '&', 'a'], 4: [b + 1, 'e', '&', 'a'] }[div];
+      for (let b = 0; b < tempos; b++) { const nb = ps.filter(p => p.t >= b - .02 && p.t < b + .98), div = nb.some(p => perto(p.t - b, 1 / 3) || perto(p.t - b, 2 / 3)) ? 3 : nb.some(p => perto(p.t - b, .25) || perto(p.t - b, .75)) ? 4 : colcheia && !nb.some(p => perto(p.t - b, .5)) ? 1 : 2;
+        const n1 = NM ? NM[b] : b + 1, nomes = { 1: [n1], 2: [n1, 'e'], 3: [n1, '&', 'a'], 4: [n1, 'e', '&', 'a'] }[div];
         for (let s = 0; s < div; s++) { const p = nb.find(x => perto(x.t - b, s / div)); ct += (p && p.k === 'r' ? `(${nomes[s]})` : '' + nomes[s]).padEnd(4); for (const x in linhas) linhas[x] += (p && p.k[0] === x ? p.k.slice(1) : '').padEnd(4, '-'); } }
       cif += (c.cifra || '').padEnd(ct.length + 1); cont += ct + ' '; for (const x in L) L[x] += linhas[x] + '|'; });
     return [...(comps.some(c => c.cifra) ? [cif.trimEnd()] : []), cont.trimEnd(), L.G, L.D, L.A, L.E].join('\n');

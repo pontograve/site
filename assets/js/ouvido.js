@@ -26,14 +26,20 @@
   const triade = (r, menor) => [r, r + (menor ? 3 : 4), r + 7];
   const acorde = (r, menor, t, dur) => { triade(r, menor).forEach(n => nota(n, t, dur)); nota(r - 12, t, dur, .3); };
   const GRAU = { T: 0, 3: 4, 5: 7, 8: 12 }, GRAUS = ['T', '3', '5', '8'], NOME_G = { T: 'tônica', 3: 'terça', 5: 'quinta', 8: 'oitava' };
+  const DEG = { I: [0, false], IV: [5, false], V: [7, false], vi: [-3, true] }, ALVOS = { func: ['I', 'IV', 'V'], grau4: ['I', 'IV', 'V', 'vi'] };
+  const FRASES = [['I', 'IV', 'V', 'I'], ['I', 'V', 'IV', 'I'], ['I', 'IV', 'V', 'vi'], ['I', 'vi', 'IV', 'V']];
   const TXT = {
     mm: ['O acorde é maior ou menor?', ['Maior', 'Menor'], 10, 8],
     grau: ['Depois do I, o segundo acorde é o IV ou o V?', ['IV', 'V'], 10, 8],
     dir: ['A segunda nota sobe, desce ou é a mesma?', ['Sobe', 'Desce', 'Mesma nota'], 10, 8],
     int: ['Da tônica, a segunda nota é a terça, a quinta ou a oitava?', ['Terça', 'Quinta', 'Oitava'], 10, 8],
+    // P5-5 (23/12): I – IV – V – I mostra o tom; depois vem o acorde (func, grau4) ou, sem apresentação, uma frase de 4 acordes (cad)
+    func: ['Depois da cadência, o último acorde é tônica, subdominante ou dominante?', ['Tônica (I)', 'Subdominante (IV)', 'Dominante (V)'], 10, 8],
+    grau4: ['Depois da cadência, qual é o último acorde?', ['I', 'IV', 'V', 'vi'], 10, 8],
+    cad: ['Como a frase termina?', ['V – I', 'IV – I', 'V – vi', 'Para no V'], 10, 8],
     linha: ['Ditado: a 1ª nota é a tônica. Quais são as outras 3?', GRAUS, 4, 3] };
   caixas.forEach(cx => {
-    const modo = TXT[cx.dataset.modo] ? cx.dataset.modo : 'mm', [tit, OPC, RODADAS, META] = TXT[modo], linha = modo === 'linha';
+    const modo = TXT[cx.dataset.modo] ? cx.dataset.modo : 'mm', [tit, OPC, RODADAS, META] = TXT[modo], linha = modo === 'linha', dePiano = ['mm', 'grau', 'func', 'grau4', 'cad'].includes(modo);
     cx.innerHTML = `<p class="ov-tit">${tit}</p>
       ${linha ? '<div class="ov-slots" aria-live="polite"></div>' : ''}
       <div class="ov-bts"><button type="button" class="btn btn-ouro ov-ouvir">▶ Começar</button>${OPC.map((o, i) => `<button type="button" class="btn btn-linha ov-r" data-i="${i}" disabled>${o}</button>`).join('')}${linha ? '<button type="button" class="btn btn-linha ov-apagar" disabled>Apagar</button>' : ''}</div>
@@ -44,7 +50,10 @@
     const pintaSlots = () => { if (slots) slots.innerHTML = ['T', 0, 1, 2].map((s, k) => `<span class="ov-slot${k ? '' : ' fixo'}">${k ? (resp[k - 1] || '?') : 'T'}</span>`).join(''); };
     const tocar = () => {
       const t = ctx.currentTime + .05;
-      if (modo === 'grau') { acorde(raiz, false, t, .9); acorde(raiz + (atual ? 7 : 5), false, t + 1.1, .9); }
+      const grau = (g, q, d) => acorde(raiz + DEG[g][0], DEG[g][1], q, d);
+      if (ALVOS[modo]) { ['I', 'IV', 'V', 'I'].forEach((g, k) => grau(g, t + k * .55, .45)); grau(ALVOS[modo][atual], t + 2.7, 1.5); }
+      else if (modo === 'cad') FRASES[atual].forEach((g, k) => grau(g, t + k * .9, k === 3 ? 1.6 : .8));
+      else if (modo === 'grau') { acorde(raiz, false, t, .9); acorde(raiz + (atual ? 7 : 5), false, t + 1.1, .9); }
       else if (modo === 'mm') { triade(raiz, atual).forEach((n, k) => nota(n, t + k * .35, .4)); acorde(raiz, atual, t + 1.2, 1.2); }
       else seq.forEach((m, k) => baixo(m, t + k * .7, .6));
     };
@@ -54,7 +63,7 @@
       if (window.PGP) PGP.ev('treino_ouvido', { modo, certas }); else if (window.gtag) gtag('event', 'treino_ouvido', { modo, certas });
       // P3-3: grava a nota na aula da página (todos os treinos da página passaram = aula dominada)
       const av = document.querySelector('.aula-aval[data-aula]');
-      if (window.PGP && av) { const modos = [...caixas].map(c => c.dataset.modo), r = PGP.ouvido(av.dataset.aula, modo, certas, RODADAS, META, modos);
+      if (window.PGP && av) { const modos = [...document.querySelectorAll('.ouvido, .cifrar')].map(c => c.dataset.modo), r = PGP.ouvido(av.dataset.aula, modo, certas, RODADAS, META, modos);
         const falta = modos.filter(m => !(r.ouvido[m] || {}).passou).length;
         placar.insertAdjacentHTML('beforeend', ` <span class="ov-reg">Registrado na aula${r.estado === 'dominada' ? ': <b>aula dominada</b>.' : falta ? ` (falta${falta > 1 ? 'm' : ''} ${falta} treino${falta > 1 ? 's' : ''} desta página).` : '.'}</span>`);
         document.dispatchEvent(new CustomEvent('pg-progresso')); }
@@ -66,14 +75,14 @@
       else if (linha) { raiz = 36 + Math.floor(Math.random() * 8);
         do { atual = ['T', ...[0, 1, 2].map(() => GRAUS[Math.floor(Math.random() * 4)])]; } while (new Set(atual).size < 3);
         seq = atual.map(g => raiz + GRAU[g]); resp = []; tent = 0; pintaSlots(); }
-      else { raiz = 55 + Math.floor(Math.random() * 7); atual = Math.random() < .5 ? 0 : 1; }
-      if (seq.length && modo !== 'mm' && modo !== 'grau') await carregarBaixo(seq);
+      else { raiz = 55 + Math.floor(Math.random() * 7); atual = dePiano && OPC.length > 2 ? Math.floor(Math.random() * OPC.length) : Math.random() < .5 ? 0 : 1; }
+      if (seq.length && !dePiano) await carregarBaixo(seq);
       rs.forEach(b => b.disabled = false); if (apagar) apagar.disabled = true; tocar();
     };
     ouvir.onclick = async () => {
       ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume();
       ouvir.disabled = true;
-      try { if (modo === 'mm' || modo === 'grau') await carregarPiano(); else await carregarBaixo([]); }   // o baixo carrega só as notas de cada rodada (em nova)
+      try { if (dePiano) await carregarPiano(); else await carregarBaixo([]); }   // o baixo carrega só as notas de cada rodada (em nova)
       catch (e) { placar.textContent = 'Não deu para carregar o som. Confira a internet e tente de novo.'; ouvir.disabled = false; return; }
       ouvir.disabled = false;
       if (atual === null || rodada >= RODADAS) { rodada = 0; certas = 0; ouvir.textContent = '↻ Ouvir de novo'; placar.textContent = `${linha ? 'Linha' : 'Rodada'} 1 de ${RODADAS}`; nova(); } else tocar();

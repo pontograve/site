@@ -44,12 +44,13 @@
   }
   // 03/12: bateria simples para tocar junto (trilha Comece no baixo): bumbo no 1 e 3, caixa no 2 e 4, chimbal nas colcheias
   let ruido = null;
-  function bateria(t, k, b, doze) {   // P2-2 (10/12): doze = 12/8, chimbal nas 3 colcheias de cada tempo
+  // P5-5 (23/12): 'so' (compassos ímpares) = 'bumbo', 'caixa' ou 'nada' neste tempo; 'curto' = tempo de colcheia, sem chimbal no meio
+  function bateria(t, k, b, doze, so, curto) {   // P2-2 (10/12): doze = 12/8, chimbal nas 3 colcheias de cada tempo
     if (!ruido) { ruido = ctx.createBuffer(1, ctx.sampleRate * .3, ctx.sampleRate); const d = ruido.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
     const rf = (q, tipo, f, v, dur) => { const s = ctx.createBufferSource(), fi = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = ruido; fi.type = tipo; fi.frequency.value = f; g.gain.setValueAtTime(v, q); g.gain.exponentialRampToValueAtTime(.001, q + dur); s.connect(fi).connect(g).connect(saidaBus()); s.start(q); s.stop(q + dur + .02); };
-    if (k % 2 === 0) { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(45, t + .12); g.gain.setValueAtTime(.6, t); g.gain.exponentialRampToValueAtTime(.001, t + .28); o.connect(g).connect(saidaBus()); o.start(t); o.stop(t + .3); }
+    if (so === 'nada') { /* só o chimbal */ } else if (so ? so === 'bumbo' : k % 2 === 0) { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(45, t + .12); g.gain.setValueAtTime(.6, t); g.gain.exponentialRampToValueAtTime(.001, t + .28); o.connect(g).connect(saidaBus()); o.start(t); o.stop(t + .3); }
     else rf(t, 'bandpass', 1800, .28, .15);
-    rf(t, 'highpass', 7000, .07, .04); if (doze) { rf(t + b / 3, 'highpass', 7000, .04, .04); rf(t + 2 * b / 3, 'highpass', 7000, .05, .04); } else rf(t + b / 2, 'highpass', 7000, .045, .04);
+    rf(t, 'highpass', 7000, .07, .04); if (doze) { rf(t + b / 3, 'highpass', 7000, .04, .04); rf(t + 2 * b / 3, 'highpass', 7000, .05, .04); } else if (!curto) rf(t + b / 2, 'highpass', 7000, .045, .04);
   }
   function clique(t, forte) { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = forte ? 1500 : 1000; g.gain.setValueAtTime(.12, t); g.gain.exponentialRampToValueAtTime(.001, t + .04); o.connect(g).connect(saidaBus()); o.start(t); o.stop(t + .05); }
 
@@ -167,7 +168,10 @@
     // P2-4 (11/12): linha longa (ex.: blues de 12 compassos) quebra em sistemas de 4 compassos (2 no celular), como numa partitura
     // P5-1 (22/12): "pauta: sim" no player desenha a linha em clave de fá; a tablatura e o braço ficam escondidos até o aluno pedir para conferir
     const comPauta = palco && cx.dataset.pauta === '1' && !!window.PGPauta, tom = cx.dataset.tom || 'C'; let ESQ = 3, largP = 0;
-    const TC = cx.dataset.compasso === '3/4' ? 3 : 4;   // tempos por compasso
+    const TC = { '3/4': 3, '5/4': 5, '7/8': 7 }[cx.dataset.compasso] || 4;   // tempos por compasso (em 7/8 o tempo é a colcheia)
+    // P5-5 (23/12): grupos do compasso ímpar (5/4 = 3+2, 7/8 = 2+2+3): o clique acentua o começo de cada grupo e a bateria segue a divisão
+    const GR = TC === 5 || TC === 7 ? (cx.dataset.grupos || { 5: '3+2', 7: '2+2+3' }[TC]).split('+').map(Number) : null, INIG = GR ? GR.reduce((a, g) => [...a, a[a.length - 1] + g], [0]) : [0];
+    const forteEm = k => INIG.includes(k % TC), batEm = k => { const p = k % TC, g = INIG.indexOf(p); if (TC === 5) return g >= 0 ? 'bumbo' : INIG.includes(p + 1) ? 'caixa' : 'nada'; return g < 0 ? 'nada' : g % 2 ? 'caixa' : 'bumbo'; };
     let POR = TC * 4, cursores = [];
     const varios = () => dados.total > POR, span = () => varios() ? POR : dados.total;
     const sist = t => varios() ? Math.min(Math.floor(t / POR), Math.ceil(dados.total / POR) - 1) : 0;
@@ -226,9 +230,9 @@
     // por setTimeout no fim + 0,15 s e a volta engasgava); a próxima é agendada um pouco antes do fim desta
     const tocar = (contar, inicio) => {
       const b = 60 / (lento ? Math.round(bpm * .7) : bpm), t0 = inicio != null && inicio > ctx.currentTime + .02 ? inicio : ctx.currentTime + .15; let ini = t0;
-      if (contar) { for (let k = 0; k < TC; k++) { clique(t0 + k * b, !k); timers.push(setTimeout(() => st.textContent = 'Contagem: ' + (k + 1), k * b * 1000)); } ini += TC * b; }
-      if (met) for (let k = 0; k < dados.total; k++) clique(ini + k * b, k % TC === 0);
-      if (bat) for (let k = 0; k < dados.total; k++) bateria(ini + k * b, TC === 3 ? (k % 3 ? 1 : 0) : k, b, cx.dataset.compasso === '12/8');
+      if (contar) { for (let k = 0; k < TC; k++) { clique(t0 + k * b, forteEm(k)); timers.push(setTimeout(() => st.textContent = 'Contagem: ' + (k + 1), k * b * 1000)); } ini += TC * b; }
+      if (met) for (let k = 0; k < dados.total; k++) clique(ini + k * b, forteEm(k));
+      if (bat) for (let k = 0; k < dados.total; k++) bateria(ini + k * b, TC === 3 ? (k % 3 ? 1 : 0) : k, b, cx.dataset.compasso === '12/8', GR && batEm(k), TC === 7);
       if (piano) dados.cifras.forEach((c, i) => { const fim = i + 1 < dados.cifras.length ? dados.cifras[i + 1].tempo : dados.total; acorde(ini + c.tempo * b, c.nome, (fim - c.tempo) * b, cx.dataset.setimas === '1'); });
       const ord = dados.notas.slice().sort((a, c) => a.tempo - c.tempo);
       ord.forEach((n, i) => { const prox = ord.find(o => o.tempo > n.tempo), pz = (dados.pausas || []).filter(p => p > n.tempo); const dur = (Math.min(prox ? prox.tempo : dados.total, ...pz) - n.tempo) * b;
