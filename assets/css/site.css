@@ -1291,3 +1291,8 @@ g.pn.on { stroke: none; }
 .at-lista { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
 .at-lista li { margin: 0; }
 .at-lista li.ok { color: #2F7D4F; font-weight: 700; }
+/* Fase 3 da banca (23/12): caixa curta "como ler" nas lições */
+.caixa-ler { margin: 18px 0; padding: 14px 18px; border: 1px solid var(--ouro, #E2B45E); border-radius: 10px; font-size: 16px; line-height: 1.5; }
+.caixa-ler > b { display: block; margin-bottom: 6px; }
+.caixa-ler ul { margin: 0; padding-left: 18px; }
+.caixa-ler li { margin: 4px 0; }

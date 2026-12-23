@@ -8,6 +8,8 @@ window.PGFraco = todas => { const av = Object.values(todas).filter(a => a.rubric
 // se a última aula dominada foi da trilha principal, a próxima é da especialização aberta (a 1ª ainda não dominada); senão, a principal.
 window.PGTrilha = {
   aberta: (t, modFeito) => !t.abre || t.abre.some(m => modFeito(m)),
+  // B3-5 (23/12): o módulo avançado da especialização tem a própria abertura (data-abre: A1 ou A3). Quem já começou uma aula dele continua com ele aberto.
+  moduloAberto: (abreMod, comecou, t, modFeito) => comecou || (abreMod.length ? abreMod.some(m => modFeito(m)) : window.PGTrilha.aberta(t, modFeito)),
   proxima: (ultimaFoiEsp, essencial, daTrilha) => (!ultimaFoiEsp && daTrilha) ? daTrilha : (essencial || daTrilha || null) };
 // B2-7 (23/12): nível em que o aluno está. Nível terminado → o próximo nível com aula por fazer DEPOIS dele (não volta às aulas puladas
 // pelo teste de nível); só no fim de tudo procura o que ficou para trás. niveis = [{ nome, feitas, prox }] na ordem da trilha.
@@ -50,9 +52,10 @@ window.PGNivel = (niveis, nome) => { let i = niveis.findIndex(x => x.nome === no
   const feito = k => ['dominada', 'concluida'].includes(PGP.estado(k));
   const modFeito = cod => { const m = document.querySelector(`.apr-mod[data-mod="${cod}"]`); if (!m) return false; const ls = [...m.querySelectorAll('li[data-chave]')].filter(li => !li.classList.contains('teste')); return ls.length > 0 && ls.every(li => feito(li.dataset.chave)); };
   let daTrilha = null;
-  ESC.forEach(t => { const ab = PGTrilha.aberta(t, modFeito), quer = escolhidas.includes(t.id);
-    document.querySelectorAll(`.apr-mod-esp[data-trilha="${t.id}"]`).forEach(m => { m.classList.toggle('escolhida', quer); m.classList.toggle('fechada', !ab);
-      const pa = m.querySelector('.esp-abre'); pa.hidden = ab; pa.textContent = ab ? '' : `Abre depois do módulo ${t.abre.join(' ou ')}.`;
+  ESC.forEach(t => { const quer = escolhidas.includes(t.id);
+    document.querySelectorAll(`.apr-mod-esp[data-trilha="${t.id}"]`).forEach(m => { const am = (m.dataset.abre || '').split(' ').filter(Boolean), comecou = [...m.querySelectorAll('li[data-chave]')].some(li => ['em-pratica', 'concluida', 'dominada'].includes(PGP.estado(li.dataset.chave))),
+      ab = PGTrilha.moduloAberto(am, comecou, t, modFeito); m.classList.toggle('escolhida', quer); m.classList.toggle('fechada', !ab);
+      const pa = m.querySelector('.esp-abre'); pa.hidden = ab; pa.textContent = ab ? '' : `Abre depois do módulo ${(am.length ? am : t.abre).join(' ou ')}.`;
       if (quer && ab && !daTrilha) daTrilha = [...m.querySelectorAll('li[data-chave]')].find(li => PGP.estado(li.dataset.chave) !== 'dominada') || null; }); });
   if (atb) atb.querySelectorAll('input').forEach(cb => { cb.checked = escolhidas.includes(cb.value);
     cb.onchange = () => { PGP.trilhas([...atb.querySelectorAll('input:checked')].map(x => x.value)); PGP.ev('trilha_escolhida', { trilha: cb.value, marcou: cb.checked ? 1 : 0 }); location.reload(); }; });
