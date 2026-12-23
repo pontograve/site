@@ -188,7 +188,7 @@
       if (meta && bpm < meta) falta.push(`chegue a ${meta} BPM (você tocou a ${bpm}; suba 5 BPM depois de 3 passadas sem erro)`);
       // P2-9 (11/12): data-rubmin (prova do nível) = nota mínima igual em todos os critérios, mais exigente que o mínimo da aula
       const rubMin = +aula.dataset.rubmin || 0, fracos = rubrica ? (rubMin ? PGP.criterios(nivel).filter(c => !(+rubrica[c] >= rubMin)) : PGP.rubricaFalta(nivel, rubrica)) : [];
-      fracos.forEach(c => falta.push(rubMin ? DICA[c].replace(':', ` (nota ${rubMin} ou mais):`) : DICA[c]));
+      fracos.forEach(c => falta.push(rubMin ? DICA[c].replace(':', rubMin === 4 ? ' (nota 4):' : ` (nota ${rubMin} ou mais):`) : DICA[c]));
       (conf || []).filter(c => !c.ok).forEach(c => falta.push(c.falta));
       const dados = { comp, ...(rubrica ? { rubrica } : {}) };
       if (minimo) {   // P2-8: resultado gravado em testes; não passou → 1 ou 2 aulas para rever (perguntas erradas e critério fraco da rubrica)

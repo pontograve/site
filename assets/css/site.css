@@ -1084,12 +1084,12 @@ body.blog-claro .nav { background: rgba(14, 12, 10, .94); border-bottom-color: r
 .ouvido .ov-slots{display:flex;gap:.5rem;margin:0 0 .8rem}
 .ouvido .ov-slot{display:grid;place-items:center;width:2.8rem;height:2.8rem;border:1.5px solid rgba(201,162,74,.7);border-radius:10px;font-weight:700;font-size:1.15rem}
 .ouvido .ov-slot.fixo{background:rgba(201,162,74,.25)}
-.criar .cr-grade{display:grid;grid-template-columns:repeat(4,1fr);gap:.7rem}
+.criar .cr-grade{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.7rem} .criar .cr-comp select{width:100%;min-width:0}
 .criar .cr-comp{display:flex;flex-direction:column;gap:.35rem;font-size:.9rem}
 .criar .cr-comp strong{font-size:1.1rem}
 .criar select{font:inherit;padding:.35rem;border-radius:8px}
 .criar .cr-dica{font-size:.9rem;margin:.8rem 0 0;opacity:.85}
-@media (max-width:700px){.criar .cr-grade{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:700px){.criar .cr-grade{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* 09/12: convite para a aula grátis do cap. 19 na página do livro */
 .pv-amostra-cx { display: block; text-decoration: none; color: inherit; border: 1px solid rgba(226,180,94,.45); border-radius: 18px; padding: 26px 30px; background: rgba(226,180,94,.06); transition: border-color .2s, background .2s; }
 .pv-amostra-cx span { display: block; font: 700 12.5px var(--t-texto, sans-serif); letter-spacing: .16em; text-transform: uppercase; color: var(--ouro, #E2B45E); }
