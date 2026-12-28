@@ -46,9 +46,11 @@
     else cx.querySelector('.selo-baixar').click();
   };
   campo.oninput = desenhar; logo.onload = desenhar;
+  // 28/12: teste criado depois (data-testes-desde = dia em que entrou): quem passou na prova antes desse dia não precisa dele e não perde o selo
+  const desde = (D.testesDesde || '').split(',');
   const atualizar = () => {
-    const faltam = testes.map((t, i) => PGP.estado(t) === 'dominada' ? null : nomes[i]).filter(Boolean);
-    const prova = PGP.estado(PROVA) === 'dominada';
+    const prova = PGP.estado(PROVA) === 'dominada', quando = PGP.aula(PROVA).data || '';
+    const faltam = testes.map((t, i) => PGP.estado(t) === 'dominada' || (prova && desde[i] && quando < desde[i]) ? null : nomes[i]).filter(Boolean);
     const ok = prova && !faltam.length;
     pronto.hidden = !ok;
     falta.innerHTML = ok ? `<strong>Parabéns! Você concluiu o nível ${NIVEL}.</strong> Este é o seu selo:`
