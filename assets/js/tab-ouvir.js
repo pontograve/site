@@ -45,12 +45,12 @@
   // 03/12: bateria simples para tocar junto (trilha Comece no baixo): bumbo no 1 e 3, caixa no 2 e 4, chimbal nas colcheias
   let ruido = null;
   // P5-5 (23/12): 'so' (compassos ímpares) = 'bumbo', 'caixa' ou 'nada' neste tempo; 'curto' = tempo de colcheia, sem chimbal no meio
-  function bateria(t, k, b, doze, so, curto) {   // P2-2 (10/12): doze = 12/8, chimbal nas 3 colcheias de cada tempo
+  function bateria(t, k, b, doze, so, curto, suingue) {   // P2-2 (10/12): doze = 12/8, chimbal nas 3 colcheias de cada tempo
     if (!ruido) { ruido = ctx.createBuffer(1, ctx.sampleRate * .3, ctx.sampleRate); const d = ruido.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
     const rf = (q, tipo, f, v, dur) => { const s = ctx.createBufferSource(), fi = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = ruido; fi.type = tipo; fi.frequency.value = f; g.gain.setValueAtTime(v, q); g.gain.exponentialRampToValueAtTime(.001, q + dur); s.connect(fi).connect(g).connect(saidaBus()); s.start(q); s.stop(q + dur + .02); };
     if (so === 'nada') { /* só o chimbal */ } else if (so ? so === 'bumbo' : k % 2 === 0) { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(45, t + .12); g.gain.setValueAtTime(.6, t); g.gain.exponentialRampToValueAtTime(.001, t + .28); o.connect(g).connect(saidaBus()); o.start(t); o.stop(t + .3); }
     else rf(t, 'bandpass', 1800, .28, .15);
-    rf(t, 'highpass', 7000, .07, .04); if (doze) { rf(t + b / 3, 'highpass', 7000, .04, .04); rf(t + 2 * b / 3, 'highpass', 7000, .05, .04); } else if (!curto) rf(t + b / 2, 'highpass', 7000, .045, .04);
+    rf(t, 'highpass', 7000, .07, .04); if (doze) { rf(t + b / 3, 'highpass', 7000, .04, .04); rf(t + 2 * b / 3, 'highpass', 7000, .05, .04); } else if (!curto) rf(t + b * (suingue ? 2 / 3 : 1 / 2), 'highpass', 7000, .045, .04);
   }
   function clique(t, forte) { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = forte ? 1500 : 1000; g.gain.setValueAtTime(.12, t); g.gain.exponentialRampToValueAtTime(.001, t + .04); o.connect(g).connect(saidaBus()); o.start(t); o.stop(t + .05); }
 
@@ -124,7 +124,11 @@
       s.connect(g).connect(saidaBus()); s.start(t); s.stop(t + d + .2);
     });
   }
+  // Lote D (28/12): "melodia: 76 74 …" no player = uma nota (midi) por compasso no piano, tocada nos tempos 1 e 3, acima dos acordes, com botão para desligar
+  function cantar(t, n, dur) { const b = bufs['/assets/audio/jazz/piano_F4.mp3']; if (!b) return; const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; s.playbackRate.value = Math.pow(2, (n - 65) / 12);
+    const d = Math.max(.3, dur - .08); g.gain.setValueAtTime(.42, t); g.gain.setValueAtTime(.42, t + d); g.gain.linearRampToValueAtTime(.0001, t + d + .1); s.connect(g).connect(saidaBus()); s.start(t); s.stop(t + d + .15); }
   caixas.forEach(cx => {
+    const MEL = (cx.dataset.melodia || '').split(' ').filter(Boolean).map(Number); let melodia = MEL.length > 0;
     // Fase 4 (07/12): várias linhas na mesma caixa (botões .troca-bt) e piano seguindo as cifras
     const pres = [...cx.querySelectorAll('pre')], todos = pres.map(p => ler(p.textContent));
     let pre = pres[0], dados = todos[0], pintar = () => {}, piano = cx.dataset.piano === '1';
@@ -137,7 +141,7 @@
     const barra = document.createElement('div'); barra.className = 'tab-barra';
     barra.innerHTML = `<button class="tb-play" type="button" title="Tocar ou parar (barra de espaço)">▶ Ouvir</button>
       <button class="tb-vel sel" type="button" data-l="1">Devagar · ${Math.round(bpm * .7)} BPM</button><button class="tb-vel" type="button" data-l="0">No tempo · ${bpm} BPM</button>
-      <button class="tb-loop${loop ? ' sel' : ''}" type="button">Repetir</button>${comBat ? '<button class="tb-bat sel" type="button">Bateria</button>' : ''}${piano ? '<button class="tb-piano sel" type="button">Piano</button>' : ''}<button class="tb-met${met ? ' sel' : ''}" type="button">Metrônomo</button><button class="tb-24" type="button" aria-pressed="false" hidden>Só no 2 e 4</button>
+      <button class="tb-loop${loop ? ' sel' : ''}" type="button">Repetir</button>${comBat ? '<button class="tb-bat sel" type="button">Bateria</button>' : ''}${piano ? '<button class="tb-piano sel" type="button">Piano</button>' : ''}${melodia ? '<button class="tb-mel sel" type="button">Melodia</button>' : ''}<button class="tb-met${met ? ' sel' : ''}" type="button">Metrônomo</button><button class="tb-24" type="button" aria-pressed="false" hidden>Só no 2 e 4</button>
       <select class="tb-som" aria-label="Som do baixo">${Object.entries(SONS).map(([k, v]) => `<option value="${k}"${k === som ? ' selected' : ''}>${v}</option>`).join('')}</select>
       <span class="tb-st"></span>${temSlap ? '<span class="tb-aviso">Slap: <a href="https://ccmixter.org/files/bmccosar/13742" target="_blank" rel="noopener">BMC slap bass samples</a>, Bruce H. McCosar, <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a></span>' : ''}`;
     cx.appendChild(barra);
@@ -147,6 +151,7 @@
     barra.querySelector('.tb-loop').onclick = e => { loop = !loop; e.target.classList.toggle('sel', loop); };
     if (comBat) barra.querySelector('.tb-bat').onclick = e => { bat = !bat; e.target.classList.toggle('sel', bat); };
     if (piano) barra.querySelector('.tb-piano').onclick = e => { piano = !piano; e.target.classList.toggle('sel', piano); };
+    if (melodia) barra.querySelector('.tb-mel').onclick = e => { melodia = !melodia; e.target.classList.toggle('sel', melodia); };
     // Lote C (28/12): "Só no 2 e 4" aparece com o metrônomo ligado (compassos de 4 tempos) e cala a bateria, para o aluno sustentar o 1 e o 3 sozinho
     const quatro = !['3/4', '5/4', '7/8'].includes(cx.dataset.compasso), b24 = barra.querySelector('.tb-24'); let so24 = false, batAntes = bat;
     const muda24 = v => { if (v === so24) return; so24 = v; b24.classList.toggle('sel', v); b24.setAttribute('aria-pressed', v);
@@ -244,10 +249,13 @@
       const b = 60 / (lento ? Math.round(bpm * .7) : bpm), t0 = inicio != null && inicio > ctx.currentTime + .02 ? inicio : ctx.currentTime + .15; let ini = t0;
       if (contar) { for (let k = 0; k < TC; k++) { clique(t0 + k * b, forteEm(k)); timers.push(setTimeout(() => st.textContent = 'Contagem: ' + (k + 1), k * b * 1000)); } ini += TC * b; }
       if (met) for (let k = 0; k < dados.total; k++) if (!so24 || k % 4 === 1 || k % 4 === 3) clique(ini + k * b, !so24 && forteEm(k));
-      if (bat) for (let k = 0; k < dados.total; k++) bateria(ini + k * b, TC === 3 ? (k % 3 ? 1 : 0) : k, b, cx.dataset.compasso === '12/8', GR && batEm(k), TC === 7);
+      // Lote D (28/12): linha com swing (notas só no tempo e no 'a' de '1 & a') = o chimbal também vai para o 'a'
+      const fr = dados.notas.map(n => n.tempo % 1), perto3 = (x, y) => Math.abs(x - y) < .02, sw = fr.some(x => perto3(x, 2 / 3)) && fr.every(x => perto3(x, 0) || perto3(x, 2 / 3));
+      if (bat) for (let k = 0; k < dados.total; k++) bateria(ini + k * b, TC === 3 ? (k % 3 ? 1 : 0) : k, b, cx.dataset.compasso === '12/8', GR && batEm(k), TC === 7, sw);
       if (piano) dados.cifras.forEach((c, i) => { const fim = i + 1 < dados.cifras.length ? dados.cifras[i + 1].tempo : dados.total; acorde(ini + c.tempo * b, c.nome, (fim - c.tempo) * b, cx.dataset.setimas === '1'); });
+      if (melodia) for (let k = 0; k * TC < dados.total; k++) [0, .5].forEach(m => cantar(ini + (k + m) * TC * b, MEL[k % MEL.length], TC * b / 2));   // a amostra do piano dura ~1,4 s: a nota é repetida no meio do compasso
       const ord = dados.notas.slice().sort((a, c) => a.tempo - c.tempo);
-      ord.forEach((n, i) => { const prox = ord.find(o => o.tempo > n.tempo), pz = (dados.pausas || []).filter(p => p > n.tempo); const dur = (Math.min(prox ? prox.tempo : dados.total, ...pz) - n.tempo) * b;
+      ord.forEach((n, i) => { const prox = cx.dataset.sustenta === '1' ? ord.find(o => o.tempo > n.tempo && (o.corda === n.corda || Math.floor(o.tempo / TC) > Math.floor(n.tempo / TC) || dados.cifras.some(c => c.tempo > n.tempo && c.tempo <= o.tempo))) : ord.find(o => o.tempo > n.tempo), pz = (dados.pausas || []).filter(p => p > n.tempo); const dur = (Math.min(prox ? prox.tempo : dados.total, ...pz) - n.tempo) * b;
         tocarNota(ini + n.tempo * b, som, n, dur, +pre.dataset.vol || 1);
         timers.push(setTimeout(() => { st.textContent = ''; acende(n.col); }, (ini - ctx.currentTime + n.tempo * b) * 1000)); });
       const fimT = ini + dados.total * b, antes = Math.min(.4, dados.total * b / 2);
