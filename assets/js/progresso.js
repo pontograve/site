@@ -210,7 +210,7 @@
     // B2-5: aula que se registra pelo treino de ouvido + quiz (data-treino)
     const treino = aula.dataset.treino ? { ...JSON.parse(aula.dataset.treino), perguntas: perguntas.length } : null, atl = aula.querySelector('.at-lista');
     const modosPag = () => [...document.querySelectorAll('.ouvido, .cifrar')].map(c => c.dataset.modo || 'cifra');
-    const NOME_T = { mm: 'Maior ou menor', grau: 'IV ou V', dir: 'Sobe, desce ou igual', int: 'Terça, quinta ou oitava', linha: 'Ditado de 4 notas', func: 'Função do acorde', grau4: 'I, IV, V ou vi', cad: 'Como a frase termina', cifra: 'Escreva a cifra' };
+    const NOME_T = { mm: 'Maior ou menor', grau: 'IV ou V', dir: 'Sobe, desce ou igual', int: 'Terça, quinta ou oitava', linha: 'Ditado de 4 notas', func: 'Função do acorde', mt: 'Meio tom ou tom', ton: 'Ache a tônica', grau4: 'I, IV, V ou vi', cad: 'Como a frase termina', cifra: 'Escreva a cifra' };
     const verTreino = () => { const t = PGP.treino(k, modosPag(), treino);
       if (atl) atl.innerHTML = `<li class="${t.quiz ? 'ok' : ''}">${t.quiz ? '✓' : '○'} Perguntas da aula: ${t.quiz ? 'certas' : 'faltam acertar'}</li>` + t.lista.map(x => `<li class="${x.ok ? 'ok' : ''}">${x.ok ? '✓' : '○'} Treino "${NOME_T[x.modo] || x.modo}": ${x.ok ? 'passou' : treino.dias > 1 && x.dias ? `passou em ${x.dias} de ${treino.dias} dias${x.hoje ? ' (volte outro dia)' : ''}` : 'falta passar'}</li>`).join('');
       if (t.ok && PGP.estado(k) !== 'dominada') { PGP.atualizar(k, { estado: 'dominada', comp, tentou: '' }); ev('competencia_dominada', { aula: k, comp, nivel, bpm: 0 }); } };
