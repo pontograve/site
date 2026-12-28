@@ -117,7 +117,9 @@
     const f = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0);
     const raiz = 52 + ((f - 4 + 24) % 12);   // de Mi3 a Ré#4
     const q = nome.split('/')[0], vol = sete ? .13 : .16;
-    [raiz, raiz + (m[3] ? 3 : 4), raiz + (sete && /b5|dim|°|ø/.test(q) ? 6 : 7), ...(sete && /7/.test(q) ? [raiz + (/maj7/.test(q) ? 11 : 10)] : [])].forEach(n => {
+    // 28/12: a tríade segue a cifra também sem "setimas": sus4 e sus2 sem terça, diminuto e m7(b5) com 5ª diminuta (o G7sus4 do lead sheet tocava o Si)
+    const dim = /b5|dim|°|ø/.test(q), ter = /sus4/.test(q) ? 5 : /sus2/.test(q) ? 2 : m[3] || /dim|°|ø/.test(q) ? 3 : 4;
+    [raiz, raiz + ter, raiz + (dim ? 6 : 7), ...(sete && /7/.test(q) ? [raiz + (/maj7/.test(q) ? 11 : 10)] : [])].forEach(n => {
       const base = Object.keys(PIANO).map(Number).reduce((a, x) => Math.abs(x - n) < Math.abs(a - n) ? x : a), b = bufs[`/assets/audio/jazz/${PIANO[base]}.mp3`]; if (!b) return;
       const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; s.playbackRate.value = Math.pow(2, (n - base) / 12);
       const d = Math.max(.3, dur - .05); g.gain.setValueAtTime(vol, t); g.gain.setValueAtTime(vol, t + d); g.gain.linearRampToValueAtTime(.0001, t + d + .15);
