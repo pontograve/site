@@ -917,6 +917,8 @@ body.blog-claro .nav { background: rgba(14, 12, 10, .94); border-bottom-color: r
 .tab-palco .sc-barra .tb-play.on::before { left: 16px; top: 15px; width: 5px; height: 18px; border: 0; background: #0E0C0A; box-shadow: 10px 0 0 #0E0C0A; }
 .tab-palco .sc-vel { display: flex; align-items: center; gap: 8px; font: 600 11px var(--t-texto, sans-serif); letter-spacing: .14em; text-transform: uppercase; color: #8E8578; }
 .tab-palco .sc-vel input { accent-color: #E2B45E; width: 110px; }
+.tab-palco .sc-barra .sc-vel button.sc-passo { min-width: 38px; min-height: 36px; padding: 6px 8px; letter-spacing: 0; text-align: center; }
+@media (max-width: 600px) { .tab-palco .sc-vel-t { display: none; } .tab-palco .sc-vel input { width: 84px; } }
 .tab-palco .sc-vel output { font: 700 14px var(--t-texto, sans-serif); color: #F2ECE2; letter-spacing: 0; min-width: 2.2em; }
 .tab-palco .sc-vel output::after { content: " bpm"; font-size: 10px; color: #8E8578; }
 .tab-palco .sc-barra button:not(.tb-play) { border: 0; background: #1E1914; color: #A89C8C; font: 700 11px var(--t-texto, sans-serif); letter-spacing: .1em; text-transform: uppercase; padding: 9px 13px; border-radius: 40px; }
@@ -1051,6 +1053,7 @@ body.blog-claro .nav { background: rgba(14, 12, 10, .94); border-bottom-color: r
 .apr-mod li.breve::before { content: "·"; }
 .tn-lista { padding-left: 0; list-style: none; display: grid; gap: 18px; }
 .tn-q p { margin: 0 0 8px; font-weight: 600; }
+.tn-q .tn-som { margin: 0 0 10px; }
 .tn-q div { display: grid; gap: 6px; }
 .tn-q label, .tn-desafios label { display: block; cursor: pointer; font-size: 16px; }
 .tn-q.certa p::after { content: " ✓"; color: #2F7D4F; }

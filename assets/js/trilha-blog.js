@@ -14,14 +14,19 @@
       msg.hidden = !ok;
       if (ok) msg.innerHTML = n === total ? `<strong>Último passo do nível ${bt.dataset.nivel}!</strong> 🎉` : `Muito bem! Siga para o passo ${n + 1}, logo abaixo.`;
     };
+    // Lote C (28/12): "Feito" (concluída) pede as perguntas da aula respondidas. Quem já tinha marcado continua como estava.
+    const faltam = () => { const a = PGP.aula(sl), n = document.querySelectorAll('.aula-aval .quiz-q').length; return Array.from({ length: n }, (_, i) => (a.quiz || [])[i] || (a.erros || {})[i]).filter(x => !x).length; };
     bt.onclick = () => {
       const e = PGP.estado(sl);
       if (e === 'dominada') return;
+      const f = e === 'concluida' ? 0 : faltam();
+      if (f) { msg.hidden = false; msg.innerHTML = `Antes de marcar, <a href="#perguntas-aula">responda ${f === 1 ? 'a pergunta que falta' : `as ${f} perguntas que faltam`}</a>. Leva um minuto.`; return; }
       if (e === 'concluida') PGP.atualizar(sl, { estado: 'em-pratica' });
       else { PGP.atualizar(sl, { estado: 'concluida', comp: bt.dataset.comp || '' }); PGP.ev('passo_feito', { artigo: sl, nivel: bt.dataset.nivel, passo: n }); }
       mostrar();
     };
     document.addEventListener('pg-progresso', mostrar);   // 09/12: o quiz da aula pode marcar "dominada"
+    const qz = document.querySelector('.aula-aval .aula-quiz'); if (qz) qz.id = 'perguntas-aula';
     mostrar();
   }
   // página do nível

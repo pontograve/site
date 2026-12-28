@@ -1,9 +1,13 @@
 /* Ponto Grave · página /aprender/ (Fase 3, 07/12/2026): progresso por nível, próxima aula, sequência de dias e treino do dia. Lê o pg-progresso (progresso.js). */
 // P3-4: cálculo do ponto fraco (separado para o teste em testes/ponto-fraco.test.js)
-window.PGFraco = todas => { const av = Object.values(todas).filter(a => a.rubrica && Object.keys(a.rubrica).length).sort((x, y) => (y.data || '').localeCompare(x.data || '')).slice(0, 5);
+// Lote C (28/12): pede(chave, critério) = nota exigida no nível da aula (4 em pulsação no Avançado e no Profissional); nunca menos que 3 aqui
+window.PGFraco = (todas, pede = () => 3) => { const av = Object.entries(todas).filter(([, a]) => a.rubrica && Object.keys(a.rubrica).length).sort((x, y) => (y[1].data || '').localeCompare(x[1].data || '')).slice(0, 5);
   if (av.length < 2) return null; const C = ['precisao', 'pulsacao', 'ruido', 'dinamica', 'expressao'];
-  const st = C.map(c => { const v = av.map(a => a.rubrica[c]).filter(x => x >= 1); return { c, n: av.length, media: v.length ? v.reduce((a, b) => a + b) / v.length : 9, baixas: v.filter(x => x <= 2).length }; }).filter(x => x.media < 9);
-  const f = st.sort((x, y) => x.media - y.media || y.baixas - x.baixas)[0]; return f && (f.media < 3 || f.baixas >= 2) ? f : null; };
+  const st = C.map(c => { const v = av.map(([k, a]) => [a.rubrica[c], Math.max(3, pede(k, c))]).filter(x => x[0] >= 1), m = i => v.reduce((s, x) => s + x[i], 0) / v.length; return { c, n: av.length, media: v.length ? m(0) : 9, meta: v.length ? m(1) : 3, baixas: v.filter(x => x[0] < x[1]).length }; }).filter(x => x.media < 9);
+  const f = st.sort((x, y) => (x.media - x.meta) - (y.media - y.meta) || x.media - y.media || y.baixas - x.baixas)[0]; return f && (f.media < f.meta || f.baixas >= 2) ? f : null; };
+// Lote C (28/12): revisões do dia pelo tempo: 1 em 15 min, 2 em 30, 3 em 45 ou 60. Com mais de 5 vencidas, o tempo da aula nova vai para as revisões
+// (3 no dia, o teto de sempre). feitas = revisões já feitas hoje.
+window.PGCarga = (min, vencidas, feitas) => { const cheia = vencidas > 5 && feitas < 3; return { revs: Math.max(0, (cheia ? 3 : { 15: 1, 30: 2 }[min] || 3) - feitas), semNova: cheia }; };
 // P3-5: trilhas escolhidas. aberta = algum módulo de "abre" com todas as aulas feitas (dominada ou concluída); proxima alterna:
 // se a última aula dominada foi da trilha principal, a próxima é da especialização aberta (a 1ª ainda não dominada); senão, a principal.
 window.PGTrilha = {
@@ -76,11 +80,11 @@ window.PGNivel = (niveis, nome) => { let i = niveis.findIndex(x => x.nome === no
   }
   // P3-4 (11/12): ponto fraco = critério da rubrica com a menor média nas últimas 5 aulas avaliadas (fraco se média < 3 ou nota ≤ 2 em 2+ aulas)
   const af = document.querySelector('.apr-fraco');
-  if (af) { const fr = window.PGFraco(PGP.todas()), lig = JSON.parse(af.dataset.ligadas);
+  if (af) { const nvAula = k => { const li = document.querySelector(`li[data-chave="${CSS.escape(k)}"]`), s = li && li.closest('.apr-nivel'); return s ? s.dataset.nivel : 'Iniciante'; }, fr = window.PGFraco(PGP.todas(), (k, c) => PGP.exigida(nvAula(k), c)), lig = JSON.parse(af.dataset.ligadas);
     if (fr) { const NOME = { precisao: 'Precisão', pulsacao: 'Pulsação', ruido: 'Som limpo', dinamica: 'Dinâmica', expressao: 'Expressão' };
       const nv = (atual && atual.nome) || 'Iniciante', ks = ((lig[nv] || {})[fr.c] || []).slice(0, 3);
       af.querySelector('.af-tit').textContent = `${NOME[fr.c]}: média ${fr.media.toFixed(1).replace('.', ',')} de 4`;
-      af.querySelector('.af-txt').textContent = `Nas suas últimas ${fr.n} aulas avaliadas, ${NOME[fr.c].toLowerCase()} foi a nota mais baixa${fr.baixas > 1 ? ` (2 ou menos em ${fr.baixas} delas)` : ''}. Antes de subir o andamento, reforce com:`;
+      af.querySelector('.af-txt').textContent = `Nas suas últimas ${fr.n} aulas avaliadas, ${NOME[fr.c].toLowerCase()} foi a nota mais baixa${fr.baixas > 1 ? ` (abaixo do pedido em ${fr.baixas} delas)` : ''}. Antes de subir o andamento, reforce com:`;
       af.querySelector('.af-aulas').innerHTML = ks.map(k => { const a = document.querySelector(`li[data-chave="${CSS.escape(k)}"] a`); return a ? `<a href="${a.getAttribute('href')}">${a.textContent}</a>` : ''; }).filter(Boolean).join(' · ');
       af.hidden = !af.querySelector('.af-aulas').innerHTML; } }
   // sequência de dias: dias seguidos até hoje (ou até ontem, se ainda não estudou hoje)
@@ -96,25 +100,29 @@ window.PGNivel = (niveis, nome) => { let i = niveis.findIndex(x => x.nome === no
   tr.querySelector('.tr-aquec').textContent = aq[dn % aq.length];
   const todas = PGP.todas(), titulo = k => document.querySelector(`li[data-chave="${CSS.escape(k)}"] a`);
   // P3-1 (11/12): ordem do treino = revisões vencidas (até 3) → aula em prática → aula nova
-  const revs = PGP.revisoesHoje().filter(titulo);
+  const hj = window.PG_HOJE_TESTE || iso(hoje), vencidas = Object.entries(todas).filter(([k, a]) => a.proxima_revisao && a.proxima_revisao <= hj && a.via !== 'teste' && titulo(k)).length, feitasHoje = Object.values(todas).filter(a => (a.revisoes || []).includes(hj)).length;
+  const aulaTxt = tr.querySelector('.tr-aula').innerHTML;
+  const revisao = m => { const c = window.PGCarga(m, vencidas, feitasHoje), revs = PGP.revisoesHoje().filter(titulo).slice(0, c.revs);
   tr.querySelector('.tr-rev').innerHTML = revs.length ? `${revs.length === 1 ? 'revise' : 'revise estas aulas'}: ${revs.map(k => { const a = titulo(k); return `<a href="${a.getAttribute('href')}#revisao">${a.textContent}</a>`; }).join(' · ')}. Na aula, a caixa "Revisão de hoje" diz o que tocar.`
-    : 'nenhuma revisão vencida hoje. Toque de novo o exercício da última aula que você dominou, 5 BPM mais rápido.';
+    : vencidas && feitasHoje ? 'você já fez as revisões de hoje. Use este tempo na aula.'
+    : `nenhuma revisão vencida hoje. ${m === '15' ? 'Toque' : 'Faça o <a href="/blog/ouvido-intervalos-e-linhas/">treino de ouvido</a> ou toque'} de novo o exercício da última aula que você dominou, 5 BPM mais rápido.`;
+  tr.querySelector('.tr-aula').innerHTML = c.semNova && revs.length ? `hoje, sem aula nova: você tem ${vencidas} revisões esperando. Some este tempo ao da revisão.` : praticaTxt || aulaTxt; if (c.semNova && revs.length) tr.querySelector('.tr-15').hidden = true; };
   const pratica = Object.entries(todas).filter(([k, v]) => v.estado === 'em-pratica' && titulo(k) && !/^(teste-|prova-)/.test(k)).sort((x, y) => (y[1].data || '').localeCompare(x[1].data || ''))[0];
+  const praticaTxt = pratica ? `continue <a href="${titulo(pratica[0]).getAttribute('href')}">${titulo(pratica[0]).textContent}</a> (em prática) até registrar como dominada.` : '';
   // P4-5 (11/12): escolher 15/30/45/60 min; a escolha fica no navegador (pg-rotina) e muda os blocos e os tempos
   const ROT = JSON.parse(tr.dataset.rotinas || '{}'), MUS = {
     30: ['Música inteira', 'toque uma música do começo ao fim sem parar: o Primeiro Groove ou uma da sua banda.'],
     45: ['Repertório', 'toque a forma inteira de uma música de memória e grave 1 tomada (botão "Gravar você tocando", embaixo do player).'],
-    60: ['Repertório e criação', 'grave uma música inteira e ouça dando a nota de 1 a 4 da rubrica; depois monte uma linha nova em <a href="/blog/criar-sua-linha-de-baixo/">Criar sua linha</a>.'] };
+    60: ['Repertório', 'grave uma música inteira e ouça dando a nota de 1 a 4 da rubrica.'] };
   const rotina = m => { if (!ROT[m]) m = '15'; try { localStorage.setItem('pg-rotina', m); } catch (e) {}
     tr.querySelector('.tr-total').textContent = m;
     tr.querySelectorAll('.tr-tempo button').forEach(b => { const on = b.dataset.min === m; b.classList.toggle('sel', on); b.setAttribute('aria-pressed', on); });
     const usa = Object.fromEntries(ROT[m]), ol = tr.querySelector('ol');
     ROT[m].forEach(([k]) => ol.appendChild(ol.querySelector(`[data-bloco="${k}"]`)));
     ol.querySelectorAll('li[data-bloco]').forEach(li => { const k = li.dataset.bloco; li.hidden = !usa[k]; if (usa[k]) li.querySelector('i').textContent = usa[k]; });
-    tr.querySelector('.tr-esp').hidden = m !== '60';
+    tr.querySelector('.tr-esp').hidden = m !== '60'; tr.querySelector('.tr-15').hidden = m !== '15'; revisao(m);
     if (MUS[m]) { tr.querySelector('.tr-mus-tit').textContent = MUS[m][0]; tr.querySelector('.tr-mus').innerHTML = MUS[m][1]; } };
   tr.querySelectorAll('.tr-tempo button').forEach(b => b.onclick = () => { rotina(b.dataset.min); if (window.gtag) gtag('event', 'treino_rotina', { minutos: +b.dataset.min }); });
   let salva = null; try { salva = localStorage.getItem('pg-rotina'); } catch (e) {}
   rotina(salva || '15');
-  if (pratica) { const a = titulo(pratica[0]); tr.querySelector('.tr-aula').innerHTML = `continue <a href="${a.getAttribute('href')}">${a.textContent}</a> (em prática) até registrar como dominada.`; }
 })();

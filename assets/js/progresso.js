@@ -9,7 +9,7 @@
      Cópia de segurança em pg-progresso-copia: se uma aba com o progresso.js antigo (que zerava tudo que não fosse v: 1)
      regravar a chave, as aulas são recuperadas da cópia na próxima visita. */
   const CH = 'pg-progresso', COPIA = 'pg-progresso-copia', hoje = () => window.PG_HOJE_TESTE || new Date().toISOString().slice(0, 10);   // PG_HOJE_TESTE: só nos testes (data simulada)
-  // P3-1 (11/12): revisão espaçada. Aula dominada (ou concluída) volta para revisão em +1, +3, +7 e +21 dias (rev_n = degrau atual).
+  // P3-1 (11/12): revisão espaçada. Aula dominada (ou concluída) volta para revisão depois de 1 dia, mais 3, mais 7 e mais 21 (dias 1, 4, 11 e 32; rev_n = degrau atual).
   // Revisão feita: sobe um degrau; depois do 21 a aula sai da fila (proxima_revisao = ''). 2 falhas seguidas: dominada vira concluída e recomeça do +1.
   const PASSOS = [1, 3, 7, 21], MAX_DIA = 3, mais = (d, n) => { const x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
   const ehTeste = (k, a) => /^(teste-|prova-)/.test(k) || (a || {}).via === 'teste';
@@ -157,7 +157,18 @@
     const k = aula.dataset.aula, comp = aula.dataset.comp, nivel = aula.dataset.nivel, meta = +aula.dataset.bpm || 0;
     ev('aula_aberta', { aula: k, comp, nivel }); PGP.dia();
     if (!PGP.estado(k)) PGP.atualizar(k, { estado: 'em-pratica', comp });
+    // Lote C (28/12): "Refazer" troca as perguntas tiradas das aulas (data-nova = inédita, fica) pelas do banco (template .quiz-reserva) e embaralha a ordem.
+    // O sorteio fica guardado em a.sorteio (ids); sem ele, ou se alguma pergunta saiu do site, vale a lista normal da página.
+    const quadro = aula.querySelector('.aula-quiz'), banco = quadro && quadro.querySelector('.quiz-reserva'), doBanco = banco && banco.content ? [...banco.content.querySelectorAll('.quiz-q')] : [];
+    const sort0 = PGP.aula(k).sorteio || [], todasQ = [...document.querySelectorAll('.quiz-q'), ...doBanco], achadas = sort0.map(id => todasQ.find(q => q.dataset.q === id));
+    if (doBanco.length && achadas.length && achadas.every(Boolean) && achadas.length === todasQ.length - doBanco.length) {
+      const sobra = todasQ.filter(q => !achadas.includes(q)); achadas.forEach((q, i) => { quadro.insertBefore(q, banco); q.querySelector('.quiz-p b').textContent = `${i + 1}.`; }); sobra.forEach(q => banco.content.appendChild(q)); }
     const perguntas = [...document.querySelectorAll('.quiz-q')];
+    const sortear = () => { const reserva = banco && banco.content ? [...banco.content.querySelectorAll('.quiz-q')] : []; if (!reserva.length) return {};
+      const mix = l => l.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]), daAula = perguntas.filter(q => !('nova' in q.dataset)), sai = new Set(mix(daAula.length ? daAula : perguntas).slice(0, reserva.length));
+      const novo = mix([...perguntas.filter(q => !sai.has(q)), ...mix(reserva).slice(0, sai.size)]).map(q => q.dataset.q);
+      const er = PGP.aula(k).erros || {}, erros = {}; Object.keys(er).forEach(i => { const j = perguntas[i] ? novo.indexOf(perguntas[i].dataset.q) : -1; if (j >= 0) erros[j] = er[i]; });   // o erro acompanha a pergunta, não a posição
+      return { sorteio: novo, resp_ids: novo, erros }; };
     // P3-1: revisão vencida → caixa no topo da avaliação: a pergunta que você mais errou, o exercício 10 BPM abaixo da meta e a pulsação
     if (PGP.revisoesHoje().includes(k) || (/[?&#]revisao/.test(location.href) && (PGP.aula(k).proxima_revisao || '') && PGP.aula(k).proxima_revisao <= hoje())) {
       const a = PGP.aula(k), er = a.erros || {}, iq = Object.keys(er).sort((x, y) => er[y] - er[x])[0], q = perguntas[+iq || 0];
@@ -225,7 +236,7 @@
       if (dom) caixa.innerHTML = `<strong>✓ ${aula.dataset.rotulo || 'Lição dominada'}${a.bpm ? ` a ${a.bpm} BPM` : ''}.</strong> Quando quiser, siga para a próxima.${treino ? '' : ' <button type="button" class="aval-refazer">Refazer</button>'}`;
       else if (a.tentou) caixa.innerHTML = a.tentou;
       document.dispatchEvent(new CustomEvent('pg-progresso'));
-      const r = caixa.querySelector('.aval-refazer'); if (r) r.onclick = () => { if (minimo) { PGP.atualizar(k, { estado: 'em-pratica', tentou: '', resp: [], resp_v: 2, resp_ids: ids, quiz: [] }); location.reload(); return; } PGP.atualizar(k, { estado: 'em-pratica', tentou: '' }); mostrar(); };
+      const r = caixa.querySelector('.aval-refazer'); if (r) r.onclick = () => { if (minimo) { PGP.atualizar(k, { estado: 'em-pratica', tentou: '', resp: [], resp_v: 2, resp_ids: ids, quiz: [], ...sortear() }); location.reload(); return; } PGP.atualizar(k, { estado: 'em-pratica', tentou: '' }); mostrar(); };
     };
     // P2-7 (10/12): "dominada" = quiz + BPM meta + rubrica no mínimo do nível (+ confirmações da tarefa, ex.: "de memória" na prova)
     const registrar = (bpm, rubrica, conf) => {

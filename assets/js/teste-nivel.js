@@ -1,5 +1,5 @@
 /* Ponto Grave · teste de nível POR ASSUNTO (P3-2, 11/12/2026; antes: 12 perguntas por faixa, Fase 3).
-   7 assuntos × 3 faixas. Um assunto passa a faixa com a pergunta certa e, onde houver, o "consigo tocar" marcado; o nível do assunto
+   7 assuntos × 3 faixas (lote C, 28/12: 2 perguntas por faixa em braço, harmonia e ritmo; ouvido com som). Um assunto passa a faixa com todas as perguntas dela certas e, onde houver, o "consigo tocar" marcado; o nível do assunto
    é o número de faixas seguidas que passou (0 = Iniciante … 3 = Profissional). Entrada = o menor nível entre braço, harmonia e ritmo.
    Aulas abaixo da entrada: assunto que passou daquele nível → "concluída por diagnóstico"; assunto que não passou → "revise antes".
    Aulas sem assunto testado (repertório, estilos) abaixo da entrada também ficam concluídas por diagnóstico. */
@@ -16,6 +16,7 @@
   window.PGDiag = { calcular };
   const f = typeof document !== 'undefined' && document.querySelector('.teste-nivel'); if (!f) return;
   const AULAS = JSON.parse(f.dataset.aulas), DOM = JSON.parse(f.dataset.dominios);
+  f.querySelectorAll('.tn-som').forEach(b => b.onclick = async () => { b.disabled = true; try { await window.PGOuvido.tocar(JSON.parse(b.dataset.som)); b.textContent = '↻ Ouvir de novo'; } catch (e) { b.textContent = 'O som não carregou. Tentar de novo'; } b.disabled = false; });
   f.onsubmit = e => {
     e.preventDefault();
     const qs = [...f.querySelectorAll('.tn-q')];
@@ -23,7 +24,7 @@
     const acertos = {};
     qs.forEach(q => { const v = +q.querySelector('input[type=radio]:checked').value, certo = v === +q.dataset.certa, t = q.querySelector('.tn-toco input');
       q.classList.toggle('certa', certo); q.classList.toggle('errada', !certo);
-      (acertos[q.dataset.dom] = acertos[q.dataset.dom] || [])[+q.dataset.faixa] = certo && (!t || t.checked); });
+      const ac = acertos[q.dataset.dom] = acertos[q.dataset.dom] || [], fx = +q.dataset.faixa; ac[fx] = ac[fx] !== false && certo && (!t || t.checked); });
     const r = calcular(acertos, AULAS, DOM), [nome, slug] = NIVEIS[r.entrada], tit = k => AULAS.find(a => a.k === k);
     const res = document.querySelector('.tn-res'); res.hidden = false;
     const linhas = Object.keys(DOM).map(d => `<tr><th>${DOM[d]}</th><td>${NIVEIS[r.dom[d]][0]}</td><td>${r.dom[d] < r.entrada ? '<b class="tn-rev">revise antes</b>' : r.dom[d] > r.entrada ? 'acima da entrada' : 'ok'}</td></tr>`).join('');

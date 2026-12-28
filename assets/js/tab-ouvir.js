@@ -137,7 +137,7 @@
     const barra = document.createElement('div'); barra.className = 'tab-barra';
     barra.innerHTML = `<button class="tb-play" type="button" title="Tocar ou parar (barra de espaço)">▶ Ouvir</button>
       <button class="tb-vel sel" type="button" data-l="1">Devagar · ${Math.round(bpm * .7)} BPM</button><button class="tb-vel" type="button" data-l="0">No tempo · ${bpm} BPM</button>
-      <button class="tb-loop${loop ? ' sel' : ''}" type="button">Repetir</button>${comBat ? '<button class="tb-bat sel" type="button">Bateria</button>' : ''}${piano ? '<button class="tb-piano sel" type="button">Piano</button>' : ''}<button class="tb-met${met ? ' sel' : ''}" type="button">Metrônomo</button>
+      <button class="tb-loop${loop ? ' sel' : ''}" type="button">Repetir</button>${comBat ? '<button class="tb-bat sel" type="button">Bateria</button>' : ''}${piano ? '<button class="tb-piano sel" type="button">Piano</button>' : ''}<button class="tb-met${met ? ' sel' : ''}" type="button">Metrônomo</button><button class="tb-24" type="button" aria-pressed="false" hidden>Só no 2 e 4</button>
       <select class="tb-som" aria-label="Som do baixo">${Object.entries(SONS).map(([k, v]) => `<option value="${k}"${k === som ? ' selected' : ''}>${v}</option>`).join('')}</select>
       <span class="tb-st"></span>${temSlap ? '<span class="tb-aviso">Slap: <a href="https://ccmixter.org/files/bmccosar/13742" target="_blank" rel="noopener">BMC slap bass samples</a>, Bruce H. McCosar, <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a></span>' : ''}`;
     cx.appendChild(barra);
@@ -147,7 +147,12 @@
     barra.querySelector('.tb-loop').onclick = e => { loop = !loop; e.target.classList.toggle('sel', loop); };
     if (comBat) barra.querySelector('.tb-bat').onclick = e => { bat = !bat; e.target.classList.toggle('sel', bat); };
     if (piano) barra.querySelector('.tb-piano').onclick = e => { piano = !piano; e.target.classList.toggle('sel', piano); };
-    barra.querySelector('.tb-met').onclick = e => { met = !met; e.target.classList.toggle('sel', met); };
+    // Lote C (28/12): "Só no 2 e 4" aparece com o metrônomo ligado (compassos de 4 tempos) e cala a bateria, para o aluno sustentar o 1 e o 3 sozinho
+    const quatro = !['3/4', '5/4', '7/8'].includes(cx.dataset.compasso), b24 = barra.querySelector('.tb-24'); let so24 = false, batAntes = bat;
+    const muda24 = v => { if (v === so24) return; so24 = v; b24.classList.toggle('sel', v); b24.setAttribute('aria-pressed', v);
+      if (comBat) { if (v) { batAntes = bat; bat = false; } else bat = batAntes; barra.querySelector('.tb-bat').classList.toggle('sel', bat); } };
+    b24.hidden = !(met && quatro); b24.onclick = () => muda24(!so24);
+    barra.querySelector('.tb-met').onclick = e => { met = !met; e.target.classList.toggle('sel', met); if (!met) muda24(false); b24.hidden = !(met && quatro); };
     barra.querySelector('.tb-som').onchange = e => { som = e.target.value; };
     // 03/12: braço desenhado com as notas da tablatura; a nota que toca acende (trilha Comece no baixo)
     let braco = null;
@@ -214,8 +219,12 @@
       barra.className = 'tab-barra sc-barra';
       barra.querySelectorAll('.tb-vel').forEach(b => b.remove());
       const play = barra.querySelector('.tb-play'); play.textContent = ''; play.setAttribute('aria-label', 'Tocar');
-      const vel = document.createElement('label'); vel.className = 'sc-vel'; vel.innerHTML = `Andamento <input type="range" min="50" max="120" step="5" value="${bpm}" aria-label="Andamento em BPM"><output>${bpm}</output>`;
-      vel.querySelector('input').oninput = e => { bpm = +e.target.value; vel.querySelector('output').textContent = bpm; };
+      // Lote C (28/12): de 40 a 180, de 1 em 1 (metas como 72 e 84 existem no controle); os botões andam 5 e param na meta da aula quando passam por ela
+      const vel = document.createElement('div'); vel.className = 'sc-vel'; vel.setAttribute('role', 'group'); vel.setAttribute('aria-label', 'Andamento');
+      vel.innerHTML = `<span class="sc-vel-t">Andamento</span><button type="button" class="sc-passo" data-d="-5" aria-label="5 BPM mais devagar">−5</button><input type="range" min="40" max="180" step="1" value="${bpm}" aria-label="Andamento em BPM"><button type="button" class="sc-passo" data-d="5" aria-label="5 BPM mais rápido">+5</button><output>${bpm}</output>`;
+      const faixa = vel.querySelector('input'), poeBpm = v => { bpm = Math.max(40, Math.min(180, v)); faixa.value = bpm; vel.querySelector('output').textContent = bpm; };
+      faixa.oninput = () => poeBpm(+faixa.value);
+      vel.querySelectorAll('.sc-passo').forEach(b => b.onclick = () => { const d = +b.dataset.d, alvo = bpm + d, av = document.querySelector('.aula-aval'), meta = av ? +av.dataset.bpm : 0; poeBpm(meta && (meta - bpm) * d > 0 && (alvo - meta) * d > 0 ? meta : alvo); });
       play.after(vel);
       if (comPauta) { pintar(); cx.classList.add('com-pauta', 'sem-tab');
         const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'tb-tab'; bt.textContent = 'Mostrar tablatura'; bt.setAttribute('aria-pressed', 'false'); barra.querySelector('.tb-met').after(bt);
@@ -234,7 +243,7 @@
     const tocar = (contar, inicio) => {
       const b = 60 / (lento ? Math.round(bpm * .7) : bpm), t0 = inicio != null && inicio > ctx.currentTime + .02 ? inicio : ctx.currentTime + .15; let ini = t0;
       if (contar) { for (let k = 0; k < TC; k++) { clique(t0 + k * b, forteEm(k)); timers.push(setTimeout(() => st.textContent = 'Contagem: ' + (k + 1), k * b * 1000)); } ini += TC * b; }
-      if (met) for (let k = 0; k < dados.total; k++) clique(ini + k * b, forteEm(k));
+      if (met) for (let k = 0; k < dados.total; k++) if (!so24 || k % 4 === 1 || k % 4 === 3) clique(ini + k * b, !so24 && forteEm(k));
       if (bat) for (let k = 0; k < dados.total; k++) bateria(ini + k * b, TC === 3 ? (k % 3 ? 1 : 0) : k, b, cx.dataset.compasso === '12/8', GR && batEm(k), TC === 7);
       if (piano) dados.cifras.forEach((c, i) => { const fim = i + 1 < dados.cifras.length ? dados.cifras[i + 1].tempo : dados.total; acorde(ini + c.tempo * b, c.nome, (fim - c.tempo) * b, cx.dataset.setimas === '1'); });
       const ord = dados.notas.slice().sort((a, c) => a.tempo - c.tempo);

@@ -4,7 +4,7 @@
    dir = a 2ª nota sobe, desce ou repete (meta 8 de 10); int = da tônica para a terça, a quinta ou a oitava (meta 8 de 10);
    linha = ditado de 4 notas (T, 3, 5 ou 8 em tom maior), 4 linhas, 2 tentativas por linha (meta 3 de 4). */
 (() => {
-  const caixas = document.querySelectorAll('.ouvido'); if (!caixas.length) return;
+  const caixas = document.querySelectorAll('.ouvido');
   const PIANO = { 53: 'piano_F3', 57: 'piano_A3', 59: 'piano_B3', 65: 'piano_F4' }, bufs = {};
   const BAIXO = '/assets/audio/tab/eletrico_', NOMES = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
   let ctx;
@@ -41,6 +41,10 @@
     grau4: ['Depois da cadência, qual é o último acorde?', ['I', 'IV', 'V', 'vi'], 10, 8],
     cad: ['Como a frase termina?', ['V – I', 'IV – I', 'V – vi', 'Para no V'], 10, 8],
     linha: ['Ditado: a 1ª nota é a tônica. Quais são as outras 3?', GRAUS, 4, 3] };
+  // Lote C (28/12): o teste de nível toca os mesmos sons. spec = { baixo: [notas midi] } ou { graus: ['I', …], raiz }
+  window.PGOuvido = { tocar: async spec => { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume();
+    if (spec.baixo) { await carregarBaixo(spec.baixo); const t = ctx.currentTime + .05; spec.baixo.forEach((m, k) => baixo(m, t + k * .7, .6)); }
+    else { await carregarPiano(); const t = ctx.currentTime + .05, f = spec.graus.length - 1; spec.graus.forEach((g, k) => acorde(spec.raiz + DEG[g][0], DEG[g][1], k === f ? t + f * .55 + .5 : t + k * .55, k === f ? 1.5 : .45)); } } };
   caixas.forEach(cx => {
     const modo = TXT[cx.dataset.modo] ? cx.dataset.modo : 'mm', [tit, OPC, RODADAS, META] = TXT[modo], linha = modo === 'linha', dePiano = ['ton', 'mm', 'grau', 'func', 'grau4', 'cad'].includes(modo);
     cx.innerHTML = `<p class="ov-tit">${tit}</p>
