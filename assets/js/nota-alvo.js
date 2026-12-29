@@ -25,7 +25,7 @@
     const $ = s => cx.querySelector(s), pts = [...cx.querySelectorAll('.na-pontos i')];
     let i = 0, certos = 0, seguidas = 0, ouvindo = false, solte = false, vista = false, ajudas = 0;   // solte: depois de um acerto, espera a nota parar (ou mudar) antes de contar a próxima
     const mostrar = () => { const a = alvos[i]; pts.forEach((p, k) => { p.className = k < i ? 'ok' : k === i && ouvindo ? 'agora' : ''; });
-      if (a && a.perg) { $('.na-nome').textContent = a.perg; $('.na-onde').textContent = 'em qualquer lugar do braço'; }
+      if (a && a.perg) { $('.na-nome').textContent = a.perg; $('.na-onde').textContent = cx.dataset.onde || 'em qualquer lugar do braço'; }
       else if (a) { $('.na-nome').textContent = PT[a.m % 12]; $('.na-onde').textContent = `na corda ${CORDA[a.c]}${vista ? `, ${a.casa ? `casa ${a.casa}` : 'solta'}` : ''}`; }
       $('.na-casa').hidden = !ouvindo || vista || !a || !!a.perg; };
     const parar = () => { ouvindo = false; seguidas = 0; try { if (typeof PitchDetector !== 'undefined') PitchDetector.stop(); } catch (e) {} ativo = null; $('.na-ir').textContent = '🎤 Começar'; $('.na-pular').hidden = true; mostrar(); };
