@@ -143,7 +143,7 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
 
 /* ---------- Brinde ---------- */
 .brinde { border-radius: 28px; background: linear-gradient(135deg, #2A2116, var(--card) 55%); border: 1px solid rgba(226, 180, 94, .25); padding: clamp(40px, 6vw, 80px); display: grid; grid-template-columns: 6fr 5fr; gap: 50px; align-items: center; overflow: hidden; }
-.brinde h2 { font-size: clamp(38px, 5vw, 66px); margin: 16px 0 18px; }
+.brinde :is(h1, h2) { font-size: clamp(38px, 5vw, 66px); margin: 16px 0 18px; }
 .folhas { position: relative; height: 420px; }
 .folhas img { position: absolute; width: 58%; border-radius: 6px; box-shadow: 0 40px 70px -20px rgba(0, 0, 0, .8); animation: flutuar 7s ease-in-out infinite; }
 .folhas img:first-child { left: 4%; top: 6%; --r: -7deg; }
@@ -834,11 +834,11 @@ body.estilo-palco:not(.blog-claro) main > :is(section, article):nth-of-type(odd)
 body.estilo-palco:not(.blog-claro) main > :is(section, article):nth-of-type(even) :is(h1, h2, h3) .o { color: var(--ouro-e); }
 /* caixas com fundo próprio mantêm as cores delas em qualquer faixa */
 body.estilo-palco main .brinde { background: #F2ECE2; color: #1A1612; }
-body.estilo-palco main .brinde :is(h2, h3, p, li) { color: #1A1612; }
+body.estilo-palco main .brinde :is(h1, h2, h3, p, li) { color: #1A1612; }
 body.estilo-palco main .brinde .sub { color: #6B6259; }
 body.estilo-palco main .brinde :is(.rot, .o) { color: #B8862F; }
 body.estilo-palco:not(.blog-claro) main > :is(section, article):nth-of-type(even) .brinde { background: #0E0C0A; color: #F2ECE2; }
-body.estilo-palco:not(.blog-claro) main > :is(section, article):nth-of-type(even) .brinde :is(h2, h3, p, li) { color: #F2ECE2; }
+body.estilo-palco:not(.blog-claro) main > :is(section, article):nth-of-type(even) .brinde :is(h1, h2, h3, p, li) { color: #F2ECE2; }
 body.estilo-palco:not(.blog-claro) main > :is(section, article):nth-of-type(even) .brinde .sub { color: #A79F94; }
 body.estilo-palco:not(.blog-claro) main > :is(section, article):nth-of-type(even) .brinde :is(.rot, .o) { color: #E2B45E; }
 body.estilo-palco main .pb-dest { background: #1A1612; }
@@ -1211,7 +1211,7 @@ pre{line-height:1.5}
 .tema-claro .brinde-topo .o, .tema-claro .mapa-pag .o, body.pag-mapa .o{color:#8A5A0B}
 body.pag-mapa h1, body.pag-mapa h2{font-family:var(--cond);font-weight:400;text-transform:uppercase;letter-spacing:.005em}
 .secao > .wrap > .brinde .o, .secao > .wrap > .brinde .rot{color:#8A5A0B!important}
-.secao > .wrap > .brinde h2{font-family:var(--cond);font-weight:400;text-transform:uppercase;letter-spacing:.005em;line-height:.98}
+.secao > .wrap > .brinde :is(h1, h2){font-family:var(--cond);font-weight:400;text-transform:uppercase;letter-spacing:.005em;line-height:.98}
 
 /* Auditoria 15/12 (lote 2): menu do celular com fundo sólido e o botão vira × */
 @media (max-width:960px){.nav ul{background:#0E0C0A;box-shadow:0 24px 40px rgba(0,0,0,.6)}}
